@@ -5,6 +5,7 @@ import { lucideAudioLines } from '@ng-icons/lucide';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
+import { UnreadStore } from '../../core/messaging/unread-store';
 import { SessionStore } from '../../core/session/session-store';
 import { initials } from '../../shared/initials';
 
@@ -53,6 +54,22 @@ import { initials } from '../../shared/initials';
           >
             Rechercher
           </a>
+          <a
+            routerLink="/messages"
+            routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
+            class="text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground flex items-center gap-1.5 text-sm aria-[current=page]:font-medium"
+          >
+            Messages
+            @if (unread.total() > 0) {
+              <span
+                class="bg-primary text-primary-foreground min-w-5 rounded-full px-1.5 text-center text-xs leading-5 font-medium tabular-nums"
+                aria-hidden="true"
+                >{{ unread.total() }}</span
+              >
+              <span class="sr-only">, {{ unreadLabel() }}</span>
+            }
+          </a>
 
           @if (session.currentMember(); as member) {
             <button
@@ -99,6 +116,11 @@ import { initials } from '../../shared/initials';
 })
 export class AppShell {
   protected readonly session = inject(SessionStore);
+  protected readonly unread = inject(UnreadStore);
+  protected readonly unreadLabel = computed(() => {
+    const total = this.unread.total();
+    return total === 1 ? '1 conversation non lue' : `${total} conversations non lues`;
+  });
   private readonly router = inject(Router);
 
   protected readonly memberInitials = computed(() =>

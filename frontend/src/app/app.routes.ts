@@ -51,6 +51,15 @@ export const routes: Routes = [
         loadComponent: () => import('./features/search/search-page'),
       },
       {
+        path: 'messages',
+        title: 'Messages · ListenIn',
+        loadComponent: () => import('./features/messages/messages-page'),
+        children: [
+          { path: '', loadComponent: () => import('./features/messages/no-conversation') },
+          { path: ':id', loadComponent: () => import('./features/messages/conversation-view') },
+        ],
+      },
+      {
         path: 'mes-pistes',
         title: 'Mes pistes · ListenIn',
         loadComponent: () => import('./features/tracks/my-tracks-page'),
