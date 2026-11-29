@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import axe from 'axe-core';
@@ -36,7 +38,7 @@ describe('TrackPost (une piste présentée comme une publication)', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     await TestBed.configureTestingModule({
       imports: [TrackPost],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
   });
 
@@ -93,6 +95,25 @@ describe('TrackPost (une piste présentée comme une publication)', () => {
     const like = root.querySelector('app-like-button button')!;
     expect(like.getAttribute('aria-pressed')).toBe('true');
     expect(like.textContent?.trim()).toBe('4');
+  });
+
+  it('« Commentaires » déplie le fil sous la publication, le curseur dans le champ (story 15)', async () => {
+    await render({ ...ITEM, track: { ...ITEM.track, commentCount: 2 } });
+    const toggle = root.querySelector<HTMLButtonElement>('[aria-controls^="post-comments-"]')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.textContent?.trim()).toBe('2');
+
+    toggle.click();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url === `/api/tracks/${ITEM.track.id}/comments`)
+      .flush({ items: [], nextCursor: null });
+    expect(root.querySelector('app-comment-thread')).not.toBeNull();
+    expect(document.activeElement?.tagName).toBe('TEXTAREA');
   });
 
   it('ACC-1 : aucune violation axe', async () => {

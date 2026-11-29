@@ -15,6 +15,7 @@ import { lucideMusic } from '@ng-icons/lucide';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { type Track, TracksApi } from '../../core/api/tracks-api';
+import { CommentsDialogButton } from '../reactions/comments-dialog-button';
 import { LikeButton } from '../reactions/like-button';
 import { MusicPlayer } from './music-player';
 
@@ -26,7 +27,15 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
  */
 @Component({
   selector: 'app-member-tracks',
-  imports: [NgIcon, NgTemplateOutlet, HlmEmptyImports, HlmSkeletonImports, LikeButton, MusicPlayer],
+  imports: [
+    NgIcon,
+    NgTemplateOutlet,
+    HlmEmptyImports,
+    HlmSkeletonImports,
+    CommentsDialogButton,
+    LikeButton,
+    MusicPlayer,
+  ],
   providers: [provideIcons({ lucideMusic })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -61,9 +70,10 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
       }
     }
 
-    <!-- Sur chaque ligne du lecteur : aimer la piste (story 14). -->
+    <!-- Sur chaque ligne du lecteur : aimer et commenter la piste (stories 14 et 15). -->
     <ng-template #likeAction let-track>
       <app-like-button [track]="track" />
+      <app-comments-dialog-button [track]="track" />
     </ng-template>
   `,
 })
