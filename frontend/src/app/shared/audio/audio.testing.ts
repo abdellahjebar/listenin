@@ -11,6 +11,8 @@ export const TRACK: Track = {
   visibility: 'members',
   durationSeconds: 136,
   peaks: null,
+  likeCount: 0,
+  likedByMe: false,
   createdAt: '2026-11-29T10:00:00.000Z',
 };
 export const OTHER_TRACK: Track = {

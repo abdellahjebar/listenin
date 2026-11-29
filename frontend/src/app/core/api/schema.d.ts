@@ -271,6 +271,32 @@ export interface paths {
     patch: operations['updateTrack'];
     trace?: never;
   };
+  '/tracks/{trackId}/like': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Aimer une piste
+     * @description Une piste que le membre peut voir (A21) : la sienne, ou une piste *membres*. Sans effet
+     *     si elle est déjà aimée : un like au plus par membre et par piste (invariant 9). La piste
+     *     privée d'un autre reçoit 404 (A22).
+     */
+    put: operations['likeTrack'];
+    post?: never;
+    /**
+     * Retirer son like
+     * @description Sans effet si la piste n'était pas aimée. Mêmes droits que pour aimer (A21, A22).
+     */
+    delete: operations['unlikeTrack'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/tracks/{trackId}/audio': {
     parameters: {
       query?: never;
@@ -431,6 +457,13 @@ export interface components {
       /** @description Durée lue par le serveur dans le fichier. */
       durationSeconds: number;
       peaks: number[] | null;
+      /**
+       * @description Nombre de membres qui aiment la piste, tenu dans la piste et recompté au besoin
+       *     (ADR 0014).
+       */
+      likeCount: number;
+      /** @description Le membre qui demande aime cette piste ; jamais la liste des autres (F6). */
+      likedByMe: boolean;
       /** Format: date-time */
       createdAt: string;
     };
@@ -1141,6 +1174,56 @@ export interface operations {
         content: {
           'application/json': components['schemas']['Track'];
         };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  likeTrack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trackId: components['parameters']['TrackId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description La piste est aimée. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  unlikeTrack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trackId: components['parameters']['TrackId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Le like est retiré. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       400: components['responses']['ValidationError'];
       401: components['responses']['Unauthenticated'];
