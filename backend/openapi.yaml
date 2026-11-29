@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.2.1
+  version: 0.3.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -19,6 +19,8 @@ tags:
     description: Comptes et sessions.
   - name: Profil
     description: Ce qu'un musicien dit de lui, visible des membres.
+  - name: Portfolio
+    description: Les morceaux d'un musicien et qui peut les entendre.
   - name: Exploitation
     description: Surveillance du service.
 security: []
@@ -231,6 +233,73 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+  /tracks:
+    post:
+      tags: [Portfolio]
+      operationId: uploadTrack
+      summary: Déposer une piste
+      description: |
+        Dépose un morceau avec ses crédits (A8). La piste est **privée** à sa création, et
+        l'attestation de droits est enregistrée : qui, quelle piste, quand (invariant 4).
+
+        Le fichier est vérifié par son **contenu** (ADR 0012, SEC-6) : MP3 ou AAC (`.m4a`)
+        seulement, au plus 50 Mo et 15 minutes. Le dépôt est tout ou rien (FIA-1) : en cas de
+        refus ou d'échec, rien n'est conservé. Au plus 20 dépôts par jour et par membre.
+
+        Le corps est lu en flux par l'API, hors du validateur du contrat : ses règles sont
+        appliquées par la route, avec les mêmes réponses.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TrackUpload'
+            encoding:
+              file:
+                contentType: audio/mpeg, audio/mp4
+      responses:
+        '201':
+          description: Piste créée, privée.
+          headers:
+            Location:
+              description: Adresse de la piste, `/api/tracks/{trackId}`.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Track'
+        '400':
+          description: |
+            Champ invalide ou manquant (code `ValidationError`, avec les champs en cause),
+            format refusé (code `UnsupportedAudioFormat`) ou morceau trop long (code
+            `AudioTooLong`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '413':
+          description: Fichier de plus de 50 Mo (code `AudioTooLarge`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Corps qui n'est pas en `multipart/form-data` (code `UnsupportedMediaType`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /health:
     get:
       tags: [Exploitation]
@@ -266,6 +335,83 @@ components:
     MemberId:
       type: string
       pattern: '^[0-9a-f]{24}$'
+    TrackId:
+      type: string
+      pattern: '^[0-9a-f]{24}$'
+    TrackVisibility:
+      description: |
+        `private` : visible de son propriétaire seulement. `members` : visible de tous les
+        membres connectés.
+      type: string
+      enum: [private, members]
+    TrackUpload:
+      description: Champs du dépôt, dans un corps `multipart/form-data`.
+      type: object
+      additionalProperties: false
+      required: [title, role, attestation, file]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        role:
+          description: Ce que le déposant joue sur la piste.
+          $ref: '#/components/schemas/Instrument'
+        credits:
+          description: Texte libre pour les autres musiciens.
+          type: string
+          maxLength: 500
+        attestation:
+          description: |
+            Le déposant atteste détenir les droits sur ce morceau, ou une autorisation. Seule
+            valeur admise : `true`.
+          type: string
+          const: 'true'
+        peaks:
+          description: |
+            Forme d'onde calculée par le navigateur (ADR 0012) : tableau JSON de 1000 nombres
+            entre 0 et 1. Facultatif : sans pics, le lecteur affiche une barre de progression.
+          type: string
+          maxLength: 8000
+        file:
+          description: Le morceau, MP3 ou AAC (`.m4a`), 50 Mo et 15 minutes au plus.
+          type: string
+          contentMediaType: application/octet-stream
+    Track:
+      description: Une piste. L'attestation n'y figure jamais (F3).
+      type: object
+      additionalProperties: false
+      required: [id, memberId, title, role, credits, visibility, durationSeconds, peaks, createdAt]
+      properties:
+        id:
+          $ref: '#/components/schemas/TrackId'
+        memberId:
+          $ref: '#/components/schemas/MemberId'
+        title:
+          type: string
+        role:
+          $ref: '#/components/schemas/Instrument'
+        credits:
+          type: string
+        visibility:
+          $ref: '#/components/schemas/TrackVisibility'
+        durationSeconds:
+          description: Durée lue par le serveur dans le fichier.
+          type: number
+          minimum: 0
+        peaks:
+          oneOf:
+            - type: array
+              minItems: 1000
+              maxItems: 1000
+              items:
+                type: number
+                minimum: 0
+                maximum: 1
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
     Instrument:
       description: |
         Liste fermée (ADR 0011). Codes stables ; les libellés français sont dans l'application.

@@ -1,0 +1,50 @@
+import { mongoose } from '../../database.js';
+
+export type Visibility = 'private' | 'members';
+
+/** Une piste (DOMAIN.md) : elle appartient à un seul membre, pour toute sa vie. */
+export interface TrackDocument {
+  _id: mongoose.Types.ObjectId;
+  ownerId: mongoose.Types.ObjectId;
+  title: string;
+  /** Code de la liste fermée des instruments (ADR 0011), vérifié contre le contrat. */
+  role: string;
+  credits: string;
+  visibility: Visibility;
+  audio: {
+    fileId: mongoose.Types.ObjectId;
+    contentType: 'audio/mpeg' | 'audio/mp4';
+    size: number;
+    /** Lue par le serveur dans le fichier, jamais fournie par le navigateur (ADR 0012). */
+    durationSeconds: number;
+  };
+  /** 1000 nombres entre 0 et 1, ou null : le lecteur montre alors une barre de progression. */
+  peaks: number[] | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const trackSchema = new mongoose.Schema<TrackDocument>(
+  {
+    ownerId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    title: { type: String, required: true, trim: true, minlength: 1, maxlength: 120 },
+    role: { type: String, required: true },
+    credits: { type: String, default: '', trim: true, maxlength: 500 },
+    // Privée à sa création (invariant 1).
+    visibility: { type: String, enum: ['private', 'members'], default: 'private' },
+    audio: {
+      fileId: { type: mongoose.Schema.Types.ObjectId, required: true },
+      contentType: { type: String, enum: ['audio/mpeg', 'audio/mp4'], required: true },
+      size: { type: Number, required: true, min: 0 },
+      durationSeconds: { type: Number, required: true, min: 0 },
+    },
+    peaks: { type: [Number], default: null },
+  },
+  { timestamps: true },
+);
+
+// « Mes pistes » (story 7) et, plus tard, « Découvrir » (story 10) : les plus récentes d'abord.
+trackSchema.index({ ownerId: 1, createdAt: -1 });
+trackSchema.index({ visibility: 1, createdAt: -1 });
+
+export const TrackModel = mongoose.model<TrackDocument>('Track', trackSchema);
