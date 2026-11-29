@@ -103,6 +103,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/profiles/search': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Chercher des musiciens
+     * @description Les musiciens qui remplissent **tous** les critères donnés (story 11, A16) : un
+     *     instrument, un genre, une ville, au moins un des trois. La ville est comparée sans tenir
+     *     compte de la casse ni des accents (« nice » trouve « Nice »). Tri par nom. Le membre qui
+     *     cherche n'apparaît pas dans ses propres résultats.
+     */
+    get: operations['searchMusicians'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/profiles/{memberId}': {
     parameters: {
       query?: never;
@@ -185,6 +208,29 @@ export interface paths {
      *     curseur (ADR 0013) : sans doublon ni piste sautée quand le fil change entre deux appels.
      */
     get: operations['discoverTracks'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/tracks/search': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Chercher des pistes
+     * @description Les pistes *membres* dont le titre contient les mots cherchés (story 12, A17), sans tenir
+     *     compte de la casse ni des accents ; mots entiers seulement : « blu » ne trouve pas
+     *     « blues » (ADR 0005). Jamais une piste privée, même pour son propriétaire (F2). Tri par
+     *     pertinence, puis de la plus récente à la plus ancienne.
+     */
+    get: operations['searchTracks'];
     put?: never;
     post?: never;
     delete?: never;
@@ -349,6 +395,19 @@ export interface components {
       name: string;
       city: string;
       instruments: components['schemas']['Instrument'][];
+      genres: components['schemas']['Genre'][];
+    };
+    MusicianPage: {
+      items: components['schemas']['Musician'][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
+    TrackSearchPage: {
+      items: components['schemas']['DiscoverItem'][];
+      page: number;
+      pageSize: number;
+      total: number;
     };
     DiscoverItem: {
       track: components['schemas']['Track'];
@@ -787,6 +846,45 @@ export interface operations {
       500: components['responses']['InternalError'];
     };
   };
+  searchMusicians: {
+    parameters: {
+      query?: {
+        instrument?: components['schemas']['Instrument'];
+        genre?: components['schemas']['Genre'];
+        city?: string;
+        /** @description Numéro de page, à partir de 1. */
+        page?: components['parameters']['Page'];
+        /** @description Taille de la page, 50 au plus (PERF-1). */
+        pageSize?: components['parameters']['PageSize'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une page de musiciens. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MusicianPage'];
+        };
+      };
+      /** @description Paramètre invalide, ou aucun critère (code `ValidationError` ou `CriteriaRequired`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      500: components['responses']['InternalError'];
+    };
+  };
   getProfile: {
     parameters: {
       query?: never;
@@ -935,6 +1033,36 @@ export interface operations {
           'application/json': components['schemas']['Error'];
         };
       };
+      401: components['responses']['Unauthenticated'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  searchTracks: {
+    parameters: {
+      query: {
+        /** @description Un ou plusieurs mots du titre. */
+        q: string;
+        /** @description Numéro de page, à partir de 1. */
+        page?: components['parameters']['Page'];
+        /** @description Taille de la page, 50 au plus (PERF-1). */
+        pageSize?: components['parameters']['PageSize'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une page de pistes, chacune avec son musicien. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TrackSearchPage'];
+        };
+      };
+      400: components['responses']['ValidationError'];
       401: components['responses']['Unauthenticated'];
       500: components['responses']['InternalError'];
     };
