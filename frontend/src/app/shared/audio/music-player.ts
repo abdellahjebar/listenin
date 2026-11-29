@@ -5,6 +5,7 @@
  * Écarts à l'original : l'onde vient des pics enregistrés au dépôt (ADR 0012), sans décoder le
  * fichier ; pas de raccourcis lettres (INTERFACE.md) ; pas de baisse du son au micro (ducking).
  */
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,6 +15,7 @@ import {
   inject,
   input,
   signal,
+  type TemplateRef,
   untracked,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -29,6 +31,8 @@ import {
   lucideSkipForward,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmItemImports } from '@spartan-ng/helm/item';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import type { Track } from '../../core/api/tracks-api';
 import { INSTRUMENT_LABELS } from '../../core/catalog/catalog';
 import { formatRemaining, formatTime } from './format-time';
@@ -48,7 +52,15 @@ const NEXT_REPEAT: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off'
 /** Lecteur et liste de lecture : les pistes d'un musicien, une à la fois. */
 @Component({
   selector: 'app-music-player',
-  imports: [NgIcon, HlmButtonImports, VolumeControl, Waveform],
+  imports: [
+    NgIcon,
+    NgTemplateOutlet,
+    HlmButtonImports,
+    HlmItemImports,
+    HlmTooltipImports,
+    VolumeControl,
+    Waveform,
+  ],
   providers: [
     provideIcons({
       lucideLoaderCircle,
@@ -103,6 +115,7 @@ const NEXT_REPEAT: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off'
             type="button"
             class="aria-pressed:bg-muted aria-pressed:text-foreground text-muted-foreground"
             aria-label="Lecture aléatoire"
+            hlmTooltip="Lecture aléatoire"
             [attr.aria-pressed]="shuffle()"
             (click)="shuffle.set(!shuffle())"
           >
@@ -116,6 +129,7 @@ const NEXT_REPEAT: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off'
               size="icon"
               type="button"
               aria-label="Morceau précédent"
+              hlmTooltip="Morceau précédent"
               (click)="previous()"
             >
               <ng-icon name="lucideSkipBack" aria-hidden="true" />
@@ -140,6 +154,7 @@ const NEXT_REPEAT: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off'
               size="icon"
               type="button"
               aria-label="Morceau suivant"
+              hlmTooltip="Morceau suivant"
               [disabled]="!hasNext()"
               (click)="next(true)"
             >
@@ -154,6 +169,7 @@ const NEXT_REPEAT: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off'
             type="button"
             class="aria-pressed:bg-muted aria-pressed:text-foreground text-muted-foreground"
             [attr.aria-label]="repeatLabel()"
+            [hlmTooltip]="repeatLabel()"
             [attr.aria-pressed]="repeat() !== 'off'"
             (click)="repeat.set(nextRepeat())"
           >
@@ -177,26 +193,36 @@ const NEXT_REPEAT: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off'
           </p>
         }
 
-        <ol class="flex flex-col gap-1 rounded-lg border p-1" aria-label="Liste des morceaux">
+        <ol hlmItemGroup class="gap-1! rounded-lg border p-1" aria-label="Liste des morceaux">
           @for (item of tracks(); track item.id; let i = $index) {
-            <li>
-              <button
-                type="button"
-                class="hover:bg-muted aria-[current=true]:bg-muted flex w-full items-center gap-3 rounded-md px-3 py-2 text-left"
-                [attr.aria-current]="i === index() ? 'true' : null"
-                (click)="select(i)"
-              >
-                <span class="text-muted-foreground w-5 text-sm tabular-nums">{{ i + 1 }}</span>
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate font-medium">{{ item.title }}</span>
-                  <span class="text-muted-foreground block truncate text-xs">
-                    {{ roleLabel(item) }}
-                  </span>
-                </span>
-                <span class="text-muted-foreground text-sm tabular-nums">
+            <li
+              hlmItem
+              size="sm"
+              class="hover:bg-muted/60 aria-[current=true]:bg-muted has-[button:focus-visible]:ring-ring/50 relative py-1.5 has-[button:focus-visible]:ring-[3px]"
+              [attr.aria-current]="i === index() ? 'true' : null"
+            >
+              <span hlmItemMedia class="text-muted-foreground w-5 text-sm tabular-nums">
+                {{ i + 1 }}
+              </span>
+              <div hlmItemContent class="min-w-0 gap-0">
+                <!-- Toute la ligne lance la lecture ; les actions restent cliquables à part. -->
+                <button
+                  type="button"
+                  class="text-left outline-none after:absolute after:inset-0"
+                  (click)="select(i)"
+                >
+                  <span hlmItemTitle>{{ item.title }}</span>
+                </button>
+                <span hlmItemDescription class="text-xs">{{ roleLabel(item) }}</span>
+              </div>
+              <div hlmItemActions class="relative z-10">
+                @if (rowActions(); as actions) {
+                  <ng-container *ngTemplateOutlet="actions; context: { $implicit: item }" />
+                }
+                <span class="text-muted-foreground w-10 text-right text-sm tabular-nums">
                   {{ format(item.durationSeconds) }}
                 </span>
-              </button>
+              </div>
             </li>
           }
         </ol>
@@ -210,8 +236,17 @@ export class MusicPlayer {
   readonly tracks = input.required<Track[]>();
   /** Le musicien, affiché sous le titre. */
   readonly artist = input.required<string>();
+  /** Actions propres à chaque ligne (Mes pistes) ; aucune sur le profil d'un musicien. */
+  readonly rowActions = input<TemplateRef<{ $implicit: Track }> | null>(null);
 
-  protected readonly index = signal(0);
+  /** La piste choisie, par son identifiant : la liste peut changer (suppression) sans décaler. */
+  private readonly selectedId = signal<string | null>(null);
+  protected readonly index = computed(() =>
+    Math.max(
+      0,
+      this.tracks().findIndex((track) => track.id === this.selectedId()),
+    ),
+  );
   protected readonly shuffle = signal(false);
   protected readonly repeat = signal<Repeat>('off');
 
@@ -289,8 +324,7 @@ export class MusicPlayer {
   }
 
   protected select(index: number): void {
-    this.index.set(index);
-    void this.playback.play(this.tracks()[index]!);
+    this.goTo(index, true);
   }
 
   /** Au-delà de 3 s, revient au début du morceau ; sinon, le précédent. */
@@ -322,7 +356,7 @@ export class MusicPlayer {
   }
 
   private goTo(index: number, play: boolean): void {
-    this.index.set(index);
+    this.selectedId.set(this.tracks()[index]?.id ?? null);
     if (play) {
       void this.playback.play(this.tracks()[index]!);
     }
