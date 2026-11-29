@@ -18,6 +18,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** Les champs en cause, pour une erreur de validation faite par une route. */
+    readonly details?: { target: string; message: string }[],
   ) {
     super(message);
     this.name = 'ApiError';
@@ -77,7 +79,8 @@ export const notFound: RequestHandler = (_req, res) => {
 // Express reconnaît un gestionnaire d'erreurs à ses quatre paramètres.
 export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
   if (error instanceof ApiError) {
-    send(res, error.status, { error: { code: error.code, message: error.message } });
+    const details = error.details?.length ? { details: error.details } : {};
+    send(res, error.status, { error: { code: error.code, message: error.message, ...details } });
     return;
   }
 

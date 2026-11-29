@@ -1,18 +1,18 @@
-import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 import * as OpenApiValidator from 'express-openapi-validator';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
+import { OPENAPI_SPEC_PATH } from './api/contract.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { requireSameOrigin } from './middleware/origin.js';
 import { createAccountsRouter, createSessionsRouter } from './modules/identity/index.js';
+import { createTracksRouter, TRACK_UPLOAD_PATH } from './modules/portfolio/http.js';
 import { createProfilesRouter } from './modules/profile/http.js';
 import { healthRouter } from './routes/health.js';
 
-/** Le contrat est à la racine de backend/ : un niveau au-dessus de src/ comme de dist/. */
-export const OPENAPI_SPEC_PATH = fileURLToPath(new URL('../openapi.yaml', import.meta.url));
+export { OPENAPI_SPEC_PATH };
 
 export interface AppOptions {
   /** Origine de l'application web, seule admise sur les requêtes qui modifient des données. */
@@ -43,6 +43,9 @@ export function createApp(logger: Logger, options: AppOptions): Express {
       validateResponses: options.validateResponses ?? false,
       // L'authentification est vérifiée par requireSession, qui répond au format commun.
       validateSecurity: false,
+      // Le dépôt d'une piste est lu en flux vers le stockage, sans passer par la mémoire : sa
+      // route applique elle-même les règles du contrat (ADR 0012).
+      ignorePaths: TRACK_UPLOAD_PATH,
     }),
   );
 
@@ -50,6 +53,7 @@ export function createApp(logger: Logger, options: AppOptions): Express {
   app.use('/api/accounts', createAccountsRouter());
   app.use('/api/sessions', createSessionsRouter());
   app.use('/api/profiles', createProfilesRouter());
+  app.use('/api/tracks', createTracksRouter());
 
   app.use(notFound);
   app.use(errorHandler);
