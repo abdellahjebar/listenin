@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.3.0
+  version: 0.4.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -300,6 +300,220 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
+  /tracks/mine:
+    get:
+      tags: [Portfolio]
+      operationId: listMyTracks
+      summary: Mes pistes
+      description: Toutes mes pistes, privées comprises, les plus récentes d'abord (A9).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Une page de mes pistes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackPage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /tracks/{trackId}:
+    get:
+      tags: [Portfolio]
+      operationId: getTrack
+      summary: Voir une piste
+      description: |
+        Une de mes pistes, ou une piste *membres* d'un autre (A13). La piste privée d'un autre
+        reçoit 404, sans révéler qu'elle existe (A14).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+      responses:
+        '200':
+          description: La piste.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Track'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [Portfolio]
+      operationId: updateTrack
+      summary: Modifier une de mes pistes
+      description: |
+        Titre, rôle, crédits ou visibilité (A10, A12). Repassée en privée, la piste disparaît
+        aussitôt des listes des autres (invariant 8). La piste d'un autre reçoit 404, même
+        visible.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackUpdate'
+      responses:
+        '200':
+          description: La piste modifiée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Track'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Portfolio]
+      operationId: deleteTrack
+      summary: Supprimer une de mes pistes
+      description: |
+        La piste disparaît partout et son fichier est supprimé (A11, invariant 3). L'attestation
+        est conservée comme preuve. La piste d'un autre reçoit 404, même visible.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+      responses:
+        '204':
+          description: Piste supprimée.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /tracks/{trackId}/audio:
+    get:
+      tags: [Portfolio]
+      operationId: getTrackAudio
+      summary: Écouter une piste
+      description: |
+        Le son de la piste, mêmes droits que `GET /tracks/{trackId}` (A13, A14). Accepte une
+        requête partielle `Range: bytes=…` pour commencer la lecture sans tout télécharger
+        (PERF-3). Le fichier n'a pas d'autre adresse (SEC-6).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+        - name: Range
+          in: header
+          required: false
+          description: Une seule plage, par exemple `bytes=0-1023`.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Le fichier entier.
+          headers:
+            Accept-Ranges:
+              schema:
+                type: string
+                const: bytes
+          content:
+            audio/mpeg:
+              schema:
+                type: string
+                contentMediaType: audio/mpeg
+            audio/mp4:
+              schema:
+                type: string
+                contentMediaType: audio/mp4
+        '206':
+          description: La plage demandée.
+          headers:
+            Content-Range:
+              description: Par exemple `bytes 0-1023/52341`.
+              schema:
+                type: string
+          content:
+            audio/mpeg:
+              schema:
+                type: string
+                contentMediaType: audio/mpeg
+            audio/mp4:
+              schema:
+                type: string
+                contentMediaType: audio/mp4
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '416':
+          description: Plage hors du fichier (code `RangeNotSatisfiable`).
+          headers:
+            Content-Range:
+              description: Taille du fichier, par exemple `bytes */52341`.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /profiles/{memberId}/tracks:
+    get:
+      tags: [Portfolio]
+      operationId: listMemberTracks
+      summary: Pistes d'un musicien
+      description: |
+        Ses pistes *membres*, les plus récentes d'abord (story 5). Ni ses pistes privées ni leur
+        nombre n'apparaissent (F1), y compris pour lui-même : il les voit dans « Mes pistes ».
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MemberId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Une page de ses pistes *membres*.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackPage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /health:
     get:
       tags: [Exploitation]
@@ -331,6 +545,32 @@ components:
         n'est lisible par aucun script de la page (SEC-4).
       schema:
         type: string
+  parameters:
+    TrackId:
+      name: trackId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/TrackId'
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Numéro de page, à partir de 1.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      description: Taille de la page, 50 au plus (PERF-1).
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
   schemas:
     MemberId:
       type: string
@@ -377,6 +617,44 @@ components:
           description: Le morceau, MP3 ou AAC (`.m4a`), 50 Mo et 15 minutes au plus.
           type: string
           contentMediaType: application/octet-stream
+    TrackUpdate:
+      description: Les champs à modifier ; au moins un.
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: '\S'
+        role:
+          $ref: '#/components/schemas/Instrument'
+        credits:
+          type: string
+          maxLength: 500
+        visibility:
+          $ref: '#/components/schemas/TrackVisibility'
+    TrackPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Track'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 50
+        total:
+          description: Nombre total de pistes de la liste, toutes pages confondues.
+          type: integer
+          minimum: 0
     Track:
       description: Une piste. L'attestation n'y figure jamais (F3).
       type: object

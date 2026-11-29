@@ -151,6 +151,101 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/tracks/mine': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Mes pistes
+     * @description Toutes mes pistes, privées comprises, les plus récentes d'abord (A9).
+     */
+    get: operations['listMyTracks'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/tracks/{trackId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Voir une piste
+     * @description Une de mes pistes, ou une piste *membres* d'un autre (A13). La piste privée d'un autre
+     *     reçoit 404, sans révéler qu'elle existe (A14).
+     */
+    get: operations['getTrack'];
+    put?: never;
+    post?: never;
+    /**
+     * Supprimer une de mes pistes
+     * @description La piste disparaît partout et son fichier est supprimé (A11, invariant 3). L'attestation
+     *     est conservée comme preuve. La piste d'un autre reçoit 404, même visible.
+     */
+    delete: operations['deleteTrack'];
+    options?: never;
+    head?: never;
+    /**
+     * Modifier une de mes pistes
+     * @description Titre, rôle, crédits ou visibilité (A10, A12). Repassée en privée, la piste disparaît
+     *     aussitôt des listes des autres (invariant 8). La piste d'un autre reçoit 404, même
+     *     visible.
+     */
+    patch: operations['updateTrack'];
+    trace?: never;
+  };
+  '/tracks/{trackId}/audio': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Écouter une piste
+     * @description Le son de la piste, mêmes droits que `GET /tracks/{trackId}` (A13, A14). Accepte une
+     *     requête partielle `Range: bytes=…` pour commencer la lecture sans tout télécharger
+     *     (PERF-3). Le fichier n'a pas d'autre adresse (SEC-6).
+     */
+    get: operations['getTrackAudio'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/profiles/{memberId}/tracks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pistes d'un musicien
+     * @description Ses pistes *membres*, les plus récentes d'abord (story 5). Ni ses pistes privées ni leur
+     *     nombre n'apparaissent (F1), y compris pour lui-même : il les voit dans « Mes pistes ».
+     */
+    get: operations['listMemberTracks'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -203,6 +298,20 @@ export interface components {
       peaks?: string;
       /** @description Le morceau, MP3 ou AAC (`.m4a`), 50 Mo et 15 minutes au plus. */
       file: string;
+    };
+    /** @description Les champs à modifier ; au moins un. */
+    TrackUpdate: {
+      title?: string;
+      role?: components['schemas']['Instrument'];
+      credits?: string;
+      visibility?: components['schemas']['TrackVisibility'];
+    };
+    TrackPage: {
+      items: components['schemas']['Track'][];
+      page: number;
+      pageSize: number;
+      /** @description Nombre total de pistes de la liste, toutes pages confondues. */
+      total: number;
     };
     /** @description Une piste. L'attestation n'y figure jamais (F3). */
     Track: {
@@ -429,7 +538,13 @@ export interface components {
       };
     };
   };
-  parameters: never;
+  parameters: {
+    TrackId: components['schemas']['TrackId'];
+    /** @description Numéro de page, à partir de 1. */
+    Page: number;
+    /** @description Taille de la page, 50 au plus (PERF-1). */
+    PageSize: number;
+  };
   requestBodies: never;
   headers: {
     /**
@@ -709,6 +824,201 @@ export interface operations {
         };
       };
       429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  listMyTracks: {
+    parameters: {
+      query?: {
+        /** @description Numéro de page, à partir de 1. */
+        page?: components['parameters']['Page'];
+        /** @description Taille de la page, 50 au plus (PERF-1). */
+        pageSize?: components['parameters']['PageSize'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une page de mes pistes. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TrackPage'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  getTrack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trackId: components['parameters']['TrackId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description La piste. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Track'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  deleteTrack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trackId: components['parameters']['TrackId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Piste supprimée. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  updateTrack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trackId: components['parameters']['TrackId'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TrackUpdate'];
+      };
+    };
+    responses: {
+      /** @description La piste modifiée. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Track'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  getTrackAudio: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Une seule plage, par exemple `bytes=0-1023`. */
+        Range?: string;
+      };
+      path: {
+        trackId: components['parameters']['TrackId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Le fichier entier. */
+      200: {
+        headers: {
+          'Accept-Ranges'?: 'bytes';
+          [name: string]: unknown;
+        };
+        content: {
+          'audio/mpeg': string;
+          'audio/mp4': string;
+        };
+      };
+      /** @description La plage demandée. */
+      206: {
+        headers: {
+          /** @description Par exemple `bytes 0-1023/52341`. */
+          'Content-Range'?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'audio/mpeg': string;
+          'audio/mp4': string;
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
+      /** @description Plage hors du fichier (code `RangeNotSatisfiable`). */
+      416: {
+        headers: {
+          /** @description Taille du fichier, par exemple `bytes *\/52341`. */
+          'Content-Range'?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      500: components['responses']['InternalError'];
+    };
+  };
+  listMemberTracks: {
+    parameters: {
+      query?: {
+        /** @description Numéro de page, à partir de 1. */
+        page?: components['parameters']['Page'];
+        /** @description Taille de la page, 50 au plus (PERF-1). */
+        pageSize?: components['parameters']['PageSize'];
+      };
+      header?: never;
+      path: {
+        memberId: components['schemas']['MemberId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une page de ses pistes *membres*. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TrackPage'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
       500: components['responses']['InternalError'];
     };
   };
