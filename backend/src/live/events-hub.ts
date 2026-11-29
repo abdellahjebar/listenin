@@ -1,11 +1,12 @@
 import type { components } from '../api/schema.js';
 
 /**
- * Les événements du flux, par nom (contrat : schémas LiveEvent…). La messagerie (#112) ajoutera
- * `message` et `conversation`.
+ * Les événements du flux, par nom (contrat : schémas LiveEvent…).
  */
 export interface LiveEventMap {
   ready: components['schemas']['LiveEventReady'];
+  message: components['schemas']['LiveEventMessage'];
+  conversation: components['schemas']['LiveEventConversation'];
 }
 
 export type LiveEventName = keyof LiveEventMap;

@@ -402,7 +402,8 @@ export interface paths {
      *     flux se ferme quand elle expire ou à la déconnexion.
      *
      *     Chaque événement porte un nom (`event:`) et des données JSON (`data:`), décrites par les
-     *     schémas `LiveEvent…` : `ready` → `LiveEventReady`. Le membre ne reçoit que ses propres
+     *     schémas `LiveEvent…` : `ready` → `LiveEventReady`, `message` → `LiveEventMessage`,
+     *     `conversation` → `LiveEventConversation`. Le membre ne reçoit que ses propres
      *     événements (A34, F7). Pas de rejeu des événements manqués : l'application relit ses
      *     données à chaque reconnexion.
      *
@@ -412,6 +413,227 @@ export interface paths {
     put?: never;
     post?: never;
     delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/conversations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Mes conversations
+     * @description Les conversations du membre, la plus récemment active d'abord, par curseur (ADR 0013).
+     *     `box=inbox` : conversations acceptées et demandes que j'ai envoyées ; `requests` : demandes
+     *     reçues en attente ; `ignored` : demandes reçues que j'ai ignorées (récupérables). Jamais
+     *     une conversation avec un membre que j'ai bloqué.
+     */
+    get: operations['listConversations'];
+    put?: never;
+    /**
+     * Écrire à un membre
+     * @description Premier message à un membre : ouvre une demande (A27, ADR 0015). S'il existe déjà une
+     *     conversation avec lui, le message y est écrit, avec les mêmes règles qu'une réponse.
+     *     S'écrire à soi-même : 400 (A28). Membre inconnu, ou qui m'a bloqué : 404 (A33). Deuxième
+     *     message dans une demande pas encore acceptée, ou membre que j'ai bloqué : 409 (A29).
+     *     20 requêtes par jour et 30 messages par minute (429).
+     */
+    post: operations['writeToMember'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/conversations/unread': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Compter les conversations non lues
+     * @description Pour le badge de la navigation ; les demandes ignorées ne comptent pas.
+     */
+    get: operations['countUnread'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/profiles/{memberId}/conversation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ma conversation avec un membre
+     * @description La conversation existante avec ce membre, pour le bouton « Écrire » de son profil ; 404 s'il
+     *     n'y en a pas.
+     */
+    get: operations['findConversationWith'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/conversations/{conversationId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Voir une conversation
+     * @description Réservée à ses deux participants (A30) ; pour tout autre membre, 404.
+     */
+    get: operations['getConversation'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/conversations/{conversationId}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lire les messages
+     * @description Les plus récents d'abord, par curseur (ADR 0013) ; participants seulement (A30).
+     */
+    get: operations['listMessages'];
+    put?: never;
+    /**
+     * Répondre dans une conversation
+     * @description Participants seulement (A30). Une demande doit d'abord être acceptée par son destinataire ;
+     *     son auteur n'y écrit qu'un message (A29, invariant 12) : sinon 409. 30 messages par minute.
+     */
+    post: operations['sendMessage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/conversations/{conversationId}/accept': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Accepter une demande
+     * @description Son destinataire seulement (A31) ; sans effet si elle est déjà acceptée. Pour l'auteur de la
+     *     demande ou tout autre membre, 404.
+     */
+    post: operations['acceptConversation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/conversations/{conversationId}/ignore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ignorer une demande
+     * @description Son destinataire seulement (A31). La demande passe dans « ignorées », d'où elle peut être
+     *     acceptée plus tard ; son auteur n'en sait rien (F8). Conversation déjà acceptée : 409.
+     */
+    post: operations['ignoreConversation'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/conversations/{conversationId}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marquer comme lue
+     * @description Participants seulement. Aucun accusé de lecture n'est montré à l'autre membre.
+     */
+    post: operations['markConversationRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/blocks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Les membres que j'ai bloqués */
+    get: operations['listBlocks'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/blocks/{memberId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Bloquer un membre
+     * @description Il ne peut plus m'écrire ni ouvrir de conversation (A32, invariant 13), sans en être averti
+     *     (F8). Sans effet si c'est déjà fait. Moi-même : 400 ; membre inconnu : 404.
+     */
+    put: operations['blockMember'];
+    post?: never;
+    /**
+     * Débloquer un membre
+     * @description Sans effet s'il n'était pas bloqué.
+     */
+    delete: operations['unblockMember'];
     options?: never;
     head?: never;
     patch?: never;
@@ -570,6 +792,82 @@ export interface components {
       items: components['schemas']['Comment'][];
       /** @description Curseur de la suite, ou null s'il n'y a plus de commentaires. */
       nextCursor: components['schemas']['DiscoverCursor'] | null;
+    };
+    ConversationId: string;
+    MemberSummary: {
+      memberId: components['schemas']['MemberId'];
+      /** @description Nom du profil ; chaîne vide si le profil n'existe plus. */
+      name: string;
+    };
+    /** @description Une conversation à deux, vue par l'un de ses participants (ADR 0015). */
+    Conversation: {
+      id: components['schemas']['ConversationId'];
+      other: components['schemas']['MemberSummary'];
+      /**
+       * @description `request` tant que le destinataire n'a pas accepté ; puis `accepted`.
+       * @enum {string}
+       */
+      status: 'request' | 'accepted';
+      initiatedByMe: boolean;
+      ignoredByMe: boolean;
+      blockedByMe: boolean;
+      lastMessage: {
+        body: string;
+        fromMe: boolean;
+        /** Format: date-time */
+        createdAt: string;
+      };
+      /** @description Un message de l'autre membre que je n'ai pas encore lu. */
+      unread: boolean;
+    };
+    ConversationPage: {
+      items: components['schemas']['Conversation'][];
+      nextCursor: components['schemas']['DiscoverCursor'] | null;
+    };
+    Message: {
+      id: string;
+      conversationId: components['schemas']['ConversationId'];
+      authorId: components['schemas']['MemberId'];
+      fromMe: boolean;
+      body: string;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    MessagePage: {
+      items: components['schemas']['Message'][];
+      nextCursor: components['schemas']['DiscoverCursor'] | null;
+    };
+    MessageCreate: {
+      /** @description Texte seul ; au moins un caractère qui n'est pas un espace. */
+      body: string;
+    };
+    ConversationCreate: {
+      memberId: components['schemas']['MemberId'];
+      body: string;
+    };
+    ConversationStart: {
+      conversation: components['schemas']['Conversation'];
+      message: components['schemas']['Message'];
+    };
+    UnreadCounts: {
+      inbox: number;
+      requests: number;
+    };
+    BlockList: {
+      items: components['schemas']['MemberSummary'][];
+    };
+    /** @description Événement `message` : un message envoyé ou reçu dans une de mes conversations. */
+    LiveEventMessage: {
+      message: components['schemas']['Message'];
+    };
+    /**
+     * @description Événement `conversation` : une demande reçue, ou une demande acceptée. L'application relit
+     *     la conversation et ses compteurs.
+     */
+    LiveEventConversation: {
+      conversationId: components['schemas']['ConversationId'];
+      /** @enum {string} */
+      status: 'request' | 'accepted';
     };
     /**
      * @description Événement `ready`, le premier du flux : la connexion est établie. Après une reconnexion,
@@ -768,6 +1066,18 @@ export interface components {
         'application/json': components['schemas']['Error'];
       };
     };
+    /**
+     * @description Action que l'état interdit (code `Conflict`) : deuxième message d'une demande non acceptée,
+     *     réponse avant acceptation, membre bloqué par soi.
+     */
+    Conflict: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        'application/json': components['schemas']['Error'];
+      };
+    };
     /** @description Trop de tentatives (code `TooManyRequests`, SEC-5). */
     TooManyRequests: {
       headers: {
@@ -790,6 +1100,7 @@ export interface components {
     };
   };
   parameters: {
+    ConversationId: components['schemas']['ConversationId'];
     TrackId: components['schemas']['TrackId'];
     /** @description Numéro de page, à partir de 1. */
     Page: number;
@@ -1549,6 +1860,367 @@ export interface operations {
       };
       401: components['responses']['Unauthenticated'];
       429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  listConversations: {
+    parameters: {
+      query?: {
+        box?: 'inbox' | 'requests' | 'ignored';
+        /** @description Le `nextCursor` de la réponse précédente. */
+        before?: components['schemas']['DiscoverCursor'];
+        /** @description Nombre d'éléments, 50 au plus (PERF-1). */
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une portion de la liste. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConversationPage'];
+        };
+      };
+      /** @description Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  writeToMember: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConversationCreate'];
+      };
+    };
+    responses: {
+      /** @description La conversation et le message écrit. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ConversationStart'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  countUnread: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Les deux compteurs. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnreadCounts'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  findConversationWith: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        memberId: components['schemas']['MemberId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description La conversation. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Conversation'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  getConversation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        conversationId: components['parameters']['ConversationId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description La conversation. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Conversation'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  listMessages: {
+    parameters: {
+      query?: {
+        /** @description Le `nextCursor` de la réponse précédente. */
+        before?: components['schemas']['DiscoverCursor'];
+        /** @description Nombre d'éléments, 50 au plus (PERF-1). */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        conversationId: components['parameters']['ConversationId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une portion des messages. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MessagePage'];
+        };
+      };
+      /** @description Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  sendMessage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        conversationId: components['parameters']['ConversationId'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MessageCreate'];
+      };
+    };
+    responses: {
+      /** @description Le message envoyé. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Message'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  acceptConversation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        conversationId: components['parameters']['ConversationId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Demande acceptée. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  ignoreConversation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        conversationId: components['parameters']['ConversationId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Demande ignorée. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  markConversationRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        conversationId: components['parameters']['ConversationId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Conversation marquée comme lue. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  listBlocks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Les membres bloqués, le plus récent d'abord. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BlockList'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  blockMember: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        memberId: components['schemas']['MemberId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Membre bloqué. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  unblockMember: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        memberId: components['schemas']['MemberId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Membre débloqué. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
       500: components['responses']['InternalError'];
     };
   };

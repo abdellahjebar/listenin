@@ -8,3 +8,5 @@ openapi.yaml:
   # pas les références placées dans une extension.
   no-unused-components:
     - '#/components/schemas/LiveEventReady'
+    - '#/components/schemas/LiveEventMessage'
+    - '#/components/schemas/LiveEventConversation'

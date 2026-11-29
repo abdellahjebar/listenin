@@ -135,6 +135,7 @@ Obligatoire pour tout hébergeur de contenus (DSA, article 16, ADR 0014). La pis
 *En tant que membre, je veux écrire à un musicien depuis son profil, afin de lui proposer de jouer ensemble.*
 - Étant donné un membre à qui l'on n'a jamais écrit, quand on lui écrit, alors une demande arrive dans ses « Demandes », et l'on ne peut plus rien envoyer avant sa réponse.
 - Étant donné une demande reçue, alors le destinataire peut l'accepter, l'ignorer ou bloquer son auteur ; l'auteur n'est averti ni d'un refus ni d'un blocage.
+- Étant donné une demande reçue, alors le destinataire l'accepte avant de pouvoir répondre ; une demande ignorée se retrouve dans « Demandes ignorées », d'où elle peut être acceptée.
 - Étant donné une conversation acceptée, quand l'un écrit, alors l'autre voit le message arriver sans recharger la page.
 - Étant donné un message reçu qui pose problème, alors le membre peut le signaler (story 13).
 - Étant donné un membre bloqué, alors il ne peut plus écrire à celui qui l'a bloqué.

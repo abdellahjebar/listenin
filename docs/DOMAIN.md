@@ -58,7 +58,7 @@ flowchart LR
 | **Like** | Un membre aime une piste qu'il peut voir. Au plus un par membre et par piste. |
 | **Commentaire** | Texte d'un membre sous une piste qu'il peut voir (1 000 caractères au plus). Supprimable par son auteur et par le propriétaire de la piste. |
 | **Conversation** | Échange de messages entre deux membres. À l'état *demande* tant que le destinataire ne l'a pas acceptée. |
-| **Demande de message** | Conversation ouverte par un membre qui n'a encore reçu aucune réponse : l'expéditeur ne peut y envoyer qu'un message. |
+| **Demande de message** | Conversation ouverte par un membre et pas encore acceptée : son auteur n'y envoie qu'un message, sa destinataire l'accepte avant de répondre. Ignorée, elle reste récupérable. |
 | **Message** | Texte envoyé dans une conversation (2 000 caractères au plus). |
 | **Blocage** | Décision d'un membre de ne plus recevoir de messages d'un autre. Le membre bloqué n'en est pas averti. |
 | **Signalement** | Alerte d'un membre sur un contenu qu'il peut voir (piste *membres*, commentaire, message reçu), avec un motif. |

@@ -12,6 +12,11 @@ import { createAccountsRouter, createSessionsRouter } from './modules/identity/i
 import { createCommentsRouter, createLikeRouter } from './modules/interactions/http.js';
 import { wireInteractions } from './modules/interactions/index.js';
 import {
+  createBlocksRouter,
+  createConversationsRouter,
+  createMemberConversationRouter,
+} from './modules/messaging/http.js';
+import {
   createMemberTracksRouter,
   createTracksRouter,
   TRACK_UPLOAD_PATH,
@@ -64,12 +69,16 @@ export function createApp(logger: Logger, options: AppOptions): Express {
   app.use('/api/events', createEventsRouter({ heartbeatMs: options.liveHeartbeatMs }));
   app.use('/api/accounts', createAccountsRouter());
   app.use('/api/sessions', createSessionsRouter());
-  // Avant le routeur du profil : « /:memberId/tracks » appartient au Portfolio.
+  // Avant le routeur du profil : « /:memberId/tracks » appartient au Portfolio,
+  // « /:memberId/conversation » à la Messagerie.
   app.use('/api/profiles/:memberId/tracks', createMemberTracksRouter());
+  app.use('/api/profiles/:memberId/conversation', createMemberConversationRouter());
   app.use('/api/profiles', createProfilesRouter());
   app.use('/api/tracks/:trackId/like', createLikeRouter());
   app.use('/api/tracks/:trackId/comments', createCommentsRouter());
   app.use('/api/tracks', createTracksRouter());
+  app.use('/api/conversations', createConversationsRouter());
+  app.use('/api/blocks', createBlocksRouter());
 
   app.use(notFound);
   app.use(errorHandler);
