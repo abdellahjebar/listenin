@@ -25,10 +25,10 @@ Un composant n'est **installé** que dans la pull request de l'écran qui l'util
 | Mon profil | fiche (Avatar, **Badge**), **Skeleton** au chargement, état « profil vide » | fait (#66) |
 | Modifier mon profil | **Dialog** (mesurée : 532 px de haut dans une fenêtre de 657 px, pas de Sheet) ; Field, Input, **Combobox multiple avec recherche pendant la frappe** pour les instruments et les genres, **Textarea** avec compteur, **Sonner** « Profil enregistré » ; ouverte aussi par `/profil?modifier=1` | fait (#66) |
 | Complétez votre profil | `/bienvenue`, page entière après l'inscription, même formulaire, bouton « Plus tard » ; rappel sur Découvrir tant qu'aucun instrument n'est choisi | fait (#66) |
-| Profil d'un musicien | `/musiciens/:id` : même fiche que « Mon profil » (`app-profile-card`), sans bouton ; **Skeleton** ; **Empty** « introuvable » (404 ou identifiant mal formé) avec retour à Découvrir ; « Réessayer » en cas de panne ; section Morceaux en **Empty** sans bouton (rien ne révèle les pistes privées, F1) ; nom du musicien dans l'onglet ; son propre identifiant mène à `/profil` | fait (#67) |
+| Profil d'un musicien | `/musiciens/:id` : même fiche que « Mon profil » (`app-profile-card`), sans bouton ; **Skeleton** ; **Empty** « introuvable » (404 ou identifiant mal formé) avec retour à Découvrir ; « Réessayer » en cas de panne ; section Morceaux : ses pistes *membres* dans le lecteur, **Empty** sans bouton s'il n'y en a aucune (rien ne révèle les pistes privées, F1) ; nom du musicien dans l'onglet ; son propre identifiant mène à `/profil` | fait (#67, #83) |
 | Mon portfolio | liste de pistes, **Empty** (« Aucune piste pour l'instant », bouton « Déposer une piste ») | tranche Portfolio |
 | Déposer une piste | Dialog ; **Progress** (envoi du fichier), **Textarea** (crédits), Checkbox (attestation), **Sonner** | tranche Portfolio |
-| Lecteur audio | composant ListenIn : forme d'onde **wavesurfer.js**, **Slider** (volume), Button ; mise en page inspirée d'audiocn | tranche Portfolio |
+| Lecteur audio | `app-music-player` : portage du bloc Music Player d'audiocn (MIT) ; onde `app-waveform` (canvas, pics du dépôt, barre simple sans pics, curseur au clavier annoncé en clair), `app-volume-control` (**Slider**, courbe perceptuelle), aléatoire, précédent et suivant, répétition (trois états, boutons `aria-pressed`), liste des morceaux ; une seule piste à la fois (service `Playback`) ; pas de raccourcis lettres | fait (#82) |
 | États vides (aucune piste, aucun résultat) | **Empty** : icône, titre, texte, bouton d'action si l'utilisateur peut agir | dès le premier écran concerné |
 | Découvrir | état vide (**Empty**) en attendant le Portfolio ; puis liste de pistes, **Skeleton**, pagination | page vide faite (#73), contenu : tranche Découvrir |
 | Messagerie entre membres | **Message** + Message Scroller | palier 2 |
@@ -54,7 +54,7 @@ Recherche du 28 et 29 novembre 2026 : licences, prix et activité vérifiés sur
 | Besoin | Choix | Raison |
 |---|---|---|
 | Dépôt de fichier | **File Upload** de ng-primitives (Apache 2.0) | sans style, habillé avec nos jetons ; Angular 21 et 22 |
-| Forme d'onde du lecteur | **wavesurfer.js** (BSD 3) | JavaScript pur, maintenu ; aucun équivalent Angular |
+| Forme d'onde du lecteur | portage du **Waveform** d'audiocn (MIT) | dessine des pics fournis en entrée, curseur accessible ; remplace wavesurfer.js (ADR 0012, mise à jour du 29 novembre) |
 | Recadrage de la photo de profil | **Cropper** de Radix NG (MIT) | plus tard |
 | Carrousel | celui de **Zard UI** (MIT) | seulement si Découvrir en a besoin |
 | Messagerie | **Message** de Spartan, sinon Chat d'Ignite UI (partie MIT) | palier 2 |

@@ -25,6 +25,18 @@ const NINA = {
   contact: 'nina@example.com',
 };
 const OTHER = { ...NINA, memberId: '76543210fedcba9876543210', name: 'Miles Davis' };
+const EMPTY_PAGE = { items: [], page: 1, pageSize: 50, total: 0 };
+const TRACK = {
+  id: 'abcdefabcdefabcdefabcdef',
+  memberId: NINA.memberId,
+  title: 'Blues du dimanche',
+  role: 'piano',
+  credits: '',
+  visibility: 'members',
+  durationSeconds: 136,
+  peaks: null,
+  createdAt: '2026-11-29T10:00:00.000Z',
+};
 
 type Answer = (req: ReturnType<HttpTestingController['expectOne']>) => void;
 const notFound: Answer = (req) =>
@@ -69,13 +81,18 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
     await harness.fixture.whenStable();
   }
 
-  async function open(id: string, answer: Answer) {
+  async function open(id: string, answer: Answer, tracks: Answer = (req) => req.flush(EMPTY_PAGE)) {
     const navigation = harness.navigateByUrl(`/musiciens/${id}`);
     await harness.fixture.whenStable();
     const root = harness.routeNativeElement!;
     const loading = root.querySelector('[aria-busy="true"]');
     answer(http.expectOne(`/api/profiles/${id}`));
     await navigation;
+    await settle();
+    // Profil trouvé : ses morceaux sont demandés ensuite.
+    for (const req of http.match((r) => r.url === `/api/profiles/${id}/tracks`)) {
+      tracks(req);
+    }
     await settle();
     return { root: harness.routeNativeElement!, loading };
   }
@@ -102,6 +119,30 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
       expect(tracks.querySelector('a, button')).toBeNull();
       const result = await axe.run(root, { rules: { 'color-contrast': { enabled: false } } });
       expect(result.violations).toEqual([]);
+    });
+
+    it('story 5 : ses morceaux membres dans le lecteur, avec la liste', async () => {
+      const { root } = await open(
+        NINA.memberId,
+        (req) => req.flush(NINA),
+        (req) => req.flush({ ...EMPTY_PAGE, items: [TRACK], total: 1 }),
+      );
+
+      const player = root.querySelector('app-music-player')!;
+      expect(player.textContent).toContain('Blues du dimanche');
+      expect(player.textContent).toContain('Nina Simone · Piano');
+      expect(player.querySelector('[aria-label="Liste des morceaux"]')?.children.length).toBe(1);
+    });
+
+    it('morceaux impossibles à charger : message annoncé, la fiche reste', async () => {
+      const { root } = await open(
+        NINA.memberId,
+        (req) => req.flush(NINA),
+        (req) => req.flush(null, { status: 500, statusText: 'Server Error' }),
+      );
+
+      expect(root.querySelector('h1')?.textContent).toBe('Nina Simone');
+      expect(root.querySelector('section [role="alert"]')?.textContent).toContain('Les morceaux n');
     });
 
     it('404 : « introuvable » et retour vers Découvrir', async () => {
@@ -132,6 +173,8 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
 
       root.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
       http.expectOne(`/api/profiles/${NINA.memberId}`).flush(NINA);
+      await settle();
+      http.expectOne((r) => r.url === `/api/profiles/${NINA.memberId}/tracks`).flush(EMPTY_PAGE);
       await settle();
 
       expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Nina Simone');

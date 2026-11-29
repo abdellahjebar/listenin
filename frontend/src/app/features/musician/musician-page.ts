@@ -10,6 +10,8 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { map } from 'rxjs';
 import { toApiFailure } from '../../core/api/api-failure';
 import { type Profile, ProfilesApi } from '../../core/api/profiles-api';
+import { type Track, TracksApi } from '../../core/api/tracks-api';
+import { MusicPlayer } from '../../shared/audio/music-player';
 import { ProfileCard } from '../profile/profile-card';
 
 type State =
@@ -19,9 +21,19 @@ type State =
   | { kind: 'error' };
 
 /** « Profil d'un musicien » (story 5) : lecture seule, réservé aux membres (A6). */
+type TracksState = { kind: 'loading' } | { kind: 'loaded'; items: Track[] } | { kind: 'error' };
+
 @Component({
   selector: 'app-musician-page',
-  imports: [NgIcon, RouterLink, HlmButtonImports, HlmEmptyImports, HlmSkeletonImports, ProfileCard],
+  imports: [
+    NgIcon,
+    RouterLink,
+    HlmButtonImports,
+    HlmEmptyImports,
+    HlmSkeletonImports,
+    MusicPlayer,
+    ProfileCard,
+  ],
   providers: [provideIcons({ lucideMusic, lucideUserX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -64,15 +76,34 @@ type State =
             <app-profile-card [profile]="profile" />
             <section aria-labelledby="tracks-title" class="flex flex-col gap-3">
               <h2 id="tracks-title" class="text-lg font-semibold">Morceaux</h2>
-              <!-- Rien ici ne doit laisser deviner des pistes privées (F1). -->
-              <hlm-empty class="border">
-                <hlm-empty-header>
-                  <hlm-empty-media variant="icon">
-                    <ng-icon name="lucideMusic" aria-hidden="true" />
-                  </hlm-empty-media>
-                  <h3 hlmEmptyTitle>Aucun morceau partagé pour l'instant</h3>
-                </hlm-empty-header>
-              </hlm-empty>
+              <!-- Seulement ses pistes « membres » : rien ne révèle les privées (F1). -->
+              @switch (tracks().kind) {
+                @case ('loading') {
+                  <hlm-skeleton
+                    class="h-64 w-full rounded-xl"
+                    aria-label="Chargement des morceaux"
+                  />
+                }
+                @case ('error') {
+                  <p role="alert" class="text-destructive text-sm">
+                    Les morceaux n'ont pas pu être chargés.
+                  </p>
+                }
+                @default {
+                  @if (sharedTracks().length > 0) {
+                    <app-music-player [tracks]="sharedTracks()" [artist]="profile.name" />
+                  } @else {
+                    <hlm-empty class="border">
+                      <hlm-empty-header>
+                        <hlm-empty-media variant="icon">
+                          <ng-icon name="lucideMusic" aria-hidden="true" />
+                        </hlm-empty-media>
+                        <h3 hlmEmptyTitle>Aucun morceau partagé pour l'instant</h3>
+                      </hlm-empty-header>
+                    </hlm-empty>
+                  }
+                }
+              }
             </section>
           </div>
         }
@@ -82,9 +113,11 @@ type State =
 })
 export default class MusicianPage {
   private readonly profiles = inject(ProfilesApi);
+  private readonly tracksApi = inject(TracksApi);
   private readonly title = inject(Title);
 
   protected readonly state = signal<State>({ kind: 'loading' });
+  protected readonly tracks = signal<TracksState>({ kind: 'loading' });
   protected readonly currentId = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
     { initialValue: '' },
@@ -98,6 +131,11 @@ export default class MusicianPage {
     effect(() => void this.load(this.currentId()));
   }
 
+  protected sharedTracks(): Track[] {
+    const tracks = this.tracks();
+    return tracks.kind === 'loaded' ? tracks.items : [];
+  }
+
   protected loadedProfile(): Profile | null {
     const state = this.state();
     return state.kind === 'loaded' ? state.profile : null;
@@ -106,11 +144,13 @@ export default class MusicianPage {
   protected async load(id: string): Promise<void> {
     this.requested = id;
     this.state.set({ kind: 'loading' });
+    this.tracks.set({ kind: 'loading' });
     try {
       const profile = await this.profiles.get(id);
       if (this.requested === id) {
         this.state.set({ kind: 'loaded', profile });
         this.title.setTitle(`${profile.name} · ListenIn`);
+        void this.loadTracks(id);
       }
     } catch (error) {
       if (this.requested === id) {
@@ -118,6 +158,20 @@ export default class MusicianPage {
         this.state.set(
           status === 404 || status === 400 ? { kind: 'not-found' } : { kind: 'error' },
         );
+      }
+    }
+  }
+
+  /** Ses pistes *membres*, 50 au plus pour l'instant (PERF-1). */
+  private async loadTracks(id: string): Promise<void> {
+    try {
+      const page = await this.tracksApi.listMemberTracks(id);
+      if (this.requested === id) {
+        this.tracks.set({ kind: 'loaded', items: page.items });
+      }
+    } catch {
+      if (this.requested === id) {
+        this.tracks.set({ kind: 'error' });
       }
     }
   }
