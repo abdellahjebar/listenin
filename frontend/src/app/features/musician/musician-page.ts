@@ -12,6 +12,7 @@ import { toApiFailure } from '../../core/api/api-failure';
 import { type Profile, ProfilesApi } from '../../core/api/profiles-api';
 import { MemberTracks } from '../../shared/audio/member-tracks';
 import { ProfileCard } from '../profile/profile-card';
+import { MusicianActions } from './musician-actions';
 
 type State =
   | { kind: 'loading' }
@@ -29,6 +30,7 @@ type State =
     HlmEmptyImports,
     HlmSkeletonImports,
     MemberTracks,
+    MusicianActions,
     ProfileCard,
   ],
   providers: [provideIcons({ lucideUserX })],
@@ -70,7 +72,10 @@ type State =
       @case ('loaded') {
         @if (loadedProfile(); as profile) {
           <div class="flex flex-col gap-8">
-            <app-profile-card [profile]="profile" />
+            <div class="flex flex-col gap-4">
+              <app-profile-card [profile]="profile" />
+              <app-musician-actions [memberId]="profile.memberId" [name]="profile.name" />
+            </div>
             <section aria-labelledby="tracks-title" class="flex flex-col gap-3">
               <h2 id="tracks-title" class="text-lg font-semibold">Morceaux</h2>
               <!-- Seulement ses pistes « membres » : rien ne révèle les privées (F1). -->
