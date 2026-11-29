@@ -1,78 +1,166 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import axe from 'axe-core';
-import DiscoverPage from './discover-page';
+import type { DiscoverItem, DiscoverPage } from '../../core/api/tracks-api';
+import { TRACK } from '../../shared/audio/audio.testing';
+import DiscoverPageComponent from './discover-page';
 
 const PROFILE = {
   memberId: '0123456789abcdef01234567',
   name: 'Ada Lovelace',
-  instruments: [],
+  instruments: ['piano'],
   genres: [],
   city: '',
   bio: '',
   contact: null,
 };
 
-describe('DiscoverPage (story 10, en attente du Portfolio)', () => {
+const item = (n: number, caption = ''): DiscoverItem => ({
+  track: { ...TRACK, id: String(n).padStart(24, 'a'), title: `Morceau ${n}`, caption },
+  musician: {
+    memberId: '76543210fedcba9876543210',
+    name: 'Nina Simone',
+    city: 'Nice',
+    instruments: ['piano'],
+  },
+});
+const page = (items: DiscoverItem[], nextCursor: string | null = null): DiscoverPage => ({
+  items,
+  nextCursor,
+});
+
+type Answer = (req: ReturnType<HttpTestingController['expectOne']>) => void;
+
+describe('DiscoverPage (« Découvrir », story 10)', () => {
   let http: HttpTestingController;
+  let fixture: ComponentFixture<DiscoverPageComponent>;
+  let root: HTMLElement;
 
   beforeEach(async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     await TestBed.configureTestingModule({
-      imports: [DiscoverPage],
+      imports: [DiscoverPageComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
+  });
 
-  async function render(answer: (req: ReturnType<HttpTestingController['expectOne']>) => void) {
-    const fixture = TestBed.createComponent(DiscoverPage);
-    answer(http.expectOne('/api/profiles/me'));
+  async function settle(): Promise<void> {
     await fixture.whenStable();
     await new Promise((resolve) => setTimeout(resolve));
     fixture.detectChanges();
     await fixture.whenStable();
-    return fixture.nativeElement as HTMLElement;
   }
 
-  const banner = (root: HTMLElement) => root.querySelector('[aria-label="Profil à compléter"]');
+  async function open(feed: Answer, profile: Answer = (req) => req.flush(PROFILE)) {
+    fixture = TestBed.createComponent(DiscoverPageComponent);
+    root = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    profile(http.expectOne('/api/profiles/me'));
+    feed(http.expectOne((r) => r.url === '/api/tracks/discover' && !r.params.has('before')));
+    await settle();
+  }
 
-  it('ACC-5 : affiche un état vide explicite, sans violation axe', async () => {
-    const root = await render((req) => req.flush({ ...PROFILE, instruments: ['piano'] }));
+  const banner = () => root.querySelector('[aria-label="Profil à compléter"]');
+  const articles = () => Array.from(root.querySelectorAll<HTMLElement>('[role="article"]'));
+  const moreButton = () =>
+    Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent?.includes('Charger plus'),
+    );
 
-    expect(root.querySelector('h1')?.textContent).toContain('Découvrir');
-    expect(root.textContent).toContain("Aucun morceau partagé pour l'instant");
+  it('le fil : des publications dans un fil accessible, de la plus récente à la plus ancienne', async () => {
+    await open((req) => req.flush(page([item(2, 'Je cherche un batteur !'), item(1)])));
+
+    const feed = root.querySelector('[role="feed"]')!;
+    expect(feed.getAttribute('aria-labelledby')).toBe('discover-title');
+    expect(articles().map((a) => a.getAttribute('aria-posinset'))).toEqual(['1', '2']);
+    expect(articles()[0]!.textContent).toContain('Je cherche un batteur !');
+    expect(root.textContent).toContain('Vous avez tout vu');
     const result = await axe.run(root, { rules: { 'color-contrast': { enabled: false } } });
     expect(result.violations).toEqual([]);
   });
 
-  it('profil sans instrument : rappel avec un lien vers « Complétez votre profil »', async () => {
-    const root = await render((req) => req.flush(PROFILE));
+  it('« Charger plus » : la suite par curseur, le focus va au premier morceau ajouté', async () => {
+    await open((req) => req.flush(page([item(4), item(3)], 'curseur-1')));
 
-    expect(banner(root)?.querySelector('a')?.getAttribute('href')).toBe('/bienvenue');
+    moreButton()!.click();
+    await fixture.whenStable();
+    const next = http.expectOne((r) => r.params.get('before') === 'curseur-1');
+    expect(root.querySelector('[role="feed"]')!.getAttribute('aria-busy')).toBe('true');
+    next.flush(page([item(2), item(1)]));
+    await settle();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(articles()).toHaveLength(4);
+    expect(document.activeElement).toBe(articles()[2]);
+    expect(moreButton()).toBeUndefined();
   });
 
-  it('profil absent (404) : rappel affiché', async () => {
-    const root = await render((req) =>
-      req.flush(
-        { error: { code: 'ProfileMissing', message: 'Profil absent' } },
-        { status: 404, statusText: 'Not Found' },
-      ),
-    );
+  it('la suite échoue : message, et « Réessayer » relance la même portion', async () => {
+    await open((req) => req.flush(page([item(2)], 'curseur-1')));
 
-    expect(banner(root)).not.toBeNull();
+    moreButton()!.click();
+    http
+      .expectOne((r) => r.params.get('before') === 'curseur-1')
+      .flush(null, { status: 503, statusText: 'Unavailable' });
+    await settle();
+
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('La suite n');
+    const retry = Array.from(root.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Réessayer'),
+    )!;
+    retry.click();
+    http.expectOne((r) => r.params.get('before') === 'curseur-1').flush(page([item(1)]));
+    await settle();
+    expect(articles()).toHaveLength(2);
   });
 
-  it('profil rempli, ou panne du serveur : pas de rappel', async () => {
-    const filled = await render((req) => req.flush({ ...PROFILE, instruments: ['drums'] }));
-    expect(banner(filled)).toBeNull();
+  it('ACC-5 : aucun morceau, état vide explicite', async () => {
+    await open((req) => req.flush(page([])));
 
-    const failed = await render((req) =>
-      req.flush(null, { status: 500, statusText: 'Server Error' }),
+    expect(root.textContent).toContain("Aucun morceau partagé pour l'instant");
+    expect(root.querySelector('[role="feed"]')).toBeNull();
+  });
+
+  it('panne au chargement : message et « Réessayer »', async () => {
+    await open((req) => req.flush(null, { status: 500, statusText: 'Server Error' }));
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('pas pu être chargé');
+
+    Array.from(root.querySelectorAll('button'))
+      .find((b) => b.textContent?.includes('Réessayer'))!
+      .click();
+    http.expectOne((r) => r.url === '/api/tracks/discover').flush(page([item(1)]));
+    await settle();
+    expect(articles()).toHaveLength(1);
+  });
+
+  it('rappel « Complétez votre profil » : sans instrument ou sans profil, pas sinon', async () => {
+    await open(
+      (req) => req.flush(page([])),
+      (req) => req.flush({ ...PROFILE, instruments: [] }),
     );
-    expect(banner(failed)).toBeNull();
+    expect(banner()?.querySelector('a')?.getAttribute('href')).toBe('/bienvenue');
+    fixture.destroy();
+
+    await open(
+      (req) => req.flush(page([])),
+      (req) =>
+        req.flush(
+          { error: { code: 'ProfileMissing', message: 'x' } },
+          { status: 404, statusText: 'Not Found' },
+        ),
+    );
+    expect(banner()).not.toBeNull();
+    fixture.destroy();
+
+    await open((req) => req.flush(page([])));
+    expect(banner()).toBeNull();
   });
 });
