@@ -1,0 +1,162 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import axe from 'axe-core';
+import { authGuard } from '../../core/session/guards';
+import { SessionStore } from '../../core/session/session-store';
+import MusicianPage from './musician-page';
+import { notSelfGuard } from './not-self.guard';
+
+@Component({ template: '' })
+class Blank {}
+
+const ME = { id: 'aaaaaaaaaaaaaaaaaaaaaaaa', name: 'Ada Lovelace', email: 'ada@example.com' };
+const NINA = {
+  memberId: '0123456789abcdef01234567',
+  name: 'Nina Simone',
+  instruments: ['piano'],
+  genres: ['jazz'],
+  city: 'Nice',
+  bio: 'Pianiste de jazz.',
+  contact: 'nina@example.com',
+};
+const OTHER = { ...NINA, memberId: '76543210fedcba9876543210', name: 'Miles Davis' };
+
+type Answer = (req: ReturnType<HttpTestingController['expectOne']>) => void;
+const notFound: Answer = (req) =>
+  req.flush(
+    { error: { code: 'ProfileNotFound', message: 'Profil introuvable' } },
+    { status: 404, statusText: 'Not Found' },
+  );
+
+describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
+  let http: HttpTestingController;
+  let harness: RouterTestingHarness;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([
+          {
+            path: '',
+            canActivate: [authGuard],
+            children: [
+              { path: 'musiciens/:id', canActivate: [notSelfGuard], component: MusicianPage },
+              { path: 'profil', component: Blank },
+              { path: 'decouvrir', component: Blank },
+            ],
+          },
+          { path: 'connexion', component: Blank },
+        ]),
+      ],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create();
+  });
+
+  afterEach(() => http.verify());
+
+  async function settle(): Promise<void> {
+    await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve));
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+  }
+
+  async function open(id: string, answer: Answer) {
+    const navigation = harness.navigateByUrl(`/musiciens/${id}`);
+    await harness.fixture.whenStable();
+    const root = harness.routeNativeElement!;
+    const loading = root.querySelector('[aria-busy="true"]');
+    answer(http.expectOne(`/api/profiles/${id}`));
+    await navigation;
+    await settle();
+    return { root: harness.routeNativeElement!, loading };
+  }
+
+  describe('membre connecté', () => {
+    beforeEach(() => TestBed.inject(SessionStore).signedIn(ME));
+
+    it('chargement (Skeleton), puis la fiche en lecture seule, nom dans l’onglet', async () => {
+      const { root, loading } = await open(NINA.memberId, (req) => req.flush(NINA));
+
+      expect(loading).not.toBeNull();
+      expect(root.querySelector('h1')?.textContent).toBe('Nina Simone');
+      expect(root.textContent).toContain('Piano');
+      expect(root.querySelector('a[href="mailto:nina@example.com"]')).not.toBeNull();
+      expect(root.querySelector('button')).toBeNull();
+      expect(TestBed.inject(Title).getTitle()).toBe('Nina Simone · ListenIn');
+    });
+
+    it('F1 : section Morceaux vide, sans bouton ni compte de pistes', async () => {
+      const { root } = await open(NINA.memberId, (req) => req.flush(NINA));
+
+      const tracks = root.querySelector('section[aria-labelledby="tracks-title"]')!;
+      expect(tracks.textContent).toContain('Aucun morceau partagé');
+      expect(tracks.querySelector('a, button')).toBeNull();
+      const result = await axe.run(root, { rules: { 'color-contrast': { enabled: false } } });
+      expect(result.violations).toEqual([]);
+    });
+
+    it('404 : « introuvable » et retour vers Découvrir', async () => {
+      const { root } = await open(NINA.memberId, notFound);
+
+      expect(root.querySelector('h1')?.textContent).toContain('Ce musicien est introuvable');
+      expect(root.querySelector('a[href="/decouvrir"]')).not.toBeNull();
+      const result = await axe.run(root, { rules: { 'color-contrast': { enabled: false } } });
+      expect(result.violations).toEqual([]);
+    });
+
+    it('identifiant mal formé (400) : même état « introuvable »', async () => {
+      const { root } = await open('pas-un-identifiant', (req) =>
+        req.flush(
+          { error: { code: 'ValidationFailed', message: 'Requête invalide' } },
+          { status: 400, statusText: 'Bad Request' },
+        ),
+      );
+
+      expect(root.textContent).toContain('Ce musicien est introuvable');
+    });
+
+    it('panne : message annoncé, « Réessayer » recharge le profil', async () => {
+      const { root } = await open(NINA.memberId, (req) =>
+        req.flush(null, { status: 503, statusText: 'Unavailable' }),
+      );
+      expect(root.querySelector('[role="alert"]')?.textContent).toContain('pas pu être chargé');
+
+      root.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
+      http.expectOne(`/api/profiles/${NINA.memberId}`).flush(NINA);
+      await settle();
+
+      expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Nina Simone');
+    });
+
+    it('d’un musicien à l’autre : la page recharge le nouveau profil', async () => {
+      await open(NINA.memberId, (req) => req.flush(NINA));
+
+      const { root } = await open(OTHER.memberId, (req) => req.flush(OTHER));
+
+      expect(root.querySelector('h1')?.textContent).toBe('Miles Davis');
+    });
+
+    it('son propre identifiant : direction « Mon profil », sans appel à l’API', async () => {
+      await harness.navigateByUrl(`/musiciens/${ME.id}`);
+
+      http.expectNone(`/api/profiles/${ME.id}`);
+      expect(TestBed.inject(Router).url).toBe('/profil');
+    });
+  });
+
+  it('A6 : un visiteur est envoyé à la connexion, avec retour prévu', async () => {
+    await harness.navigateByUrl(`/musiciens/${NINA.memberId}`);
+
+    http.expectNone(`/api/profiles/${NINA.memberId}`);
+    expect(TestBed.inject(Router).url).toBe(`/connexion?retour=%2Fmusiciens%2F${NINA.memberId}`);
+  });
+});
