@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideAudioLines } from '@ng-icons/lucide';
+import { Logo } from '../../shared/brand/logo';
 
 /**
  * Mise en page commune des blocs Spartan « signup-two-column » et « login-two-column » :
@@ -12,8 +11,7 @@ import { lucideAudioLines } from '@ng-icons/lucide';
  */
 @Component({
   selector: 'app-auth-layout',
-  imports: [NgIcon, RouterLink],
-  providers: [provideIcons({ lucideAudioLines })],
+  imports: [Logo, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -21,11 +19,7 @@ import { lucideAudioLines } from '@ng-icons/lucide';
       <div class="flex min-h-0 flex-col gap-4 overflow-y-auto p-6 md:px-10 md:py-6">
         <div class="flex justify-center gap-2 md:justify-start">
           <a routerLink="/" class="font-display flex items-center gap-2 text-lg font-bold">
-            <div
-              class="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md"
-            >
-              <ng-icon name="lucideAudioLines" class="text-base" aria-hidden="true" />
-            </div>
+            <app-logo class="h-7" />
             ListenIn
           </a>
         </div>
