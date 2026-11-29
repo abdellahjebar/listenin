@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
@@ -17,6 +17,7 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { toApiFailure } from '../../core/api/api-failure';
 import { type Profile, type ProfileUpdate, ProfilesApi } from '../../core/api/profiles-api';
 import { SessionStore } from '../../core/session/session-store';
+import { MemberTracks } from '../../shared/audio/member-tracks';
 import { ProfileCard } from './profile-card';
 import { ProfileForm } from './profile-form';
 
@@ -29,7 +30,15 @@ type State =
 /** « Mon profil » (story 3) : la fiche, et sa modification dans une Dialog. */
 @Component({
   selector: 'app-profile-page',
-  imports: [HlmButtonImports, HlmDialogImports, HlmSkeletonImports, ProfileCard, ProfileForm],
+  imports: [
+    RouterLink,
+    HlmButtonImports,
+    HlmDialogImports,
+    HlmSkeletonImports,
+    MemberTracks,
+    ProfileCard,
+    ProfileForm,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (state().kind) {
@@ -65,9 +74,40 @@ type State =
               {{ loadedProfile() ? 'Modifier mon profil' : 'Compléter mon profil' }}
             </button>
           </div>
+
+          @if (loadedProfile(); as profile) {
+            <!-- Ce que voient les autres membres : jamais mes pistes privées (F1). -->
+            <section aria-labelledby="my-tracks-title" class="flex flex-col gap-3">
+              <div class="flex items-end justify-between gap-4">
+                <div>
+                  <h2 id="my-tracks-title" class="text-lg font-semibold">Morceaux</h2>
+                  <p class="text-muted-foreground text-sm">
+                    Ce que les autres membres entendent de vous.
+                  </p>
+                </div>
+                @if (sharedCount() > 0) {
+                  <a hlmBtn variant="outline" size="sm" routerLink="/mes-pistes">
+                    Gérer mes pistes
+                  </a>
+                }
+              </div>
+              <app-member-tracks
+                emptyTitle="Aucun morceau ouvert aux membres"
+                emptyDescription="Les autres membres ne voient pas encore vos morceaux."
+                [memberId]="profile.memberId"
+                [artist]="profile.name"
+                [emptyAction]="manageTracks"
+                (loaded)="sharedCount.set($event)"
+              />
+            </section>
+          }
         </div>
       }
     }
+
+    <ng-template #manageTracks>
+      <a hlmBtn routerLink="/mes-pistes">Gérer mes pistes</a>
+    </ng-template>
 
     <hlm-dialog #editor>
       <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-2xl">
@@ -92,6 +132,8 @@ export default class ProfilePage {
   private readonly editor = viewChild.required<HlmDialog>('editor');
 
   protected readonly state = signal<State>({ kind: 'loading' });
+  /** Nombre de mes morceaux ouverts aux membres, une fois chargés. */
+  protected readonly sharedCount = signal(0);
   protected readonly loadedProfile = computed(() => {
     const state = this.state();
     return state.kind === 'loaded' ? state.profile : null;

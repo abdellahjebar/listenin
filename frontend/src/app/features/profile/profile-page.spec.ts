@@ -21,6 +21,19 @@ const PROFILE = {
   contact: null,
 };
 
+const EMPTY_PAGE = { items: [], page: 1, pageSize: 50, total: 0 };
+const SHARED = {
+  id: 'abcdefabcdefabcdefabcdef',
+  memberId: '0123456789abcdef01234567',
+  title: 'Blues du dimanche',
+  role: 'electric-guitar',
+  credits: '',
+  visibility: 'members',
+  durationSeconds: 30,
+  peaks: null,
+  createdAt: '2026-11-29T10:00:00.000Z',
+};
+
 describe('ProfilePage (« Mon profil », story 3)', () => {
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
@@ -57,9 +70,12 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
     await harness.fixture.whenStable();
   }
 
+  type Answer = (req: ReturnType<HttpTestingController['expectOne']>) => void;
+
   async function open(
     url: string,
-    answer: (req: ReturnType<HttpTestingController['expectOne']>) => void,
+    answer: Answer,
+    tracks: Answer = (req) => req.flush(EMPTY_PAGE),
   ) {
     const navigation = harness.navigateByUrl(url);
     await harness.fixture.whenStable();
@@ -67,6 +83,11 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
     const loading = root.querySelector('[aria-busy="true"]');
     answer(http.expectOne('/api/profiles/me'));
     await navigation;
+    await settle();
+    // Profil chargé : ses morceaux ouverts aux membres sont demandés ensuite (#90).
+    for (const req of http.match((r) => r.url === `/api/profiles/${PROFILE.memberId}/tracks`)) {
+      tracks(req);
+    }
     await settle();
     return { root, loading };
   }
@@ -137,5 +158,45 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
 
     expect(dialog()).not.toBeNull();
     expect(TestBed.inject(Router).url).toBe('/profil');
+  });
+
+  describe('#90 : mes morceaux, tels que les voient les autres', () => {
+    const section = (root: HTMLElement) =>
+      root.querySelector<HTMLElement>('section[aria-labelledby="my-tracks-title"]');
+
+    it('mes pistes membres dans le lecteur, avec « Gérer mes pistes »', async () => {
+      const { root } = await open(
+        '/profil',
+        (req) => req.flush(PROFILE),
+        (req) => req.flush({ ...EMPTY_PAGE, items: [SHARED], total: 1 }),
+      );
+
+      expect(section(root)?.querySelector('app-music-player')?.textContent).toContain(
+        'Blues du dimanche',
+      );
+      expect(section(root)?.querySelector('a[href="/mes-pistes"]')?.textContent).toContain(
+        'Gérer mes pistes',
+      );
+    });
+
+    it('aucune piste ouverte : état vide, avec le lien vers « Mes pistes »', async () => {
+      const { root } = await open('/profil', (req) => req.flush(PROFILE));
+
+      expect(section(root)?.textContent).toContain('Aucun morceau ouvert aux membres');
+      expect(section(root)?.querySelectorAll('a[href="/mes-pistes"]')).toHaveLength(1);
+      const result = await axe.run(root, { rules: { 'color-contrast': { enabled: false } } });
+      expect(result.violations).toEqual([]);
+    });
+
+    it('profil absent : pas de section Morceaux, aucune requête de pistes', async () => {
+      const { root } = await open('/profil', (req) =>
+        req.flush(
+          { error: { code: 'ProfileMissing', message: 'Profil absent' } },
+          { status: 404, statusText: 'Not Found' },
+        ),
+      );
+
+      expect(section(root)).toBeNull();
+    });
   });
 });
