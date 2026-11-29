@@ -49,7 +49,7 @@ Deux personas fictifs guident les choix :
 | Interactions | 14. Aimer une piste · 15. Commenter une piste |
 | Messagerie | 16. Écrire à un musicien |
 
-Ordre de réalisation : **13** (le signalement, obligatoire avant toute ouverture, voir plus bas), puis 14, 15 et 16. Le signalement s'étend aux commentaires avec la story 15 et aux messages avec la story 16.
+Ordre de réalisation : 14, 15 et 16. Le signalement (**13**) est reporté, mais reste **obligatoire avant toute ouverture** (voir plus bas) : il couvrira alors les pistes, les commentaires et les messages.
 
 ## Hors périmètre du palier 1
 | Exclu | Prévu pour |

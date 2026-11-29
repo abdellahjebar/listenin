@@ -100,6 +100,7 @@ export function createTracksRouter(): Router {
   router.get('/search', async (req, res) => {
     res.json(
       await searchTracks({
+        viewerId: currentMember(res).accountId,
         q: typeof req.query['q'] === 'string' ? req.query['q'] : '',
         ...pagingOf(req),
       }),
@@ -110,7 +111,13 @@ export function createTracksRouter(): Router {
   router.get('/discover', async (req, res) => {
     const before = typeof req.query['before'] === 'string' ? req.query['before'] : undefined;
     // limit : déjà vérifié et converti par le validateur du contrat (1 à 50).
-    res.json(await discoverTracks({ before, limit: Number(req.query['limit'] ?? 20) }));
+    res.json(
+      await discoverTracks({
+        viewerId: currentMember(res).accountId,
+        before,
+        limit: Number(req.query['limit'] ?? 20),
+      }),
+    );
   });
 
   router.get('/:trackId', async (req, res) => {
@@ -145,7 +152,7 @@ export function createMemberTracksRouter(): Router {
     if ((await findProfileName(memberId)) === null) {
       throw new ApiError(404, 'NotFound', 'Ressource inconnue');
     }
-    res.json(await listMemberTracks(memberId, pagingOf(req)));
+    res.json(await listMemberTracks(currentMember(res).accountId, memberId, pagingOf(req)));
   });
 
   return router;

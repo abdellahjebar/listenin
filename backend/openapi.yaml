@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.6.0
+  version: 0.7.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -21,6 +21,8 @@ tags:
     description: Ce qu'un musicien dit de lui, visible des membres.
   - name: Portfolio
     description: Les morceaux d'un musicien et qui peut les entendre.
+  - name: Interactions
+    description: Likes et commentaires sur les pistes (ADR 0014).
   - name: Exploitation
     description: Surveillance du service.
 security: []
@@ -539,6 +541,55 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+  /tracks/{trackId}/like:
+    put:
+      tags: [Interactions]
+      operationId: likeTrack
+      summary: Aimer une piste
+      description: |
+        Une piste que le membre peut voir (A21) : la sienne, ou une piste *membres*. Sans effet
+        si elle est déjà aimée : un like au plus par membre et par piste (invariant 9). La piste
+        privée d'un autre reçoit 404 (A22).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+      responses:
+        '204':
+          description: La piste est aimée.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Interactions]
+      operationId: unlikeTrack
+      summary: Retirer son like
+      description: |
+        Sans effet si la piste n'était pas aimée. Mêmes droits que pour aimer (A21, A22).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+      responses:
+        '204':
+          description: Le like est retiré.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /tracks/{trackId}/audio:
     get:
       tags: [Portfolio]
@@ -884,7 +935,18 @@ components:
       type: object
       additionalProperties: false
       required:
-        [id, memberId, title, role, credits, caption, visibility, durationSeconds, peaks, createdAt]
+        - id
+        - memberId
+        - title
+        - role
+        - credits
+        - caption
+        - visibility
+        - durationSeconds
+        - peaks
+        - likeCount
+        - likedByMe
+        - createdAt
       properties:
         id:
           $ref: '#/components/schemas/TrackId'
@@ -915,6 +977,15 @@ components:
                 minimum: 0
                 maximum: 1
             - type: 'null'
+        likeCount:
+          description: |
+            Nombre de membres qui aiment la piste, tenu dans la piste et recompté au besoin
+            (ADR 0014).
+          type: integer
+          minimum: 0
+        likedByMe:
+          description: Le membre qui demande aime cette piste ; jamais la liste des autres (F6).
+          type: boolean
         createdAt:
           type: string
           format: date-time

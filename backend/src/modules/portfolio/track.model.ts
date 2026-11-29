@@ -22,6 +22,8 @@ export interface TrackDocument {
   };
   /** 1000 nombres entre 0 et 1, ou null : le lecteur montre alors une barre de progression. */
   peaks: number[] | null;
+  /** Nombre de likes, tenu par les Interactions et recompté au besoin (ADR 0014). */
+  likeCount: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -42,6 +44,7 @@ const trackSchema = new mongoose.Schema<TrackDocument>(
       durationSeconds: { type: Number, required: true, min: 0 },
     },
     peaks: { type: [Number], default: null },
+    likeCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true },
 );

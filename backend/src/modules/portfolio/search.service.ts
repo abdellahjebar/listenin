@@ -17,6 +17,7 @@ const asPlainWords = (q: string) => q.replace(/["-]/g, ' ').trim();
  * plusieurs des mots vient avant. Tri par pertinence, puis date.
  */
 export async function searchTracks(options: {
+  viewerId: mongoose.Types.ObjectId;
   q: string;
   page: number;
   pageSize: number;
@@ -40,7 +41,7 @@ export async function searchTracks(options: {
     TrackModel.countDocuments(filter),
   ]);
   return {
-    items: await withMusicians(tracks),
+    items: await withMusicians(options.viewerId, tracks),
     page: options.page,
     pageSize: options.pageSize,
     total,
