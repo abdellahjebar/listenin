@@ -1,6 +1,6 @@
 # Produit
 
-Document de référence du **palier 1**. Les critères d'acceptation détaillés sont dans [USER-STORIES.md](USER-STORIES.md).
+Document de référence du **palier 1**, et des **échanges** avancés du palier 2 (likes, commentaires, messagerie). Les critères d'acceptation détaillés sont dans [USER-STORIES.md](USER-STORIES.md).
 
 ## En une phrase
 ListenIn est un réseau pour musiciens : chacun y présente ce qu'il a joué, et on l'**écoute** avant de jouer avec lui.
@@ -10,8 +10,9 @@ Un guitariste qui cherche un groupe crée son profil, dépose trois morceaux ave
 
 **Questions fréquentes**
 - *Qui peut écouter mes morceaux ?* Personne tant qu'ils sont privés. Les membres connectés, si vous les ouvrez aux membres. Jamais un visiteur sans compte.
-- *Comment me contacte-t-on ?* Par le lien ou l'adresse que vous choisissez d'afficher. Il n'y a pas de messagerie.
+- *Comment me contacte-t-on ?* Par le lien ou l'adresse que vous choisissez d'afficher, ou par un message dans ListenIn. Le premier message d'un inconnu arrive dans vos « Demandes » : vous l'acceptez, l'ignorez ou bloquez son auteur.
 - *Puis-je déposer une reprise ?* Seulement si vous en avez le droit : vous l'attestez à chaque dépôt, et tout morceau peut être signalé.
+- *Qui peut commenter mes morceaux ?* Les membres qui peuvent les écouter. Vous supprimez les commentaires de vos morceaux, et tout commentaire peut être signalé.
 
 ## Utilisateurs visés
 Musiciens **amateurs et semi-professionnels** : groupes locaux, jam sessions, projets. Le profil et les crédits sont conçus pour s'étendre plus tard aux professionnels.
@@ -29,6 +30,8 @@ Deux personas fictifs guident les choix :
 | Crédits | Par piste : le rôle ou l'instrument joué, et un texte libre pour les autres musiciens |
 | Légende | Par piste, facultative : quelques mots pour la présenter dans « Découvrir » (280 caractères) ; les publications complètes sont pour le palier 2 |
 | Droits d'auteur | Conditions d'utilisation à l'inscription, attestation enregistrée à chaque dépôt, signalement, retrait possible |
+| Likes et commentaires | Sur les pistes, en attendant les publications ; suppression par l'auteur et le propriétaire de la piste, signalement (ADR 0014) |
+| Messagerie | Conversations à deux, demandes de message pour les inconnus, blocage, temps réel par SSE (ADR 0015) |
 
 ## Périmètre du palier 1
 | Domaine | User stories |
@@ -38,26 +41,36 @@ Deux personas fictifs guident les choix :
 | Portfolio | 6. Déposer une piste · 7. Gérer ses pistes · 8. Choisir la visibilité · 9. Écouter une piste |
 | Découvrir | 10. Parcourir les pistes récentes |
 | Recherche | 11. Chercher des musiciens · 12. Chercher des pistes (par les mots du titre) |
-| Confiance | 13. Signaler une piste |
+| Confiance | 13. Signaler un contenu |
+
+## Échanges (palier 2, avancés)
+| Domaine | User stories |
+|---|---|
+| Interactions | 14. Aimer une piste · 15. Commenter une piste |
+| Messagerie | 16. Écrire à un musicien |
+
+Ordre de réalisation : **13** (le signalement, obligatoire avant toute ouverture, voir plus bas), puis 14, 15 et 16. Le signalement s'étend aux commentaires avec la story 15 et aux messages avec la story 16.
 
 ## Hors périmètre du palier 1
 | Exclu | Prévu pour |
 |---|---|
 | Demandes de contact, réseau, partage ciblé d'une piste privée | Palier 2 |
 | Lien de partage vers l'extérieur, écoute sans compte | Quand le besoin se présentera |
-| Messagerie interne | Non prévue |
 | Flux d'activité, annonces, lecteur enrichi (forme d'onde, égaliseur) | Plus tard |
 | Vérification des crédits, tarifs, disponibilités | Extension vers les professionnels |
 | Interface d'administration et de modération | Les signalements se traitent à la main |
 | Photo de profil (des initiales la remplacent) | Plus tard |
-| Application mobile, notifications, paiement | Non prévus |
+| Notifications | Plus tard, sur le canal d'événements de la messagerie (ADR 0015) |
+| Conversations de groupe | Après les demandes de contact (ADR 0015) |
+| Application mobile, paiement | Non prévus |
 
 ## Bloquant avant toute ouverture à d'autres utilisateurs
 Ces points ne bloquent pas le développement, seulement la mise en ligne :
 - mot de passe oublié ;
-- traitement des signalements et retrait d'une piste par l'exploitant ;
+- traitement des signalements et retrait d'un contenu par l'exploitant ; le signalement lui-même est **obligatoire** pour tout hébergeur, quelle que soit sa taille (DSA, article 16, ADR 0014) ;
 - suppression de son compte et de ses données ;
-- vérification du cadre juridique (droits d'auteur, données personnelles, conditions d'utilisation), qui **n'a pas encore été faite**.
+- vérification du cadre juridique (droits d'auteur, données personnelles, conditions d'utilisation, lecture des articles 16 et 19 du DSA), qui **n'a pas encore été faite** ;
+- conditions d'utilisation qui disent que les messages sont conservés en clair et lus par l'exploitant seulement pour traiter un signalement (ADR 0015).
 
 ## Le palier 1 est réussi quand
 1. **Le scénario de démonstration passe** avec deux comptes de test : s'inscrire, remplir son profil, déposer une piste, l'ouvrir aux membres, être trouvé par l'autre compte, être écouté, afficher le contact.

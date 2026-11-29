@@ -11,7 +11,7 @@ Chaque exigence a une **vérification**. Une exigence qu'on ne sait pas vérifie
 | N° | Exigence | Vérification |
 |---|---|---|
 | SEC-1 | Les mots de passe sont **hachés** avec un algorithme conçu pour cela ; ils ne sont jamais stockés, renvoyés ni journalisés en clair. Algorithme : Argon2id (ADR 0006) | test + revue |
-| SEC-2 | L'autorisation est appliquée **par l'API**, selon [AUTHORIZATION.md](AUTHORIZATION.md). Le frontend ne protège rien | tests A1 à A20 et F1 à F4 |
+| SEC-2 | L'autorisation est appliquée **par l'API**, selon [AUTHORIZATION.md](AUTHORIZATION.md). Le frontend ne protège rien | tests A1 à A34 et F1 à F8 |
 | SEC-3 | Toute entrée est **validée à la frontière** HTTP par un schéma ; une entrée invalide reçoit 400 et ne touche pas aux données | tests |
 | SEC-4 | Le secret de session **n'est pas lisible** par le JavaScript de la page : cookie `HttpOnly`, `Secure`, `SameSite=Strict` (ADR 0006) | test des en-têtes de réponse |
 | SEC-5 | Les tentatives de connexion et d'inscription sont **limitées** ; au-delà, 429. Seuils dans l'ADR 0006 | test |

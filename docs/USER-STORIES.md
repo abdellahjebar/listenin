@@ -1,4 +1,4 @@
-# User stories du palier 1
+# User stories du palier 1 et des échanges
 
 Référence des critères d'acceptation. Le cadrage est dans [PRODUCT.md](PRODUCT.md).
 
@@ -103,8 +103,39 @@ Référence des critères d'acceptation. Le cadrage est dans [PRODUCT.md](PRODUC
 
 ## Confiance
 
-### 13. Signaler une piste
-*En tant que membre, je veux signaler un morceau, afin d'alerter sur un contenu qui pose problème.*
-- Étant donné une piste *membres*, quand un membre la signale avec un motif, alors le signalement est enregistré (qui, quelle piste, quand, pourquoi) et une confirmation s'affiche.
-- Étant donné un membre qui a déjà signalé cette piste, quand il la signale à nouveau, alors aucun doublon n'est créé.
-- Étant donné un signalement, alors le propriétaire de la piste n'en voit ni l'auteur ni l'existence.
+### 13. Signaler un contenu
+*En tant que membre, je veux signaler un morceau, un commentaire ou un message, afin d'alerter sur un contenu qui pose problème.*
+
+Obligatoire pour tout hébergeur de contenus (DSA, article 16, ADR 0014). La piste d'abord ; les commentaires avec la story 15, les messages avec la story 16.
+- Étant donné une piste *membres*, quand un membre la signale avec un motif et une explication, alors le signalement est enregistré (qui, quel contenu, quand, pourquoi) et une confirmation s'affiche.
+- Étant donné un membre qui a déjà signalé ce contenu, quand il le signale à nouveau, alors aucun doublon n'est créé.
+- Étant donné un signalement, alors l'auteur du contenu n'en voit ni l'auteur ni l'existence.
+- Étant donné son propre contenu, alors le membre ne peut pas le signaler.
+
+## Interactions (échanges, ADR 0014)
+
+### 14. Aimer une piste
+*En tant que membre, je veux aimer un morceau, afin de dire au musicien qu'il me plaît.*
+- Étant donné une piste que le membre peut voir, quand il l'aime, alors le compteur augmente de un et le bouton indique qu'il l'aime.
+- Étant donné une piste déjà aimée, quand il l'aime de nouveau, alors rien ne change ; quand il retire son like, le compteur baisse de un.
+- Étant donné le fil « Découvrir », alors chaque piste montre son nombre de likes et si le membre l'aime.
+- Étant donné une piste *privée* d'un autre, alors il ne peut pas l'aimer (refusé sans révéler).
+
+### 15. Commenter une piste
+*En tant que membre, je veux commenter un morceau, afin d'échanger avec le musicien et les autres membres.*
+- Étant donné une piste que le membre peut voir, quand il écrit un commentaire (1 à 1 000 caractères), alors il apparaît en tête des commentaires et le compteur augmente.
+- Étant donné un commentaire, alors son auteur et le propriétaire de la piste peuvent le supprimer, et personne d'autre.
+- Étant donné un commentaire d'un autre, quand un membre le signale, alors le signalement est enregistré comme pour une piste (story 13).
+- Étant donné trop de commentaires en peu de temps, alors l'envoi est refusé pendant un temps, avec un message neutre.
+- Étant donné une piste repassée en *privée*, alors ses commentaires disparaissent pour les autres membres.
+
+## Messagerie (échanges, ADR 0015)
+
+### 16. Écrire à un musicien
+*En tant que membre, je veux écrire à un musicien depuis son profil, afin de lui proposer de jouer ensemble.*
+- Étant donné un membre à qui l'on n'a jamais écrit, quand on lui écrit, alors une demande arrive dans ses « Demandes », et l'on ne peut plus rien envoyer avant sa réponse.
+- Étant donné une demande reçue, alors le destinataire peut l'accepter, l'ignorer ou bloquer son auteur ; l'auteur n'est averti ni d'un refus ni d'un blocage.
+- Étant donné une conversation acceptée, quand l'un écrit, alors l'autre voit le message arriver sans recharger la page.
+- Étant donné un message reçu qui pose problème, alors le membre peut le signaler (story 13).
+- Étant donné un membre bloqué, alors il ne peut plus écrire à celui qui l'a bloqué.
+- Étant donné une conversation non lue, alors un indicateur le montre dans la navigation.

@@ -61,7 +61,7 @@ flowchart TB
 
 ## À l'intérieur de l'API : un monolithe modulaire
 
-L'API est **un seul** déployable, découpé en modules qui suivent les domaines de [DOMAIN.md](DOMAIN.md) : Identité, Profil, Portfolio, Découverte et recherche, Confiance. Chaque module possède ses routes, sa logique et ses données, et n'expose aux autres qu'une interface (MAI-3). Le découpage se fait **au fil des tranches**, sans refonte préalable.
+L'API est **un seul** déployable, découpé en modules qui suivent les domaines de [DOMAIN.md](DOMAIN.md) : Identité, Profil, Portfolio, Découverte et recherche, Interactions, Messagerie, Confiance. Chaque module possède ses routes, sa logique et ses données, et n'expose aux autres qu'une interface (MAI-3). Le découpage se fait **au fil des tranches**, sans refonte préalable.
 
 Un schéma de niveau 3 (composants) ne sera dessiné que pour un module devenu complexe.
 
@@ -83,6 +83,7 @@ Chaque complexité n'entre que si son déclencheur apparaît.
 | Moteur de recherche dédié | les index de la base ne suffisent plus (PERF-2, PERF-4) |
 | Cache partagé | une mesure montre qu'une lecture répétée coûte trop cher |
 | Microservices | un module doit se déployer ou passer à l'échelle seul |
+| Replica set MongoDB, change streams | l'API tourne sur plusieurs instances (événements de la messagerie) ou un compteur doit être exact en toute circonstance (ADR 0014, 0015) |
 | Infrastructure as code | on dépasse un environnement simple |
 | Gestion d'état globale (NgRx) | les Signals ne suffisent plus à partager l'état |
 
@@ -91,3 +92,4 @@ Chaque complexité n'entre que si son déclencheur apparaît.
 Pendant les tranches :
 
 - ~~**Fichiers audio**~~ : décidé dans l'[ADR 0012](adr/0012-fichiers-audio.md) (MP3 et AAC, 50 Mo, 15 minutes, forme d'onde calculée au dépôt par le navigateur).
+- ~~**Temps réel**~~ : décidé dans l'[ADR 0015](adr/0015-messagerie.md) (SSE pour recevoir, REST pour envoyer, un flux par onglet).
