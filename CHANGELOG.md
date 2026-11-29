@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.5.0](https://github.com/abdellahjebar/listenin/compare/v0.4.0...v0.5.0) (2026-11-29)
+
+
+### Fonctionnalités
+
+* **api:** contrat de la gestion et de l'écoute des pistes (0.4.0) ([36cedae](https://github.com/abdellahjebar/listenin/commit/36cedae17f01319d7edfed96967a2c6843d7390e))
+* **api:** contrat du dépôt d'une piste (0.3.0) ([50d9e63](https://github.com/abdellahjebar/listenin/commit/50d9e63b3ce84643383b3bfbe973cc763a470269))
+* **frontend:** analyse audio au dépôt et zone de glisser-déposer ([da79110](https://github.com/abdellahjebar/listenin/commit/da791103e25c34fba224984aee2fbec94d1d35f2))
+* **frontend:** lecteur audio d'après le bloc Music Player d'audiocn ([191349c](https://github.com/abdellahjebar/listenin/commit/191349c97925aedca83da1dbced8bdb249629cde)), closes [#82](https://github.com/abdellahjebar/listenin/issues/82)
+* **frontend:** lignes du lecteur en Item, actions par ligne et bulles d'aide ([e9d7c3a](https://github.com/abdellahjebar/listenin/commit/e9d7c3ab97b92648cf1ebfc248a51987073e1c7f))
+* **frontend:** Mes pistes et le dépôt d'une piste ([652524d](https://github.com/abdellahjebar/listenin/commit/652524d3fb19b420417e12e5cc8a0269b2b36b7c)), closes [#80](https://github.com/abdellahjebar/listenin/issues/80)
+* **frontend:** modifier, ouvrir aux membres, rendre privée et supprimer ses pistes ([c00b4e3](https://github.com/abdellahjebar/listenin/commit/c00b4e35bb806897c56cd0735e00b5ebec0e6241)), closes [#81](https://github.com/abdellahjebar/listenin/issues/81)
+* **frontend:** morceaux d'un musicien dans le lecteur ([e546abb](https://github.com/abdellahjebar/listenin/commit/e546abbb40f5ecebeae51e021090779a3f630cb8)), closes [#83](https://github.com/abdellahjebar/listenin/issues/83)
+* **portfolio:** dépôt d'une piste, vérifié par son contenu et tout ou rien ([37c62d6](https://github.com/abdellahjebar/listenin/commit/37c62d62b03dd3c553341654558bb48aef4ef875))
+* **portfolio:** gérer ses pistes, choisir leur visibilité et les écouter en flux ([bc844da](https://github.com/abdellahjebar/listenin/commit/bc844da198a4d1a723f9e33526fd87d2981b97cc)), closes [#79](https://github.com/abdellahjebar/listenin/issues/79)
+
+
+### Corrections
+
+* **frontend:** client HTTP en XHR pour rapporter la progression des envois ([f5cb60b](https://github.com/abdellahjebar/listenin/commit/f5cb60b068381f55ab049c46dd22559888d6cc67))
+
+
+### Documentation
+
+* ADR 0012, fichiers audio (formats, limites et forme d'onde) ([096355f](https://github.com/abdellahjebar/listenin/commit/096355fe3879b3fc409ed2ef342c94260be94872)), closes [#78](https://github.com/abdellahjebar/listenin/issues/78)
+* dépôt d'une piste et Mes pistes dans le registre d'interface ([116fa33](https://github.com/abdellahjebar/listenin/commit/116fa33e388c3fe675e89846dd181f3dd3be5582))
+* gestion des pistes dans le registre d'interface ([6221e99](https://github.com/abdellahjebar/listenin/commit/6221e99ced429b76c8fd3261a8a6876c5c019452))
+* lecteur audio dans le registre, onde dessinée sans wavesurfer.js (ADR 0012) ([9ec667a](https://github.com/abdellahjebar/listenin/commit/9ec667ace46d1bdb821568f4c326c9eb80f60587))
+
 ## [0.4.0](https://github.com/abdellahjebar/listenin/compare/v0.3.0...v0.4.0) (2026-11-29)
 
 
