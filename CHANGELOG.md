@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.10.0](https://github.com/abdellahjebar/listenin/compare/v0.9.0...v0.10.0) (2026-11-29)
+
+
+### Fonctionnalités
+
+* **frontend:** couleurs de ListenIn, sarcelle sur neutres froids (ADR 0017) ([7879b96](https://github.com/abdellahjebar/listenin/commit/7879b96592aafa4935896166c7aa7faf76c92df3))
+* **frontend:** nouvelle navigation et logo de ListenIn ([d7940b5](https://github.com/abdellahjebar/listenin/commit/d7940b55885e869e123d5735492897298fcb7716))
+* **frontend:** publications dans le fil et sur les profils ([4012ddf](https://github.com/abdellahjebar/listenin/commit/4012ddf154916515880af0f0c2eb0022182f1218))
+* **frontend:** typographie de ListenIn, Inter et Bricolage Grotesque (ADR 0018) ([47d6e6d](https://github.com/abdellahjebar/listenin/commit/47d6e6dca6a22e6b3fd631196835c4f2c8579771))
+* publications de texte, côté API (contrat 0.11.0) ([219cae3](https://github.com/abdellahjebar/listenin/commit/219cae3783f9104378318773ccc33ce903dca73e))
+
+
+### Documentation
+
+* ADR 0016, publications de texte dans le fil ([d6278aa](https://github.com/abdellahjebar/listenin/commit/d6278aa4b7fc9c4ed355e9fbec81cc529d3b237d))
+
 ## [0.9.0](https://github.com/abdellahjebar/listenin/compare/v0.8.0...v0.9.0) (2026-11-29)
 
 
