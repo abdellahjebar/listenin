@@ -41,9 +41,10 @@ flowchart LR
 | **Compte** | Identité de connexion : adresse e-mail et mot de passe. Un compte a exactement un profil. |
 | **Profil** | Ce que le musicien publie sur lui : nom, instruments, genres, ville, présentation, contact. Visible de tous les membres. |
 | **Contact** | Lien ou adresse e-mail optionnels, choisis par le musicien, visibles des membres seulement. |
-| **Piste** | Un morceau déposé : titre, fichier audio, crédits, visibilité. Appartient à un seul membre. |
+| **Piste** | Un morceau déposé : titre, fichier audio, crédits, légende, visibilité. Appartient à un seul membre. |
 | **Fichier audio** | Le contenu sonore d'une piste. N'existe pas sans sa piste. |
 | **Crédit** | Ce que le propriétaire a joué sur la piste (rôle ou instrument), plus un texte libre pour les autres musiciens. |
+| **Légende** | Ce que le musicien dit en partageant la piste (« enregistré en live, je cherche un batteur »), 280 caractères au plus. Facultative. Les vraies publications, avec texte seul, réactions et commentaires, viendront au palier 2. |
 | **Visibilité** | *Privée* : propriétaire seulement. *Membres* : tous les membres. |
 | **Attestation** | Déclaration, faite à chaque dépôt, que le déposant détient les droits ou une autorisation. Enregistrée et conservée. |
 | **Signalement** | Alerte d'un membre sur une piste *membres*, avec un motif. |

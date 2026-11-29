@@ -27,6 +27,7 @@ Deux personas fictifs guident les choix :
 | Visibilité d'une piste | *Privée* (par défaut) ou *membres* ; le niveau « public sur le web » viendra quand le besoin se présentera |
 | Contact | Un champ optionnel (lien ou adresse e-mail), visible des membres seulement |
 | Crédits | Par piste : le rôle ou l'instrument joué, et un texte libre pour les autres musiciens |
+| Légende | Par piste, facultative : quelques mots pour la présenter dans « Découvrir » (280 caractères) ; les publications complètes sont pour le palier 2 |
 | Droits d'auteur | Conditions d'utilisation à l'inscription, attestation enregistrée à chaque dépôt, signalement, retrait possible |
 
 ## Périmètre du palier 1
