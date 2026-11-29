@@ -10,7 +10,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
   template: `
     <main class="mx-auto flex min-h-svh max-w-2xl flex-col justify-center gap-4 px-6 py-16">
       <p class="text-muted-foreground text-sm font-medium tracking-wide uppercase">ListenIn</p>
-      <h1 class="text-4xl font-semibold tracking-tight text-balance">
+      <h1 class="text-4xl font-display font-bold text-balance">
         Le réseau professionnel des musiciens
       </h1>
       <p class="text-muted-foreground max-w-prose text-lg">

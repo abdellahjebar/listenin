@@ -17,7 +17,7 @@ import { initials } from '../../shared/initials';
       </hlm-avatar>
       <div class="flex min-w-0 flex-1 flex-col gap-3">
         <div>
-          <h1 class="text-2xl font-bold">{{ profile().name }}</h1>
+          <h1 class="text-2xl font-display font-bold">{{ profile().name }}</h1>
           @if (profile().city) {
             <p class="text-muted-foreground">{{ profile().city }}</p>
           }

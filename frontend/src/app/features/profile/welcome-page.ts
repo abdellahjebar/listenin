@@ -13,7 +13,7 @@ import { ProfileForm } from './profile-form';
   template: `
     <div class="mx-auto flex max-w-2xl flex-col gap-6">
       <div>
-        <h1 class="text-2xl font-bold">Complétez votre profil</h1>
+        <h1 class="text-2xl font-display font-bold">Complétez votre profil</h1>
         <p class="text-muted-foreground">
           Dites ce que vous jouez : c'est ce que les autres musiciens chercheront.
         </p>

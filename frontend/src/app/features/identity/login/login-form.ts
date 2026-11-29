@@ -48,7 +48,7 @@ interface LoginModel {
     <form [formRoot]="form" novalidate>
       <hlm-field-group class="gap-4">
         <div class="flex flex-col items-center gap-1 text-center">
-          <h1 class="text-2xl font-bold">Connectez-vous</h1>
+          <h1 class="text-2xl font-display font-bold">Connectez-vous</h1>
           <p class="text-muted-foreground text-sm text-balance">Accédez à votre compte ListenIn</p>
         </div>
 

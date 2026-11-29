@@ -8,7 +8,7 @@ Un composant n'est **installé** que dans la pull request de l'écran qui l'util
 
 - **Spartan d'abord.** Quand Spartan n'a pas le composant voulu, une autre bibliothèque est admise (Zard UI, ng-primitives…), à quatre conditions : licence libre, compatibilité avec Angular 22, apparence cohérente (mêmes jetons, famille shadcn de préférence) et accessibilité vérifiée. Le choix est noté dans le tableau ci-dessous, avec sa raison.
 
-- Les composants n'utilisent **que les jetons** (`bg-primary`, `text-muted-foreground`…), jamais une couleur en dur. Couleurs : marque sarcelle sur des neutres froids, accent ambre, règles d'usage et contrastes dans l'[ADR 0017](adr/0017-couleurs.md) ; `npm run theme:check` vérifie chaque paire texte et fond.
+- Les composants n'utilisent **que les jetons** (`bg-primary`, `text-muted-foreground`…), jamais une couleur en dur. Couleurs : marque sarcelle sur des neutres froids, accent ambre, règles d'usage et contrastes dans l'[ADR 0017](adr/0017-couleurs.md) ; `npm run theme:check` vérifie chaque paire texte et fond. Polices : Inter pour l'interface (jeu `ss02`, chiffres `tabular-nums` pour les durées et compteurs), Bricolage Grotesque (`font-display`) pour les titres de page et la marque, voir l'[ADR 0018](adr/0018-typographie.md).
 - **Thème clair** par défaut ; le thème sombre reste prêt derrière la classe `.dark`.
 - Un composant React n'est **jamais embarqué** (pas de React dans l'application) : il est **porté**, voir [Sources hors Spartan](#sources-hors-spartan).
 - **Écrans sans défilement** quand ils tiennent sur une page (identité, formulaires) : messages d'aide et d'erreur sur la ligne du libellé ; la colonne ne défile qu'en cas de zoom ou de petit écran (WCAG 1.4.10).

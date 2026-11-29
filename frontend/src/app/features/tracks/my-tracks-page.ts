@@ -67,7 +67,7 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
   template: `
     <div class="flex flex-col gap-6">
       <div class="flex items-center justify-between gap-4">
-        <h1 class="text-2xl font-bold">Mes pistes</h1>
+        <h1 class="text-2xl font-display font-bold">Mes pistes</h1>
         @if (state().kind === 'loaded' && myTracks().length > 0) {
           <button hlmBtn type="button" (click)="uploader.open()">
             <ng-icon name="lucideUpload" aria-hidden="true" />

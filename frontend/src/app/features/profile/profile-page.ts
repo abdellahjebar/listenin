@@ -63,7 +63,7 @@ type State =
             <app-profile-card [profile]="profile" />
           } @else {
             <div>
-              <h1 class="text-2xl font-bold">Mon profil</h1>
+              <h1 class="text-2xl font-display font-bold">Mon profil</h1>
               <p class="text-muted-foreground">
                 Votre profil est vide : complétez-le pour que les musiciens vous trouvent.
               </p>
