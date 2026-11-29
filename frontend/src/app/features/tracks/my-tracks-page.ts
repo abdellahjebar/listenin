@@ -23,6 +23,7 @@ import { type Track, TracksApi } from '../../core/api/tracks-api';
 import { SessionStore } from '../../core/session/session-store';
 import { MusicPlayer } from '../../shared/audio/music-player';
 import { Playback } from '../../shared/audio/playback';
+import { CommentsDialogButton } from '../../shared/reactions/comments-dialog-button';
 import { LikeButton } from '../../shared/reactions/like-button';
 import { TrackEditForm } from './track-edit-form';
 import { TrackUploadForm } from './track-upload-form';
@@ -45,6 +46,7 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
     HlmEmptyImports,
     HlmSkeletonImports,
     HlmTooltipImports,
+    CommentsDialogButton,
     LikeButton,
     MusicPlayer,
     TrackEditForm,
@@ -117,6 +119,7 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
     <!-- Sur chaque ligne du lecteur : qui entend la piste, et ce qu'on peut en faire. -->
     <ng-template #trackActions let-track>
       <app-like-button [track]="track" />
+      <app-comments-dialog-button [track]="track" />
       @if (track.visibility === 'members') {
         <span hlmBadge>Membres</span>
       } @else {
