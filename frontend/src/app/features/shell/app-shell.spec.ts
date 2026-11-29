@@ -44,11 +44,19 @@ describe('AppShell (coquille de l’application connectée)', () => {
     return root.querySelector<HTMLButtonElement>('button[aria-label^="Menu du compte"]')!;
   }
 
-  it('affiche la navigation et l’avatar avec les initiales du membre', async () => {
+  it('barre du haut : le logo vers Découvrir, les rubriques avec icône et libellé, l’avatar', async () => {
     const { root } = await render();
 
-    expect(root.querySelector('nav')?.getAttribute('aria-label')).toBe('Navigation principale');
-    expect(root.querySelector('nav a[href="/decouvrir"]')).not.toBeNull();
+    const logo = root.querySelector('header a[href="/decouvrir"]')!;
+    expect(logo.getAttribute('aria-label')).toBe('ListenIn, Découvrir');
+    expect(logo.querySelector('app-logo svg')!.getAttribute('aria-hidden')).toBe('true');
+    const desktop = root.querySelector('nav[aria-label="Navigation principale"]')!;
+    expect(Array.from(desktop.querySelectorAll('a')).map((a) => a.textContent?.trim())).toEqual([
+      'Rechercher',
+      'Messages',
+      'Mes pistes',
+    ]);
+    expect(desktop.querySelectorAll('a ng-icon')).toHaveLength(3);
     expect(menuButton(root).textContent?.trim()).toBe('AL');
     expect(menuButton(root).getAttribute('aria-label')).toBe('Menu du compte de Ada Lovelace');
   });
@@ -76,7 +84,22 @@ describe('AppShell (coquille de l’application connectée)', () => {
     expect(TestBed.inject(Router).url).toBe('/');
   });
 
-  it('le menu du compte mène à « Mon profil », à sa modification et à « Mes pistes »', async () => {
+  it('mobile : quatre onglets en bas, Découvrir compris ; un lien vers le contenu', async () => {
+    const { root } = await render();
+
+    const tabs = root.querySelector('nav[aria-label="Navigation"]')!;
+    expect(Array.from(tabs.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual([
+      '/decouvrir',
+      '/recherche',
+      '/messages',
+      '/mes-pistes',
+    ]);
+    const skip = root.querySelector<HTMLAnchorElement>('a[href="#contenu"]')!;
+    expect(skip.textContent?.trim()).toBe('Aller au contenu');
+    expect(root.querySelector('main')!.id).toBe('contenu');
+  });
+
+  it('le menu du compte mène à « Mon profil » et à sa modification (Mes pistes est dans la barre)', async () => {
     const { fixture, root } = await render();
     menuButton(root).click();
     await fixture.whenStable();
@@ -87,7 +110,6 @@ describe('AppShell (coquille de l’application connectée)', () => {
     expect(links).toEqual([
       ['Mon profil', '/profil'],
       ['Modifier mon profil', '/profil?modifier=1'],
-      ['Mes pistes', '/mes-pistes'],
     ]);
   });
 

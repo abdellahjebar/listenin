@@ -16,7 +16,7 @@ import { ConversationList } from './conversation-list';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="bg-card grid h-[calc(100svh-7.5rem-1px)] min-h-96 overflow-hidden rounded-xl border md:grid-cols-[20rem_minmax(0,1fr)]"
+      class="bg-card grid h-[calc(100svh-11.5rem-1px-env(safe-area-inset-bottom))] min-h-96 md:h-[calc(100svh-7.5rem-1px)] overflow-hidden rounded-xl border md:grid-cols-[20rem_minmax(0,1fr)]"
     >
       <section
         aria-labelledby="messages-title"

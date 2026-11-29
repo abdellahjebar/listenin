@@ -79,3 +79,7 @@ B ressemble aux outils SaaS et se rapproche du bleu de LinkedIn et du violet de 
 - **Le logo** : s'il impose une autre teinte, ajuster la marque ; les jetons rendent le changement local.
 - **APCA devient une norme** : vérifier les contrastes avec lui, surtout en thème sombre.
 - **Un sélecteur de thème** : relire le thème sombre sur les écrans réels.
+
+## Mise à jour du 30 novembre 2026 : couleur du logo
+
+Le logo (symbole « Li », généré avec Recraft d'après le prompt « question-réponse », puis nettoyé) est dessiné dans un **sarcelle profond**, plus foncé que la marque. Il est gardé tel quel, **réservé au logo** : jeton `--logo`, `oklch(0.318 0.052 207)` (`#053a40`, au plus près du `#073840` d'origine), 12,7:1 sur blanc ; en thème sombre, le sarcelle clair de la marque (`#42cbcb`). La note du i reste l'ambre `--highlight`. Les boutons, liens et états gardent le sarcelle `#007176`.
