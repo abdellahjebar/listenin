@@ -145,3 +145,129 @@ export async function uploadTrack(
     throw error;
   }
 }
+
+export type TrackPage = components['schemas']['TrackPage'];
+export type TrackUpdate = components['schemas']['TrackUpdate'];
+
+export interface Paging {
+  page: number;
+  pageSize: number;
+}
+
+const notFound = () => new ApiError(404, 'NotFound', 'Ressource inconnue');
+
+async function pageOf(
+  filter: mongoose.mongo.Filter<TrackDocument>,
+  { page, pageSize }: Paging,
+): Promise<TrackPage> {
+  const [tracks, total] = await Promise.all([
+    TrackModel.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((page - 1) * pageSize)
+      .limit(pageSize)
+      .lean(),
+    TrackModel.countDocuments(filter),
+  ]);
+  return { items: tracks.map(toView), page, pageSize, total };
+}
+
+/** Mes pistes, privées comprises (A9). */
+export function listOwnTracks(
+  ownerId: mongoose.Types.ObjectId,
+  paging: Paging,
+): Promise<TrackPage> {
+  return pageOf({ ownerId }, paging);
+}
+
+/**
+ * Les pistes *membres* d'un musicien (story 5). Ni les privées ni leur nombre (F1) : le filtre
+ * est appliqué ici, par le Portfolio, jamais par l'appelant (DOMAIN.md).
+ */
+export function listMemberTracks(
+  memberId: mongoose.Types.ObjectId,
+  paging: Paging,
+): Promise<TrackPage> {
+  return pageOf({ ownerId: memberId, visibility: 'members' }, paging);
+}
+
+/**
+ * Une piste que le membre a le droit de voir : la sienne, ou une piste *membres* (A13). Sinon
+ * 404, sans révéler qu'elle existe (A14).
+ */
+async function findVisible(
+  viewerId: mongoose.Types.ObjectId,
+  trackId: string,
+): Promise<TrackDocument> {
+  const track = await TrackModel.findById(trackId).lean();
+  if (!track || (!track.ownerId.equals(viewerId) && track.visibility !== 'members')) {
+    throw notFound();
+  }
+  return track;
+}
+
+export async function getTrack(
+  viewerId: mongoose.Types.ObjectId,
+  trackId: string,
+): Promise<TrackView> {
+  return toView(await findVisible(viewerId, trackId));
+}
+
+/**
+ * Modifie une de mes pistes (A10, A12). Celle d'un autre : 404, même visible, pour une règle
+ * unique sur les pistes des autres (AUTHORIZATION.md).
+ */
+export async function updateOwnTrack(
+  ownerId: mongoose.Types.ObjectId,
+  trackId: string,
+  update: TrackUpdate,
+): Promise<TrackView> {
+  const track = await TrackModel.findOneAndUpdate(
+    { _id: trackId, ownerId },
+    { $set: update },
+    { new: true, runValidators: true, lean: true },
+  );
+  if (!track) {
+    throw notFound();
+  }
+  return toView(track);
+}
+
+/**
+ * Supprime une de mes pistes, puis son fichier (A11, invariant 3). La piste disparaît d'abord :
+ * plus personne ne la voit. Si le fichier résiste, l'échec est journalisé pour être rattrapé
+ * (FIA-2). L'attestation est conservée comme preuve.
+ */
+export async function deleteOwnTrack(
+  ownerId: mongoose.Types.ObjectId,
+  trackId: string,
+  log: Request['log'],
+): Promise<void> {
+  const track = await TrackModel.findOneAndDelete({ _id: trackId, ownerId }).lean();
+  if (!track) {
+    throw notFound();
+  }
+  const fileId = track.audio.fileId.toString();
+  await audioStorage.current.remove(fileId).catch((error: unknown) => {
+    log.error({ err: error, fileId }, 'Fichier audio orphelin');
+  });
+}
+
+export interface TrackAudio {
+  contentType: string;
+  size: number;
+  open(range?: { start: number; end: number }): ReturnType<typeof audioStorage.current.read>;
+}
+
+/** Le son d'une piste, avec les mêmes droits que la piste (A13, A14). */
+export async function getTrackAudio(
+  viewerId: mongoose.Types.ObjectId,
+  trackId: string,
+): Promise<TrackAudio> {
+  const track = await findVisible(viewerId, trackId);
+  const fileId = track.audio.fileId.toString();
+  return {
+    contentType: track.audio.contentType,
+    size: track.audio.size,
+    open: (range) => audioStorage.current.read(fileId, range),
+  };
+}
