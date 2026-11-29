@@ -7,6 +7,7 @@ export const TRACK: Track = {
   title: 'Blues du dimanche',
   role: 'piano',
   credits: '',
+  caption: '',
   visibility: 'members',
   durationSeconds: 136,
   peaks: null,

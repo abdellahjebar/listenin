@@ -11,6 +11,7 @@ const TRACK: Track = {
   title: 'Blues du dimanche',
   role: 'bass-guitar',
   credits: 'Piano : Nina',
+  caption: '',
   visibility: 'private',
   durationSeconds: 30,
   peaks: null,

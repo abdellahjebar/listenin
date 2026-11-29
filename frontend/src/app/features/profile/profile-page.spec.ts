@@ -28,6 +28,7 @@ const SHARED = {
   title: 'Blues du dimanche',
   role: 'electric-guitar',
   credits: '',
+  caption: '',
   visibility: 'members',
   durationSeconds: 30,
   peaks: null,

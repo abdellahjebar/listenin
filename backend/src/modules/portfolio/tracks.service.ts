@@ -22,6 +22,7 @@ export function toView(track: TrackDocument): TrackView {
     title: track.title,
     role: track.role as TrackView['role'],
     credits: track.credits,
+    caption: track.caption ?? '',
     visibility: track.visibility,
     durationSeconds: track.audio.durationSeconds,
     peaks: track.peaks,
@@ -37,6 +38,7 @@ function uploadFields() {
       title: z.string().trim().min(1).max(120),
       role: z.enum(roles),
       credits: z.string().trim().max(500).default(''),
+      caption: z.string().trim().max(280).default(''),
       attestation: z.literal('true', { error: "L'attestation de droits est obligatoire" }),
       peaks: z.string().max(8000).optional(),
     })
@@ -49,6 +51,7 @@ interface UploadFields {
   title: string;
   role: string;
   credits: string;
+  caption: string;
   peaks: number[] | null;
 }
 
@@ -119,6 +122,7 @@ export async function uploadTrack(
       title: fields.title,
       role: fields.role,
       credits: fields.credits,
+      caption: fields.caption,
       audio: { fileId: file.id, size: file.size, ...audio },
       peaks: fields.peaks,
     });
