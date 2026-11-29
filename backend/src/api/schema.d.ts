@@ -123,6 +123,34 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/tracks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Déposer une piste
+     * @description Dépose un morceau avec ses crédits (A8). La piste est **privée** à sa création, et
+     *     l'attestation de droits est enregistrée : qui, quelle piste, quand (invariant 4).
+     *
+     *     Le fichier est vérifié par son **contenu** (ADR 0012, SEC-6) : MP3 ou AAC (`.m4a`)
+     *     seulement, au plus 50 Mo et 15 minutes. Le dépôt est tout ou rien (FIA-1) : en cas de
+     *     refus ou d'échec, rien n'est conservé. Au plus 20 dépôts par jour et par membre.
+     *
+     *     Le corps est lu en flux par l'API, hors du validateur du contrat : ses règles sont
+     *     appliquées par la route, avec les mêmes réponses.
+     */
+    post: operations['uploadTrack'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -148,6 +176,48 @@ export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
     MemberId: string;
+    TrackId: string;
+    /**
+     * @description `private` : visible de son propriétaire seulement. `members` : visible de tous les
+     *     membres connectés.
+     * @enum {string}
+     */
+    TrackVisibility: 'private' | 'members';
+    /** @description Champs du dépôt, dans un corps `multipart/form-data`. */
+    TrackUpload: {
+      title: string;
+      /** @description Ce que le déposant joue sur la piste. */
+      role: components['schemas']['Instrument'];
+      /** @description Texte libre pour les autres musiciens. */
+      credits?: string;
+      /**
+       * @description Le déposant atteste détenir les droits sur ce morceau, ou une autorisation. Seule
+       *     valeur admise : `true`.
+       * @constant
+       */
+      attestation: 'true';
+      /**
+       * @description Forme d'onde calculée par le navigateur (ADR 0012) : tableau JSON de 1000 nombres
+       *     entre 0 et 1. Facultatif : sans pics, le lecteur affiche une barre de progression.
+       */
+      peaks?: string;
+      /** @description Le morceau, MP3 ou AAC (`.m4a`), 50 Mo et 15 minutes au plus. */
+      file: string;
+    };
+    /** @description Une piste. L'attestation n'y figure jamais (F3). */
+    Track: {
+      id: components['schemas']['TrackId'];
+      memberId: components['schemas']['MemberId'];
+      title: string;
+      role: components['schemas']['Instrument'];
+      credits: string;
+      visibility: components['schemas']['TrackVisibility'];
+      /** @description Durée lue par le serveur dans le fichier. */
+      durationSeconds: number;
+      peaks: number[] | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
     /**
      * @description Liste fermée (ADR 0011). Codes stables ; les libellés français sont dans l'application.
      *     Ajouter un code est une version mineure du contrat ; en retirer un, une version majeure.
@@ -578,6 +648,67 @@ export interface operations {
       400: components['responses']['ValidationError'];
       401: components['responses']['Unauthenticated'];
       404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  uploadTrack: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['TrackUpload'];
+      };
+    };
+    responses: {
+      /** @description Piste créée, privée. */
+      201: {
+        headers: {
+          /** @description Adresse de la piste, `/api/tracks/{trackId}`. */
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Track'];
+        };
+      };
+      /**
+       * @description Champ invalide ou manquant (code `ValidationError`, avec les champs en cause),
+       *     format refusé (code `UnsupportedAudioFormat`) ou morceau trop long (code
+       *     `AudioTooLong`).
+       */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      /** @description Fichier de plus de 50 Mo (code `AudioTooLarge`). */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      /** @description Corps qui n'est pas en `multipart/form-data` (code `UnsupportedMediaType`). */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      429: components['responses']['TooManyRequests'];
       500: components['responses']['InternalError'];
     };
   };
