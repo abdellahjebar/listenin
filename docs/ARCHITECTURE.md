@@ -90,4 +90,4 @@ Chaque complexité n'entre que si son déclencheur apparaît.
 
 Pendant les tranches :
 
-- **Fichiers audio** (tranche « portfolio ») : formats acceptés, taille et durée maximales.
+- ~~**Fichiers audio**~~ : décidé dans l'[ADR 0012](adr/0012-fichiers-audio.md) (MP3 et AAC, 50 Mo, 15 minutes, forme d'onde calculée au dépôt par le navigateur).
