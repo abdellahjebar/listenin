@@ -14,7 +14,7 @@ describe('LikeButton (« J’aime », story 14)', () => {
 
   async function render(likeCount: number, likedByMe: boolean): Promise<void> {
     fixture = TestBed.createComponent(LikeButton);
-    fixture.componentRef.setInput('track', { ...TRACK, likeCount, likedByMe });
+    fixture.componentRef.setInput('target', { ...TRACK, likeCount, likedByMe });
     await fixture.whenStable();
   }
 

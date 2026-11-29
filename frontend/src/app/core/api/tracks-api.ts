@@ -84,16 +84,6 @@ export class TracksApi {
     return firstValueFrom(this.http.get<TrackSearchPage>('/api/tracks/search', { params }));
   }
 
-  /** Aimer une piste que l'on peut voir ; sans effet si c'est déjà fait (story 14, A21). */
-  like(trackId: string): Promise<void> {
-    return firstValueFrom(this.http.put<void>(`/api/tracks/${trackId}/like`, null));
-  }
-
-  /** Retirer son like ; sans effet si la piste n'était pas aimée. */
-  unlike(trackId: string): Promise<void> {
-    return firstValueFrom(this.http.delete<void>(`/api/tracks/${trackId}/like`));
-  }
-
   /** Les pistes *membres* d'un musicien (F1 : jamais ses pistes privées). */
   listMemberTracks(memberId: string, page = 1, pageSize = 50): Promise<TrackPage> {
     const params = new HttpParams().set('page', page).set('pageSize', pageSize);

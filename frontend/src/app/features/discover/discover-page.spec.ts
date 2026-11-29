@@ -74,7 +74,7 @@ describe('DiscoverPage (« Découvrir », story 10)', () => {
   const articles = () => Array.from(root.querySelectorAll<HTMLElement>('[role="article"]'));
   const moreButton = () =>
     Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
-      b.textContent?.includes('Charger plus'),
+      b.textContent?.includes('Charger la suite'),
     );
 
   it('le fil : des publications dans un fil accessible, de la plus récente à la plus ancienne', async () => {
@@ -124,10 +124,38 @@ describe('DiscoverPage (« Découvrir », story 10)', () => {
     expect(articles()).toHaveLength(2);
   });
 
+  it('fil mixte : une publication parmi les pistes, dans l’ordre du serveur (story 17)', async () => {
+    const post: DiscoverItem = {
+      kind: 'post',
+      post: {
+        id: 'c'.repeat(24),
+        memberId: '76543210fedcba9876543210',
+        body: 'Qui joue samedi ?',
+        createdAt: '2026-11-29T10:00:00.000Z',
+        editedAt: null,
+        likeCount: 0,
+        likedByMe: false,
+        commentCount: 0,
+      },
+      musician: {
+        memberId: '76543210fedcba9876543210',
+        name: 'Max Roach',
+        city: '',
+        instruments: [],
+        genres: [],
+      },
+    };
+    await open((req) => req.flush(page([item(1), post, item(2)])));
+
+    expect(articles().map((a) => a.getAttribute('aria-posinset'))).toEqual(['1', '2', '3']);
+    expect(articles()[1]!.textContent).toContain('Qui joue samedi ?');
+    expect(root.querySelector('app-post-composer')).not.toBeNull();
+  });
+
   it('ACC-5 : aucun morceau, état vide explicite', async () => {
     await open((req) => req.flush(page([])));
 
-    expect(root.textContent).toContain("Aucun morceau partagé pour l'instant");
+    expect(root.textContent).toContain("Rien dans le fil pour l'instant");
     expect(root.querySelector('[role="feed"]')).toBeNull();
   });
 

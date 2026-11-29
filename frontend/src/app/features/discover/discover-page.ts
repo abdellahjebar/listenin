@@ -16,14 +16,18 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { toApiFailure } from '../../core/api/api-failure';
 import { ProfilesApi } from '../../core/api/profiles-api';
-import { type DiscoverTrackItem, TracksApi } from '../../core/api/tracks-api';
+import type { Post } from '../../core/api/posts-api';
+import { type DiscoverItem, TracksApi } from '../../core/api/tracks-api';
+import { SessionStore } from '../../core/session/session-store';
+import { PostCard } from '../posts/post-card';
+import { PostComposer } from '../posts/post-composer';
 import { TrackPost } from './track-post';
 
 type Status = 'loading' | 'ready' | 'error' | 'more' | 'more-error';
 
 /**
- * « Découvrir » (story 10) : les pistes partagées par les membres, les plus récentes d'abord,
- * présentées comme des publications. Fil accessible (modèle feed du W3C) ; la suite se charge
+ * « Découvrir » (stories 10 et 17) : les pistes partagées et les publications des membres, les
+ * plus récentes d'abord (fil mixte, ADR 0016). Fil accessible (modèle feed du W3C) ; la suite se charge
  * par un bouton, jamais par défilement infini, pour que le clavier atteigne le bas de la page.
  */
 @Component({
@@ -35,6 +39,8 @@ type Status = 'loading' | 'ready' | 'error' | 'more' | 'more-error';
     HlmEmptyImports,
     HlmSkeletonImports,
     HlmSpinnerImports,
+    PostCard,
+    PostComposer,
     TrackPost,
   ],
   providers: [provideIcons({ lucideMusic })],
@@ -52,6 +58,8 @@ type Status = 'loading' | 'ready' | 'error' | 'more' | 'more-error';
       </section>
     }
 
+    <app-post-composer class="mb-6" (published)="onPublished($event)" />
+
     @switch (status()) {
       @case ('loading') {
         <div class="flex flex-col gap-4" aria-hidden="true">
@@ -59,7 +67,7 @@ type Status = 'loading' | 'ready' | 'error' | 'more' | 'more-error';
             <hlm-skeleton class="h-40 w-full rounded-xl" />
           }
         </div>
-        <p class="sr-only" role="status">Chargement des morceaux…</p>
+        <p class="sr-only" role="status">Chargement du fil…</p>
       }
       @case ('error') {
         <div role="alert" class="flex flex-col items-start gap-3">
@@ -74,9 +82,9 @@ type Status = 'loading' | 'ready' | 'error' | 'more' | 'more-error';
               <hlm-empty-media variant="icon">
                 <ng-icon name="lucideMusic" aria-hidden="true" />
               </hlm-empty-media>
-              <h2 hlmEmptyTitle>Aucun morceau partagé pour l'instant</h2>
+              <h2 hlmEmptyTitle>Rien dans le fil pour l'instant</h2>
               <p hlmEmptyDescription>
-                Les derniers morceaux partagés par les membres apparaîtront ici.
+                Les morceaux et les publications des membres apparaîtront ici. Lancez-vous !
               </p>
             </hlm-empty-header>
           </hlm-empty>
@@ -87,8 +95,17 @@ type Status = 'loading' | 'ready' | 'error' | 'more' | 'more-error';
             aria-labelledby="discover-title"
             [attr.aria-busy]="status() === 'more'"
           >
-            @for (item of items(); track item.track.id; let i = $index) {
-              <app-track-post [item]="item" [position]="i + 1" />
+            @for (item of items(); track keyOf(item); let i = $index) {
+              @if (item.kind === 'track') {
+                <app-track-post [item]="item" [position]="i + 1" />
+              } @else {
+                <app-post-card
+                  [post]="item.post"
+                  [musician]="item.musician"
+                  [position]="i + 1"
+                  (deleted)="drop($event)"
+                />
+              }
             }
           </div>
 
@@ -108,7 +125,7 @@ type Status = 'loading' | 'ready' | 'error' | 'more' | 'more-error';
                   <hlm-spinner aria-hidden="true" />
                   Chargement…
                 } @else {
-                  {{ status() === 'more-error' ? 'Réessayer' : 'Charger plus de morceaux' }}
+                  {{ status() === 'more-error' ? 'Réessayer' : 'Charger la suite' }}
                 }
               </button>
             } @else {
@@ -127,8 +144,9 @@ export default class DiscoverPage {
 
   /** Rappel affiché tant que le profil n'a aucun instrument, ou s'il manque. */
   protected readonly profileIncomplete = signal(false);
-  /** Les pistes du fil ; les publications (ADR 0016) s'afficheront avec leur écran (#97). */
-  protected readonly items = signal<DiscoverTrackItem[]>([]);
+  private readonly session = inject(SessionStore);
+  /** Le fil mixte : pistes et publications (ADR 0016). */
+  protected readonly items = signal<DiscoverItem[]>([]);
   protected readonly nextCursor = signal<string | null>(null);
   protected readonly status = signal<Status>('loading');
 
@@ -146,7 +164,7 @@ export default class DiscoverPage {
     this.status.set('loading');
     try {
       const page = await this.tracks.discover();
-      this.items.set(page.items.filter((item) => item.kind === 'track'));
+      this.items.set(page.items);
       this.nextCursor.set(page.nextCursor);
       this.status.set('ready');
     } catch {
@@ -164,10 +182,7 @@ export default class DiscoverPage {
     const firstNew = this.items().length;
     try {
       const page = await this.tracks.discover(cursor);
-      this.items.update((items) => [
-        ...items,
-        ...page.items.filter((item) => item.kind === 'track'),
-      ]);
+      this.items.update((items) => [...items, ...page.items]);
       this.nextCursor.set(page.nextCursor);
       this.status.set('ready');
       afterNextRender(
@@ -177,5 +192,35 @@ export default class DiscoverPage {
     } catch {
       this.status.set('more-error');
     }
+  }
+
+  protected keyOf(item: DiscoverItem): string {
+    return item.kind === 'track' ? `track-${item.track.id}` : `post-${item.post.id}`;
+  }
+
+  /** Ma nouvelle publication, en tête du fil. */
+  protected onPublished(post: Post): void {
+    const member = this.session.currentMember();
+    const item: DiscoverItem = {
+      kind: 'post',
+      post,
+      musician: {
+        memberId: post.memberId,
+        name: member?.name ?? '',
+        city: '',
+        instruments: [],
+        genres: [],
+      },
+    };
+    this.items.update((items) => [item, ...items]);
+    if (this.status() !== 'ready') {
+      this.status.set('ready');
+    }
+  }
+
+  protected drop(postId: string): void {
+    this.items.update((items) =>
+      items.filter((item) => item.kind !== 'post' || item.post.id !== postId),
+    );
   }
 }

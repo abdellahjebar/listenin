@@ -103,7 +103,7 @@ import { exactDate, timeAgo } from '../../shared/relative-time';
       }
       <!-- Rangée d'actions de la publication (stories 14 et 15). -->
       <div class="-ms-2.5 flex items-center gap-1">
-        <app-like-button [track]="item().track" />
+        <app-like-button [target]="item().track" />
         <button
           hlmBtn
           variant="ghost"
@@ -123,8 +123,8 @@ import { exactDate, timeAgo } from '../../shared/relative-time';
         @if (commentsOpen()) {
           <app-comment-thread
             class="border-t pt-3"
-            [trackId]="item().track.id"
-            [trackTitle]="item().track.title"
+            [targetId]="item().track.id"
+            [targetLabel]="item().track.title"
             (countChange)="commentCount.set(commentCount() + $event)"
           />
         }

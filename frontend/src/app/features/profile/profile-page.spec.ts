@@ -61,6 +61,8 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
 
   afterEach(() => {
     document.body.querySelectorAll('hlm-dialog-content').forEach((el) => el.remove());
+    for (const req of http.match((r) => r.url.endsWith('/posts')))
+      req.flush({ items: [], nextCursor: null });
     http.verify();
   });
 
@@ -89,6 +91,9 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
     for (const req of http.match((r) => r.url === `/api/profiles/${PROFILE.memberId}/tracks`)) {
       tracks(req);
     }
+    // Mes publications (story 17).
+    for (const req of http.match((r) => r.url.endsWith('/posts')))
+      req.flush({ items: [], nextCursor: null });
     await settle();
     return { root, loading };
   }

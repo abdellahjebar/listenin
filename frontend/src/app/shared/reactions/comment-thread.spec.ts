@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import axe from 'axe-core';
-import type { TrackComment } from '../../core/api/comments-api';
+import type { TrackComment } from '../../core/api/interactions-api';
 import { CommentThread } from './comment-thread';
 
 const TRACK_ID = '0123456789abcdef01234567';
@@ -34,8 +34,8 @@ describe('CommentThread (commentaires d’une piste, story 15)', () => {
   /** Ouvre le fil et répond au premier chargement. */
   async function open(items: TrackComment[], nextCursor: string | null = null): Promise<void> {
     fixture = TestBed.createComponent(CommentThread);
-    fixture.componentRef.setInput('trackId', TRACK_ID);
-    fixture.componentRef.setInput('trackTitle', 'Blues du dimanche');
+    fixture.componentRef.setInput('targetId', TRACK_ID);
+    fixture.componentRef.setInput('targetLabel', 'Blues du dimanche');
     changes = [];
     fixture.componentInstance.countChange.subscribe((delta) => changes.push(delta));
     root = fixture.nativeElement as HTMLElement;
@@ -166,8 +166,8 @@ describe('CommentThread (commentaires d’une piste, story 15)', () => {
 
   it('panne au chargement : message et Réessayer', async () => {
     fixture = TestBed.createComponent(CommentThread);
-    fixture.componentRef.setInput('trackId', TRACK_ID);
-    fixture.componentRef.setInput('trackTitle', 'Blues du dimanche');
+    fixture.componentRef.setInput('targetId', TRACK_ID);
+    fixture.componentRef.setInput('targetLabel', 'Blues du dimanche');
     root = fixture.nativeElement as HTMLElement;
     await settle();
     http.expectOne(URL + '?limit=20').flush(null, { status: 500, statusText: 'Server Error' });

@@ -118,7 +118,7 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
 
     <!-- Sur chaque ligne du lecteur : qui entend la piste, et ce qu'on peut en faire. -->
     <ng-template #trackActions let-track>
-      <app-like-button [track]="track" />
+      <app-like-button [target]="track" />
       <app-comments-dialog-button [track]="track" />
       @if (track.visibility === 'members') {
         <span hlmBadge>Membres</span>

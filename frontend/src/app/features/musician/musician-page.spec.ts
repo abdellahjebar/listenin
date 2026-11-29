@@ -76,6 +76,8 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
   afterEach(() => {
     // Les actions du profil (« Écrire », bloquer, story 16) lisent la liste des blocages.
     for (const req of http.match('/api/blocks')) req.flush({ items: [] });
+    for (const req of http.match((r) => r.url.endsWith('/posts')))
+      req.flush({ items: [], nextCursor: null });
     http.verify();
   });
 
@@ -99,6 +101,9 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
       tracks(req);
     }
     for (const req of http.match('/api/blocks')) req.flush({ items: [] });
+    // Ses publications (story 17).
+    for (const req of http.match((r) => r.url.endsWith('/posts')))
+      req.flush({ items: [], nextCursor: null });
     await settle();
     return { root: harness.routeNativeElement!, loading };
   }

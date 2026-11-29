@@ -18,6 +18,7 @@ import { toApiFailure } from '../../core/api/api-failure';
 import { type Profile, type ProfileUpdate, ProfilesApi } from '../../core/api/profiles-api';
 import { SessionStore } from '../../core/session/session-store';
 import { MemberTracks } from '../../shared/audio/member-tracks';
+import { MemberPosts } from '../posts/member-posts';
 import { ProfileCard } from './profile-card';
 import { ProfileForm } from './profile-form';
 
@@ -35,6 +36,7 @@ type State =
     HlmButtonImports,
     HlmDialogImports,
     HlmSkeletonImports,
+    MemberPosts,
     MemberTracks,
     ProfileCard,
     ProfileForm,
@@ -98,6 +100,14 @@ type State =
                 [artist]="profile.name"
                 [emptyAction]="manageTracks"
                 (loaded)="sharedCount.set($event)"
+              />
+            </section>
+            <section aria-labelledby="my-posts-title" class="flex flex-col gap-3">
+              <h2 id="my-posts-title" class="text-lg font-semibold">Mes publications</h2>
+              <app-member-posts
+                emptyText="Vous n’avez rien publié. Publiez depuis « Découvrir »."
+                [memberId]="profile.memberId"
+                [name]="profile.name"
               />
             </section>
           }
