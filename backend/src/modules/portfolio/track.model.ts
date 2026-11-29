@@ -50,5 +50,13 @@ const trackSchema = new mongoose.Schema<TrackDocument>(
 trackSchema.index({ ownerId: 1, createdAt: -1 });
 // « Découvrir » : filtre sur la visibilité, ordre par date puis identifiant (ADR 0013, PERF-2).
 trackSchema.index({ visibility: 1, createdAt: -1, _id: -1 });
+// Recherche de pistes (story 12) : mots entiers du titre, sans casse ni accents. Langue neutre :
+// le français rapprocherait les formes d'un mot et ferait trouver « blues » pour « blu », ce
+// que la story exclut (ADR 0005). La visibilité en tête : seules les pistes *membres* sont
+// lues (A17, PERF-2).
+trackSchema.index(
+  { visibility: 1, title: 'text' },
+  { default_language: 'none', name: 'visibility_title_text' },
+);
 
 export const TrackModel = mongoose.model<TrackDocument>('Track', trackSchema);

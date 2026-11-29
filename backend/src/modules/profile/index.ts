@@ -20,6 +20,7 @@ export interface MusicianSummary {
   name: string;
   city: string;
   instruments: string[];
+  genres: string[];
 }
 
 /** Les musiciens de ces comptes, en une seule requête ; un compte sans profil est absent. */
@@ -29,12 +30,17 @@ export async function findMusicians(
   const profiles = await ProfileModel.find(
     // Opérateur écrit par le serveur : marqué sûr pour sanitizeFilter (ADR 0008).
     { accountId: mongoose.trusted({ $in: accountIds }) },
-    { accountId: 1, name: 1, city: 1, instruments: 1 },
+    { accountId: 1, name: 1, city: 1, instruments: 1, genres: 1 },
   ).lean();
   return new Map(
     profiles.map((profile) => [
       profile.accountId.toString(),
-      { name: profile.name, city: profile.city, instruments: profile.instruments },
+      {
+        name: profile.name,
+        city: profile.city,
+        instruments: profile.instruments,
+        genres: profile.genres,
+      },
     ]),
   );
 }

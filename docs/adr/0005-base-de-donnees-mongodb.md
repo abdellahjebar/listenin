@@ -63,7 +63,11 @@ Règles d'application :
 * Mauvais : « blu » ne trouve pas « blues » ; seule une recherche par mots est possible sans service d'hébergement spécifique (Atlas Search).
 * Mauvais : GridFS est moins courant qu'un stockage objet (S3, MinIO) pour servir des fichiers ; l'interface de stockage permet d'en changer.
 
-### Déclencheurs de révision
+### Mise à jour du 29 novembre 2026 : langue de l'index texte
+
+L'index texte des titres est en **langue neutre** (`none`), pas en français. Essayé en français, il rapprochait les formes d'un mot : « blu » trouvait « blues », contraire à la story 12, et « ete » ne trouvait pas « Été ». En langue neutre, il ignore la casse et les accents et cherche des mots entiers ; plusieurs mots sont reliés par « ou », un titre qui en contient plus vient avant. Le rapprochement « concert » / « Concerts » est perdu, acceptable au palier 1.
+
+## Déclencheurs de révision
 
 On rouvre cette décision, par un nouvel ADR, si l'un de ces cas apparaît :
 

@@ -35,10 +35,21 @@ const profileSchema = new mongoose.Schema<ProfileDocument>(
   { timestamps: true },
 );
 
-// Préparation de la recherche (story 11, PERF-2) : instruments, genres, et ville sans tenir
-// compte des majuscules ni des accents (ADR 0005).
-profileSchema.index({ instruments: 1 });
-profileSchema.index({ genres: 1 });
-profileSchema.index({ city: 1 }, { collation: { locale: 'fr', strength: 1 } });
+/**
+ * Comparaison française sans casse ni accents (ADR 0005) : « nice » vaut « Nice » et « Nicé ».
+ * La recherche l'utilise ; un index ne sert une requête que s'il a la même collation.
+ */
+export const SEARCH_COLLATION = { locale: 'fr', strength: 1 } as const;
+
+// Recherche de musiciens (story 11, PERF-2) : un index par critère, suivi du nom pour le tri.
+profileSchema.index(
+  { instruments: 1, name: 1 },
+  { collation: SEARCH_COLLATION, name: 'instruments_name_fr' },
+);
+profileSchema.index(
+  { genres: 1, name: 1 },
+  { collation: SEARCH_COLLATION, name: 'genres_name_fr' },
+);
+profileSchema.index({ city: 1, name: 1 }, { collation: SEARCH_COLLATION, name: 'city_name_fr' });
 
 export const ProfileModel = mongoose.model<ProfileDocument>('Profile', profileSchema);

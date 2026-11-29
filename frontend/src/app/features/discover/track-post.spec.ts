@@ -16,6 +16,7 @@ const ITEM: DiscoverItem = {
     name: 'Nina Simone',
     city: 'Nice',
     instruments: ['piano', 'lead-vocals'],
+    genres: ['jazz'],
   },
 };
 

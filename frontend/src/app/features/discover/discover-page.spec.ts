@@ -24,6 +24,7 @@ const item = (n: number, caption = ''): DiscoverItem => ({
     name: 'Nina Simone',
     city: 'Nice',
     instruments: ['piano'],
+    genres: [],
   },
 });
 const page = (items: DiscoverItem[], nextCursor: string | null = null): DiscoverPage => ({
