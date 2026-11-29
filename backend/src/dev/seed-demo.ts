@@ -1,0 +1,353 @@
+import { readFileSync } from 'node:fs';
+import { Readable } from 'node:stream';
+import type { Logger } from 'pino';
+import { contractEnum } from '../api/contract.js';
+import { mongoose } from '../database.js';
+import { registerAccount } from '../modules/identity/accounts.service.js';
+import { AttestationModel } from '../modules/portfolio/attestation.model.js';
+import { audioStorage } from '../modules/portfolio/audio-storage.js';
+import { TrackModel } from '../modules/portfolio/track.model.js';
+import { saveOwnProfile, type ProfileUpdate } from '../modules/profile/profiles.service.js';
+
+/**
+ * Jeu de démonstration (dev seulement) : une dizaine de musiciens de la Côte d'Azur, leurs
+ * pistes avec légendes, certaines privées, réparties sur trois semaines. Il rend jouable le
+ * scénario de démonstration (PRODUCT.md) : une bassiste trouve un guitariste blues à Nice.
+ */
+
+export const DEMO_PASSWORD = 'une phrase de passe assez longue';
+export const TEST_ACCOUNT = { email: 'test@listenin.dev', password: 'listenin-test-2026' };
+
+interface DemoTrack {
+  title: string;
+  role: string;
+  members: boolean;
+  caption?: string;
+  credits?: string;
+  /** Il y a combien d'heures. */
+  hoursAgo: number;
+}
+
+interface DemoMusician {
+  email: string;
+  password?: string;
+  profile: ProfileUpdate;
+  tracks: DemoTrack[];
+}
+
+const profile = (
+  name: string,
+  instruments: string[],
+  genres: string[],
+  city: string,
+  bio: string,
+  contact: string | null = null,
+) => ({ name, instruments, genres, city, bio, contact }) as ProfileUpdate;
+
+export const DEMO_MUSICIANS: DemoMusician[] = [
+  {
+    email: TEST_ACCOUNT.email,
+    password: TEST_ACCOUNT.password,
+    profile: profile(
+      'Test ListenIn',
+      ['electric-guitar', 'lead-vocals'],
+      ['rock', 'blues'],
+      'Nice',
+      'Compte de test pour essayer ListenIn.',
+    ),
+    tracks: [
+      {
+        title: 'Riff du matin',
+        role: 'electric-guitar',
+        members: true,
+        caption: 'Premier essai sur ListenIn !',
+        hoursAgo: 30,
+      },
+      { title: 'Maquette privée', role: 'lead-vocals', members: false, hoursAgo: 5 },
+    ],
+  },
+  {
+    email: 'jimi.leclerc@example.com',
+    profile: profile(
+      'Jimi Leclerc',
+      ['electric-guitar'],
+      ['blues', 'rock'],
+      'Nice',
+      'Guitariste blues, je cherche un groupe pour jouer en live.',
+      'https://instagram.com/jimi.blues',
+    ),
+    tracks: [
+      {
+        title: 'Blues du dimanche',
+        role: 'electric-guitar',
+        members: true,
+        caption: 'Je cherche une section rythmique pour des concerts au printemps.',
+        credits: 'Batterie : boîte à rythmes',
+        hoursAgo: 3,
+      },
+      { title: 'Slow à la Promenade', role: 'electric-guitar', members: true, hoursAgo: 52 },
+      { title: 'Impro en open tuning', role: 'electric-guitar', members: false, hoursAgo: 80 },
+    ],
+  },
+  {
+    email: 'ada.lovelace@example.com',
+    profile: profile(
+      'Ada Lovelace',
+      ['bass-guitar'],
+      ['blues', 'funk'],
+      'Nice',
+      'Bassiste, groove avant tout.',
+      'ada@example.com',
+    ),
+    tracks: [
+      {
+        title: 'Ligne de basse funk',
+        role: 'bass-guitar',
+        members: true,
+        caption: 'Une ligne pour un futur morceau, qui veut poser une guitare dessus ?',
+        hoursAgo: 20,
+      },
+      { title: 'Walking bass', role: 'bass-guitar', members: true, hoursAgo: 120 },
+    ],
+  },
+  {
+    email: 'nina.simone@example.com',
+    profile: profile(
+      'Nina Simone',
+      ['piano', 'lead-vocals'],
+      ['jazz', 'soul'],
+      'Nice',
+      'Pianiste et chanteuse de jazz.',
+    ),
+    tracks: [
+      {
+        title: 'Nuit sur la Promenade',
+        role: 'piano',
+        members: true,
+        caption: 'Enregistré en live hier soir au Shapko. Je cherche un batteur pour la suite !',
+        credits: 'Contrebasse : Ada',
+        hoursAgo: 1,
+      },
+      { title: 'Standard en mi bémol', role: 'piano', members: true, hoursAgo: 200 },
+    ],
+  },
+  {
+    email: 'max.roach@example.com',
+    profile: profile(
+      'Max Roach',
+      ['drums', 'percussion'],
+      ['jazz', 'funk'],
+      'Antibes',
+      'Batteur jazz et funk, dispo pour des sessions.',
+    ),
+    tracks: [
+      {
+        title: 'Groove en sept temps',
+        role: 'drums',
+        members: true,
+        caption: 'Session de répétition, son brut.',
+        hoursAgo: 8,
+      },
+      { title: 'Solo de batterie', role: 'drums', members: true, hoursAgo: 300 },
+    ],
+  },
+  {
+    email: 'lea.martin@example.com',
+    profile: profile(
+      'Léa Martin',
+      ['violin', 'viola'],
+      ['classical', 'folk'],
+      'Cannes',
+      'Violoniste, du classique au folk.',
+    ),
+    tracks: [
+      { title: 'Valse pour violon seul', role: 'violin', members: true, hoursAgo: 40 },
+      { title: 'Air folk', role: 'violin', members: false, hoursAgo: 60 },
+    ],
+  },
+  {
+    email: 'karim.benali@example.com',
+    profile: profile(
+      'Karim Benali',
+      ['oud', 'percussion'],
+      ['rai', 'world'],
+      'Grasse',
+      'Oud et percussions, musiques du monde.',
+    ),
+    tracks: [
+      {
+        title: 'Taqsim du soir',
+        role: 'oud',
+        members: true,
+        caption: 'Improvisation au oud, prise en une fois.',
+        hoursAgo: 14,
+      },
+    ],
+  },
+  {
+    email: 'sofia.rossi@example.com',
+    profile: profile('Sofia Rossi', ['saxophone'], ['jazz'], 'Menton', 'Saxophoniste ténor.'),
+    tracks: [
+      { title: 'Ballade pour ténor', role: 'saxophone', members: true, hoursAgo: 26 },
+      { title: 'Chorus sur Autumn', role: 'saxophone', members: true, hoursAgo: 400 },
+    ],
+  },
+  {
+    email: 'tom.durand@example.com',
+    profile: profile(
+      'Tom Durand',
+      ['synthesizer', 'production'],
+      ['electronic', 'house'],
+      'Antibes',
+      'Producteur électro.',
+    ),
+    tracks: [
+      {
+        title: 'Nappe analogique',
+        role: 'synthesizer',
+        members: true,
+        caption: 'Je cherche une voix pour ce morceau.',
+        hoursAgo: 6,
+      },
+    ],
+  },
+  {
+    email: 'ines.moreau@example.com',
+    profile: profile(
+      'Inès Moreau',
+      ['acoustic-guitar', 'lead-vocals'],
+      ['folk', 'chanson'],
+      'Cannes',
+      'Chanteuse folk, guitare acoustique.',
+    ),
+    tracks: [{ title: 'Chanson pour Cannes', role: 'lead-vocals', members: true, hoursAgo: 72 }],
+  },
+  {
+    email: 'hugo.petit@example.com',
+    profile: profile(
+      'Hugo Petit',
+      ['dj', 'beatmaking'],
+      ['hip-hop'],
+      'Nice',
+      'Beatmaker, j’envoie des prods.',
+    ),
+    tracks: [
+      { title: 'Prod boom bap', role: 'beatmaking', members: true, hoursAgo: 10 },
+      { title: 'Prod en cours', role: 'beatmaking', members: false, hoursAgo: 2 },
+    ],
+  },
+];
+
+const SHORT_MP3 = new URL('../../test/fixtures/audio/short.mp3', import.meta.url);
+/** Une trame répétée du petit MP3 de test dure 2,16 s. */
+const FRAME_SECONDS = 2.16;
+
+/** Pics pseudo-aléatoires mais stables pour un même titre : une onde crédible pour la démo. */
+function peaksFor(title: string): number[] {
+  let seed = [...title].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+  return Array.from({ length: 1000 }, (_, i) => {
+    const envelope = 0.45 + 0.4 * Math.abs(Math.sin(i / 90)) + 0.15 * Math.sin(i / 17);
+    return Math.round(Math.min(1, Math.max(0.05, envelope * (0.6 + 0.4 * random()))) * 100) / 100;
+  });
+}
+
+/** Refuse toute base qui n'est pas locale : ce script vide la base qu'on lui donne. */
+export function assertLocal(uri: string): void {
+  const host = /^mongodb:\/\/(?:[^@/]*@)?([^/:,]+)/.exec(uri)?.[1];
+  if (!host || !['127.0.0.1', 'localhost'].includes(host)) {
+    throw new Error(
+      'Jeu de démonstration refusé : la base doit être locale (127.0.0.1 ou localhost).',
+    );
+  }
+}
+
+/**
+ * Ce script écrit sans passer par le contrat : il vérifie lui-même chaque code contre les
+ * listes fermées (ADR 0011), pour ne jamais créer de données que l'API refuserait de servir.
+ */
+function assertCodes(): void {
+  const instruments = new Set(contractEnum('Instrument'));
+  const genres = new Set(contractEnum('Genre'));
+  for (const musician of DEMO_MUSICIANS) {
+    const codes = [
+      ...musician.profile.instruments.map((code) => [code, instruments] as const),
+      ...musician.tracks.map((track) => [track.role, instruments] as const),
+      ...musician.profile.genres.map((code) => [code, genres] as const),
+    ];
+    for (const [code, allowed] of codes) {
+      if (!allowed.has(code)) {
+        throw new Error(`Code inconnu du contrat dans le jeu de démonstration : ${code}`);
+      }
+    }
+  }
+}
+
+/** Vide la base puis la remplit. Renvoie le nombre de musiciens et de pistes créés. */
+export async function seedDemo(logger: Logger): Promise<{ musicians: number; tracks: number }> {
+  assertCodes();
+  const db = mongoose.connection.db;
+  if (!db) {
+    throw new Error('Base de données non connectée');
+  }
+  const collections = await db.collections();
+  await Promise.all(collections.map((collection) => collection.deleteMany({})));
+
+  const frames = readFileSync(SHORT_MP3);
+  const now = Date.now();
+  let tracks = 0;
+
+  for (const [index, musician] of DEMO_MUSICIANS.entries()) {
+    const account = await registerAccount(
+      {
+        name: musician.profile.name,
+        email: musician.email,
+        password: musician.password ?? DEMO_PASSWORD,
+      },
+      logger,
+    );
+    const accountId = new mongoose.Types.ObjectId(account.id);
+    await saveOwnProfile(accountId, musician.profile);
+
+    for (const [trackIndex, track] of musician.tracks.entries()) {
+      // Des durées variées (entre 30 s et 1 min 30 environ) avec le même petit fichier répété.
+      const repeats = 14 + ((index * 7 + trackIndex * 5) % 28);
+      const content = Buffer.concat(Array<Buffer>(repeats).fill(frames));
+      const stored = await audioStorage.current.save(Readable.from([content]), 'audio/mpeg');
+      const createdAt = new Date(now - track.hoursAgo * 3600 * 1000);
+      const [created] = await TrackModel.create(
+        [
+          {
+            ownerId: accountId,
+            title: track.title,
+            role: track.role,
+            credits: track.credits ?? '',
+            caption: track.caption ?? '',
+            visibility: track.members ? 'members' : 'private',
+            audio: {
+              fileId: stored.id,
+              contentType: 'audio/mpeg',
+              size: stored.size,
+              durationSeconds: Math.round(repeats * FRAME_SECONDS * 100) / 100,
+            },
+            peaks: peaksFor(track.title),
+            createdAt,
+            updatedAt: createdAt,
+          },
+        ],
+        { timestamps: false },
+      );
+      await AttestationModel.create({
+        memberId: accountId,
+        trackId: created!._id,
+        trackTitle: track.title,
+        attestedAt: createdAt,
+      });
+      tracks++;
+    }
+  }
+  return { musicians: DEMO_MUSICIANS.length, tracks };
+}
