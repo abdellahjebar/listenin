@@ -17,7 +17,7 @@
 - **HTTPS** obligatoire (le cookie de session est `Secure`) et `APP_ORIGIN` égal à l'adresse publique.
 - **MongoDB authentifié** : la base locale de `compose.yaml` n'a pas de mot de passe parce que son port n'est pas exposé ; en production, un utilisateur dédié et un mot de passe en secret.
 - `TRUST_PROXY` égal au nombre réel de proxys (hébergeur + nginx), sinon les limites de tentatives peuvent être contournées ou partagées.
-- **HTTP/2** devant l'application, et pour le flux d'événements (`/api/events`) : pas de mise en mémoire tampon (`X-Accel-Buffering: no`), délai de lecture du proxy supérieur au signal de vie de 25 secondes, pas de compression (ADR 0015).
+- **HTTP/2** devant l'application : en HTTP/1.1, un navigateur n'ouvre que 6 connexions par site, et chaque onglet en garde une pour le flux d'événements (ADR 0015). Le bloc `location = /api/events` du nginx du frontend (sans tampon, sans compression, délai de lecture d'une heure) est à reproduire sur tout proxy placé devant ; l'API envoie aussi `X-Accel-Buffering: no`. La CI vérifie que l'événement `ready` traverse nginx sans attendre.
 
 ## Décisions reportées
 | Sujet | À décider quand |

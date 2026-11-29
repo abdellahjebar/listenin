@@ -387,6 +387,36 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Recevoir les événements en direct
+     * @description Flux Server-Sent Events (ADR 0015), un par onglet. Le flux reste ouvert : il commence par
+     *     `retry: 5000` et un événement `ready`, puis un commentaire de signal de vie toutes les
+     *     25 secondes. La session est revérifiée à chaque signal de vie, sans être prolongée ; le
+     *     flux se ferme quand elle expire ou à la déconnexion.
+     *
+     *     Chaque événement porte un nom (`event:`) et des données JSON (`data:`), décrites par les
+     *     schémas `LiveEvent…` : `ready` → `LiveEventReady`. Le membre ne reçoit que ses propres
+     *     événements (A34, F7). Pas de rejeu des événements manqués : l'application relit ses
+     *     données à chaque reconnexion.
+     *
+     *     Au plus 5 flux par membre ; au-delà, 429. Ce flux échappe au validateur du contrat.
+     */
+    get: operations['streamEvents'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -540,6 +570,13 @@ export interface components {
       items: components['schemas']['Comment'][];
       /** @description Curseur de la suite, ou null s'il n'y a plus de commentaires. */
       nextCursor: components['schemas']['DiscoverCursor'] | null;
+    };
+    /**
+     * @description Événement `ready`, le premier du flux : la connexion est établie. Après une reconnexion,
+     *     l'application relit ses données.
+     */
+    LiveEventReady: {
+      memberId: components['schemas']['MemberId'];
     };
     /**
      * @description Liste fermée (ADR 0011). Codes stables ; les libellés français sont dans l'application.
@@ -1485,6 +1522,33 @@ export interface operations {
       400: components['responses']['ValidationError'];
       401: components['responses']['Unauthenticated'];
       404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  streamEvents: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Le flux d'événements, qui ne se termine pas de lui-même. */
+      200: {
+        headers: {
+          /** @description `no-cache, no-transform` : ni cache ni compression en chemin. */
+          'Cache-Control'?: string;
+          /** @description `no` : nginx transmet chaque événement sans attendre. */
+          'X-Accel-Buffering'?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'text/event-stream': string;
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      429: components['responses']['TooManyRequests'];
       500: components['responses']['InternalError'];
     };
   };

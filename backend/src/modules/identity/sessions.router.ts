@@ -46,7 +46,7 @@ export function createSessionsRouter(): Router {
   });
 
   router.delete('/current', async (req, res) => {
-    await logOut(sessionTokenFrom(req.cookies));
+    await logOut(sessionTokenFrom(req.cookies), req.log);
     clearSessionCookie(res);
     res.status(204).end();
   });
