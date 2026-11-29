@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.6.0](https://github.com/abdellahjebar/listenin/compare/v0.5.0...v0.6.0) (2026-11-29)
+
+
+### Fonctionnalités
+
+* **api:** légende d'une piste et fil Découvrir (contrat 0.5.0) ([9283db3](https://github.com/abdellahjebar/listenin/commit/9283db3bb1a1d707bbfa9e1660283b650839e972))
+* **frontend:** Découvrir, un fil de publications ([0c8d3b2](https://github.com/abdellahjebar/listenin/commit/0c8d3b2dfc6ebcfe31459076eed891eb204b8e9b)), closes [#96](https://github.com/abdellahjebar/listenin/issues/96)
+* **frontend:** légende d'une piste au dépôt et à la modification ([c7bff31](https://github.com/abdellahjebar/listenin/commit/c7bff3143754d61a10b3df8ea1b6918eb337dfd2))
+* **frontend:** mes morceaux sur Mon profil, tels que les voient les autres ([e6e2399](https://github.com/abdellahjebar/listenin/commit/e6e2399205b80b2bb8176e78438e93ff33cac8bf)), closes [#90](https://github.com/abdellahjebar/listenin/issues/90)
+* **portfolio:** fil Découvrir par curseur et légende des pistes ([5a38867](https://github.com/abdellahjebar/listenin/commit/5a38867f27b44f822d496a8092d5d10be9ff6b63)), closes [#95](https://github.com/abdellahjebar/listenin/issues/95)
+
+
+### Documentation
+
+* ADR 0013, pagination par curseur pour les fils ; légende d'une piste ([b0c5247](https://github.com/abdellahjebar/listenin/commit/b0c5247a244c9d18101d9eb82adda06921b6404f))
+* Découvrir dans le registre d'interface et le README ([92ae2dc](https://github.com/abdellahjebar/listenin/commit/92ae2dc9955614f7c4ca1a2debcb81ce8e00a555))
+* Mon profil et ses morceaux dans le registre d'interface ([05d355b](https://github.com/abdellahjebar/listenin/commit/05d355b4dec5a3b12f66b4cac76975cc55697a17))
+* politique de sécurité et signalement privé des failles ([16aace7](https://github.com/abdellahjebar/listenin/commit/16aace78577f49085a73ee5b00b9bf238ddbb98e))
+
 ## [0.5.0](https://github.com/abdellahjebar/listenin/compare/v0.4.0...v0.5.0) (2026-11-29)
 
 
