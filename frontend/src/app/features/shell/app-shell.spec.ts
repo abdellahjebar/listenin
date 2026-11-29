@@ -1,14 +1,19 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import axe from 'axe-core';
+import { UnreadStore } from '../../core/messaging/unread-store';
 import { SessionStore } from '../../core/session/session-store';
 import { AppShell } from './app-shell';
 
 @Component({ template: '' })
 class Blank {}
+
+/** Le badge des messages, sans flux ni API (jsdom n'a pas d'EventSource). */
+const counts = signal({ inbox: 0, requests: 0 });
+const FAKE_UNREAD = { counts, total: computed(() => counts().inbox + counts().requests) };
 
 const MEMBER = { id: '0123456789abcdef01234567', name: 'Ada Lovelace', email: 'ada@example.com' };
 
@@ -19,6 +24,7 @@ describe('AppShell (coquille de l’application connectée)', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: UnreadStore, useValue: FAKE_UNREAD },
         provideRouter([
           { path: '', component: Blank },
           { path: 'decouvrir', component: Blank },
@@ -83,6 +89,16 @@ describe('AppShell (coquille de l’application connectée)', () => {
       ['Modifier mon profil', '/profil?modifier=1'],
       ['Mes pistes', '/mes-pistes'],
     ]);
+  });
+
+  it('« Messages » : badge des conversations non lues, annoncé en clair (story 16)', async () => {
+    counts.set({ inbox: 2, requests: 1 });
+    const { root } = await render();
+
+    const link = root.querySelector<HTMLAnchorElement>('a[href="/messages"]')!;
+    expect(link.textContent).toContain('3');
+    expect(link.querySelector('.sr-only')!.textContent).toContain('3 conversations non lues');
+    counts.set({ inbox: 0, requests: 0 });
   });
 
   it('ACC-1 : aucune violation axe', async () => {

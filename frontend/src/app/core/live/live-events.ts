@@ -13,6 +13,8 @@ import { SessionStore } from '../session/session-store';
 /** Les événements du flux, par nom (contrat : schémas LiveEvent…, ADR 0015). */
 export interface LiveEventMap {
   ready: components['schemas']['LiveEventReady'];
+  message: components['schemas']['LiveEventMessage'];
+  conversation: components['schemas']['LiveEventConversation'];
 }
 export type LiveEventName = keyof LiveEventMap;
 
