@@ -58,7 +58,7 @@ interface SignupModel {
     <form [formRoot]="form" novalidate>
       <hlm-field-group class="gap-4">
         <div class="flex flex-col items-center gap-1 text-center">
-          <h1 class="text-2xl font-bold">Créer votre compte</h1>
+          <h1 class="text-2xl font-display font-bold">Créer votre compte</h1>
           <p class="text-muted-foreground text-sm text-balance">
             Remplissez le formulaire pour rejoindre ListenIn
           </p>

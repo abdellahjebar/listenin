@@ -30,7 +30,7 @@ import { initials } from '../../shared/initials';
           aria-label="Navigation principale"
           class="mx-auto flex h-14 max-w-5xl items-center gap-6 px-4"
         >
-          <a routerLink="/decouvrir" class="flex items-center gap-2 font-medium">
+          <a routerLink="/decouvrir" class="font-display flex items-center gap-2 text-lg font-bold">
             <span
               class="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md"
             >

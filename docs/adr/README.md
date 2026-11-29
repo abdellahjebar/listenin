@@ -21,6 +21,7 @@ Une décision notable, une page. Les ADR forment un **journal en ajout seulement
 | [0015](0015-messagerie.md) | Messagerie entre membres | Acceptée |
 | [0016](0016-publications.md) | Publications de texte dans le fil | Acceptée |
 | [0017](0017-couleurs.md) | Couleurs de ListenIn (complète 0010) | Acceptée |
+| [0018](0018-typographie.md) | Typographie de ListenIn (complète 0010) | Acceptée |
 
 ## Modèle (MADR « minimal »)
 

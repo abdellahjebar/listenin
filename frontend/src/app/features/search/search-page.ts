@@ -80,7 +80,7 @@ function readParams(params: ParamMap) {
   providers: [provideIcons({ lucideSearch, lucideSearchX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1 class="mb-6 text-2xl font-bold">Rechercher</h1>
+    <h1 class="mb-6 text-2xl font-display font-bold">Rechercher</h1>
 
     <hlm-tabs [tab]="params().tab" (tabActivated)="switchTab($event)">
       <hlm-tabs-list aria-label="Que chercher ?">

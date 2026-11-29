@@ -24,7 +24,7 @@ import { ConversationList } from './conversation-list';
         [class.flex]="!selectedId()"
         [class.hidden]="selectedId()"
       >
-        <h1 id="messages-title" class="px-4 pt-4 text-xl font-bold">Messages</h1>
+        <h1 id="messages-title" class="px-4 pt-4 text-xl font-display font-bold">Messages</h1>
         <app-conversation-list class="min-h-0 flex-1" [selectedId]="selectedId()" />
       </section>
       <div class="min-h-0 md:block" [class.hidden]="!selectedId()">

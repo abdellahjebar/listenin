@@ -4,8 +4,15 @@
 @import 'tailwindcss/utilities.css';
 
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
-/* Police Geist, celle des blocs Spartan, servie par l'application (aucun appel à un service tiers). */
-@import '@fontsource-variable/geist';
+/*
+ * Polices (ADR 0018), servies par l'application, jamais par un service tiers (RGPD) :
+ * - Inter, variable en graisse, pour toute l'interface ;
+ * - Bricolage Grotesque, variable en graisse et en taille optique, pour les grands titres et
+ *   la marque. Le navigateur ne la télécharge que sur les pages qui l'affichent.
+ * Chaque fichier est découpé par alphabet (unicode-range) : seul le latin est chargé.
+ */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
 
 /*
  * Thème : CLAIR par défaut, quel que soit le réglage du système. Le thème sombre est prêt
@@ -22,7 +29,9 @@
 :root {
   color-scheme: light;
 
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading:
+    'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --radius: 0.625rem;
 
   /* Neutres froids */
@@ -121,6 +130,8 @@
 
 /* Jetons propres à ListenIn, exposés comme couleurs Tailwind (bg-success, text-info…). */
 @theme inline {
+  /* Police des grands titres : classe font-display (ADR 0018). */
+  --font-display: var(--font-heading);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-success: var(--success);
@@ -134,5 +145,12 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Inter : I, l et 1 bien distincts (jeu ss02), pour les noms, adresses et codes. */
+    font-feature-settings: 'ss02';
+  }
+  /* Bricolage Grotesque n'a pas ce jeu : ses propres formes, légèrement resserrées. */
+  .font-display {
+    font-feature-settings: normal;
+    letter-spacing: -0.02em;
   }
 }

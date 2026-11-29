@@ -46,7 +46,7 @@ type Status = 'loading' | 'ready' | 'error' | 'more' | 'more-error';
   providers: [provideIcons({ lucideMusic })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1 id="discover-title" class="mb-6 text-2xl font-bold">Découvrir</h1>
+    <h1 id="discover-title" class="mb-6 text-2xl font-display font-bold">Découvrir</h1>
 
     @if (profileIncomplete()) {
       <section
