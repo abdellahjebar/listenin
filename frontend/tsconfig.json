@@ -35,7 +35,8 @@
       "@spartan-ng/helm/progress": ["./libs/ui/progress/src/index.ts"],
       "@spartan-ng/helm/alert-dialog": ["./libs/ui/alert-dialog/src/index.ts"],
       "@spartan-ng/helm/item": ["./libs/ui/item/src/index.ts"],
-      "@spartan-ng/helm/tooltip": ["./libs/ui/tooltip/src/index.ts"]
+      "@spartan-ng/helm/tooltip": ["./libs/ui/tooltip/src/index.ts"],
+      "@spartan-ng/helm/hover-card": ["./libs/ui/hover-card/src/index.ts"]
     }
   },
   "angularCompilerOptions": {
