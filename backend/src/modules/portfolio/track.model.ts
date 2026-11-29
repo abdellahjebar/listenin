@@ -24,6 +24,8 @@ export interface TrackDocument {
   peaks: number[] | null;
   /** Nombre de likes, tenu par les Interactions et recompté au besoin (ADR 0014). */
   likeCount: number;
+  /** Nombre de commentaires, tenu comme likeCount (ADR 0014). */
+  commentCount: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -45,6 +47,7 @@ const trackSchema = new mongoose.Schema<TrackDocument>(
     },
     peaks: { type: [Number], default: null },
     likeCount: { type: Number, default: 0, min: 0 },
+    commentCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true },
 );

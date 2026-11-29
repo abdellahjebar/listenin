@@ -8,7 +8,7 @@ import { OPENAPI_SPEC_PATH } from './api/contract.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { requireSameOrigin } from './middleware/origin.js';
 import { createAccountsRouter, createSessionsRouter } from './modules/identity/index.js';
-import { createLikeRouter } from './modules/interactions/http.js';
+import { createCommentsRouter, createLikeRouter } from './modules/interactions/http.js';
 import { wireInteractions } from './modules/interactions/index.js';
 import {
   createMemberTracksRouter,
@@ -63,6 +63,7 @@ export function createApp(logger: Logger, options: AppOptions): Express {
   app.use('/api/profiles/:memberId/tracks', createMemberTracksRouter());
   app.use('/api/profiles', createProfilesRouter());
   app.use('/api/tracks/:trackId/like', createLikeRouter());
+  app.use('/api/tracks/:trackId/comments', createCommentsRouter());
   app.use('/api/tracks', createTracksRouter());
 
   app.use(notFound);

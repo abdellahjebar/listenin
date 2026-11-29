@@ -297,6 +297,53 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/tracks/{trackId}/comments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lire les commentaires d'une piste
+     * @description Les commentaires d'une piste que le membre peut voir (A23, A25), du plus récent au plus
+     *     ancien, par curseur (ADR 0013). La piste privée d'un autre reçoit 404.
+     */
+    get: operations['listComments'];
+    put?: never;
+    /**
+     * Commenter une piste
+     * @description Sur une piste que le membre peut voir (A24, A25). Texte seul, de 1 à 1 000 caractères,
+     *     espaces de début et de fin retirés. 30 commentaires par heure et par membre (ADR 0014).
+     */
+    post: operations['addComment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/tracks/{trackId}/comments/{commentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Supprimer un commentaire
+     * @description Par son auteur ou par le propriétaire de la piste (A26). Pour tout autre membre, 404 :
+     *     ce qu'on n'a pas le droit de toucher n'existe pas pour nous (AUTHORIZATION.md).
+     */
+    delete: operations['deleteComment'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/tracks/{trackId}/audio': {
     parameters: {
       query?: never;
@@ -464,8 +511,35 @@ export interface components {
       likeCount: number;
       /** @description Le membre qui demande aime cette piste ; jamais la liste des autres (F6). */
       likedByMe: boolean;
+      /** @description Nombre de commentaires, tenu dans la piste comme `likeCount` (ADR 0014). */
+      commentCount: number;
       /** Format: date-time */
       createdAt: string;
+    };
+    CommentId: string;
+    CommentCreate: {
+      /** @description Texte seul ; au moins un caractère qui n'est pas un espace. */
+      body: string;
+    };
+    /** @description Un commentaire sous une piste (ADR 0014). */
+    Comment: {
+      id: components['schemas']['CommentId'];
+      trackId: components['schemas']['TrackId'];
+      author: {
+        memberId: components['schemas']['MemberId'];
+        /** @description Nom du profil ; chaîne vide si le profil n'existe plus. */
+        name: string;
+      };
+      body: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** @description Le membre qui demande peut le supprimer (son auteur, ou le propriétaire de la piste). */
+      canDelete: boolean;
+    };
+    CommentPage: {
+      items: components['schemas']['Comment'][];
+      /** @description Curseur de la suite, ou null s'il n'y a plus de commentaires. */
+      nextCursor: components['schemas']['DiscoverCursor'] | null;
     };
     /**
      * @description Liste fermée (ADR 0011). Codes stables ; les libellés français sont dans l'application.
@@ -1219,6 +1293,103 @@ export interface operations {
     requestBody?: never;
     responses: {
       /** @description Le like est retiré. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  listComments: {
+    parameters: {
+      query?: {
+        /** @description Le `nextCursor` de la réponse précédente ; absent pour les plus récents. */
+        before?: components['schemas']['DiscoverCursor'];
+        /** @description Nombre de commentaires, 50 au plus (PERF-1). */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        trackId: components['parameters']['TrackId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une portion des commentaires. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommentPage'];
+        };
+      };
+      /** @description Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  addComment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trackId: components['parameters']['TrackId'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CommentCreate'];
+      };
+    };
+    responses: {
+      /** @description Le commentaire publié. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Comment'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  deleteComment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        trackId: components['parameters']['TrackId'];
+        commentId: components['schemas']['CommentId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Commentaire supprimé. */
       204: {
         headers: {
           [name: string]: unknown;
