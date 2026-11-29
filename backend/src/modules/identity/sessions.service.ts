@@ -1,5 +1,6 @@
 import type { Logger } from 'pino';
 import type { mongoose } from '../../database.js';
+import { publish } from '../../events.js';
 import { ApiError } from '../../middleware/errors.js';
 import { findProfileName } from '../profile/index.js';
 import { AccountModel } from './account.model.js';
@@ -43,7 +44,7 @@ export async function logIn(
   }
 
   if (previousToken) {
-    await deleteSession(previousToken);
+    await endSession(previousToken, logger);
   }
   const sessionToken = await createSession(account._id);
   const member = await describeMember(account._id, logger);
@@ -68,8 +69,19 @@ export async function describeMember(
   return { id: accountId.toString(), name: name ?? '', email: account.email };
 }
 
-export async function logOut(token: string | undefined): Promise<void> {
+export async function logOut(token: string | undefined, logger: Logger): Promise<void> {
   if (token) {
-    await deleteSession(token);
+    await endSession(token, logger);
+  }
+}
+
+/**
+ * Supprime la session et l'annonce (SessionEnded) : les connexions longues ouvertes avec elle
+ * (flux d'événements, ADR 0015) se ferment aussitôt, sans attendre leur prochaine vérification.
+ */
+async function endSession(token: string, logger: Logger): Promise<void> {
+  const sessionId = await deleteSession(token);
+  if (sessionId) {
+    await publish('SessionEnded', { sessionId }, logger);
   }
 }

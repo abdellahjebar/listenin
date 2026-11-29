@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.8.0
+  version: 0.9.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -23,6 +23,8 @@ tags:
     description: Les morceaux d'un musicien et qui peut les entendre.
   - name: Interactions
     description: Likes et commentaires sur les pistes (ADR 0014).
+  - name: Temps réel
+    description: Flux d'événements de la messagerie et, plus tard, des notifications (ADR 0015).
   - name: Exploitation
     description: Surveillance du service.
 security: []
@@ -806,6 +808,51 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+  /events:
+    get:
+      tags: [Temps réel]
+      operationId: streamEvents
+      summary: Recevoir les événements en direct
+      description: |
+        Flux Server-Sent Events (ADR 0015), un par onglet. Le flux reste ouvert : il commence par
+        `retry: 5000` et un événement `ready`, puis un commentaire de signal de vie toutes les
+        25 secondes. La session est revérifiée à chaque signal de vie, sans être prolongée ; le
+        flux se ferme quand elle expire ou à la déconnexion.
+
+        Chaque événement porte un nom (`event:`) et des données JSON (`data:`), décrites par les
+        schémas `LiveEvent…` : `ready` → `LiveEventReady`. Le membre ne reçoit que ses propres
+        événements (A34, F7). Pas de rejeu des événements manqués : l'application relit ses
+        données à chaque reconnexion.
+
+        Au plus 5 flux par membre ; au-delà, 429. Ce flux échappe au validateur du contrat.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Le flux d'événements, qui ne se termine pas de lui-même.
+          headers:
+            Cache-Control:
+              description: '`no-cache, no-transform` : ni cache ni compression en chemin.'
+              schema:
+                type: string
+            X-Accel-Buffering:
+              description: '`no` : nginx transmet chaque événement sans attendre.'
+              schema:
+                type: string
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              # Données de chaque événement, par nom (OpenAPI 3.1 n'a pas encore `itemSchema`).
+              x-sse-events:
+                ready:
+                  $ref: '#/components/schemas/LiveEventReady'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /health:
     get:
       tags: [Exploitation]
@@ -1163,6 +1210,16 @@ components:
           oneOf:
             - $ref: '#/components/schemas/DiscoverCursor'
             - type: 'null'
+    LiveEventReady:
+      description: |
+        Événement `ready`, le premier du flux : la connexion est établie. Après une reconnexion,
+        l'application relit ses données.
+      type: object
+      additionalProperties: false
+      required: [memberId]
+      properties:
+        memberId:
+          $ref: '#/components/schemas/MemberId'
     Instrument:
       description: |
         Liste fermée (ADR 0011). Codes stables ; les libellés français sont dans l'application.

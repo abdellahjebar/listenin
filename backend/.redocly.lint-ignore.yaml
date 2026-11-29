@@ -3,3 +3,8 @@ openapi.yaml:
   # /health ne reçoit aucun paramètre : aucune réponse 4XX n'a de sens.
   operation-4xx-response:
     - '#/paths/~1health/get/responses'
+  # Les données des événements SSE sont référencées par l'extension x-sse-events de /events :
+  # OpenAPI 3.1 n'a pas d'emplacement standard (itemSchema arrive en 3.2), et Redocly ne compte
+  # pas les références placées dans une extension.
+  no-unused-components:
+    - '#/components/schemas/LiveEventReady'

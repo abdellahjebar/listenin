@@ -80,8 +80,34 @@ export async function findActiveSession(
   return { sessionId: session._id, accountId: session.accountId };
 }
 
-export async function deleteSession(token: string): Promise<void> {
-  await SessionModel.deleteOne({ tokenHash: hashToken(token) });
+/**
+ * La session est-elle encore valide ? En lecture seule : contrairement à findActiveSession,
+ * elle ne la prolonge pas. Sert aux connexions longues (flux d'événements, ADR 0015), qui ne
+ * doivent pas garder une session vivante sans action de l'utilisateur.
+ */
+export async function isSessionActive(
+  sessionId: mongoose.Types.ObjectId,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const session = await SessionModel.findById(sessionId, {
+    createdAt: 1,
+    lastSeenAt: 1,
+    expiresAt: 1,
+  }).lean();
+  return (
+    !!session && session.expiresAt > now && expiryFor(session.createdAt, session.lastSeenAt) > now
+  );
+}
+
+/** Supprime la session de ce numéro et renvoie son identifiant, ou null si elle n'existait pas. */
+export async function deleteSession(token: string): Promise<mongoose.Types.ObjectId | null> {
+  const session = await SessionModel.findOneAndDelete(
+    { tokenHash: hashToken(token) },
+    {
+      projection: { _id: 1 },
+    },
+  ).lean();
+  return session?._id ?? null;
 }
 
 export function setSessionCookie(res: Response, token: string): void {

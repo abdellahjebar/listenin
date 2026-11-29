@@ -9,6 +9,7 @@ import type { mongoose } from './database.js';
  */
 export interface DomainEvents {
   TrackDeleted: { trackId: mongoose.Types.ObjectId };
+  SessionEnded: { sessionId: mongoose.Types.ObjectId };
 }
 
 type Handler<K extends keyof DomainEvents> = (event: DomainEvents[K]) => Promise<void>;
@@ -18,7 +19,8 @@ type AnyHandler = (event: DomainEvents[keyof DomainEvents]) => Promise<void>;
 const handlers = new Map<keyof DomainEvents, AnyHandler[]>();
 
 export function subscribe<K extends keyof DomainEvents>(type: K, handler: Handler<K>): void {
-  handlers.set(type, [...(handlers.get(type) ?? []), handler]);
+  // Chaque liste ne reçoit que des événements de son type (voir publish) : conversion sans risque.
+  handlers.set(type, [...(handlers.get(type) ?? []), handler as AnyHandler]);
 }
 
 /**

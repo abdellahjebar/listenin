@@ -124,12 +124,19 @@ jobs:
             --data '{"name":"CI","email":"ci@example.com","password":"une phrase de passe assez longue","acceptTerms":true}' \
             "$base/api/accounts")
           test "$status" = 201
-          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+          headers=$(curl --silent --output /dev/null --dump-header - \
             --header 'Origin: http://localhost:8080' --header 'Content-Type: application/json' \
             --data '{"email":"ci@example.com","password":"une phrase de passe assez longue"}' \
             "$base/api/sessions")
-          test "$status" = 201
-          echo "Santé, application, inscription et connexion : OK"
+          [[ "$headers" == *' 201'* ]]
+          # Le cookie relu à la main : curl n'enverrait pas un cookie Secure sur http.
+          cookie=$(grep -io '__Host-session=[^;]*' <<< "$headers")
+          # Flux d'événements à travers nginx (ADR 0015) : « ready » doit arriver tout de suite.
+          # S'il restait dans le tampon de nginx, rien n'arriverait avant la fin du délai.
+          events=$(curl --silent --no-buffer --max-time 3 --header "Cookie: $cookie" \
+            "$base/api/events" || true)
+          [[ "$events" == *'event: ready'* ]]
+          echo "Santé, application, inscription, connexion et flux d'événements : OK"
       - name: Journaux en cas d'échec
         if: failure()
         run: docker compose logs --no-color

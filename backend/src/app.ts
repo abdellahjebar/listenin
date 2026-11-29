@@ -6,6 +6,7 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { OPENAPI_SPEC_PATH } from './api/contract.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { createEventsRouter } from './live/http.js';
 import { requireSameOrigin } from './middleware/origin.js';
 import { createAccountsRouter, createSessionsRouter } from './modules/identity/index.js';
 import { createCommentsRouter, createLikeRouter } from './modules/interactions/http.js';
@@ -27,6 +28,8 @@ export interface AppOptions {
   validateResponses?: boolean;
   /** Nombre de proxys de confiance (voir TRUST_PROXY dans config.ts). */
   trustProxy?: number;
+  /** Intervalle du signal de vie du flux d'événements ; raccourci par les tests. */
+  liveHeartbeatMs?: number;
 }
 
 /** Construit l'application sans ouvrir de port : le serveur réel et les tests l'utilisent tous deux. */
@@ -51,12 +54,14 @@ export function createApp(logger: Logger, options: AppOptions): Express {
       // L'authentification est vérifiée par requireSession, qui répond au format commun.
       validateSecurity: false,
       // Le dépôt d'une piste est lu en flux vers le stockage, sans passer par la mémoire : sa
-      // route applique elle-même les règles du contrat (ADR 0012).
-      ignorePaths: TRACK_UPLOAD_PATH,
+      // route applique elle-même les règles du contrat (ADR 0012). Le flux d'événements ne se
+      // termine jamais : aucune réponse à valider (ADR 0015).
+      ignorePaths: (path: string) => TRACK_UPLOAD_PATH.test(path) || path === '/api/events',
     }),
   );
 
   app.use('/api/health', healthRouter);
+  app.use('/api/events', createEventsRouter({ heartbeatMs: options.liveHeartbeatMs }));
   app.use('/api/accounts', createAccountsRouter());
   app.use('/api/sessions', createSessionsRouter());
   // Avant le routeur du profil : « /:memberId/tracks » appartient au Portfolio.
