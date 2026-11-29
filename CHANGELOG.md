@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.0](https://github.com/abdellahjebar/listenin/compare/v0.7.0...v0.8.0) (2026-11-29)
+
+
+### Fonctionnalités
+
+* aimer une piste, côté API (contrat 0.7.0) ([6eff573](https://github.com/abdellahjebar/listenin/commit/6eff573e55e12148d2dcf3a242ed8be5acd5e8f4))
+* commenter une piste, côté API (contrat 0.8.0) ([5ecacfc](https://github.com/abdellahjebar/listenin/commit/5ecacfcab343930551d03fe67928c972a36c0b0e))
+* **frontend:** bouton « J'aime » sur les publications et dans le lecteur ([e1b4aba](https://github.com/abdellahjebar/listenin/commit/e1b4abad6214556e2737ad9b2eeb8ed9f12dd5b4))
+* **frontend:** commentaires sous les publications et depuis le lecteur ([6348f6a](https://github.com/abdellahjebar/listenin/commit/6348f6af375910030a96001add4c4696b846eae4))
+
+
+### Documentation
+
+* ADR 0014 (likes et commentaires) et ADR 0015 (messagerie) ([03f832b](https://github.com/abdellahjebar/listenin/commit/03f832b2632340b540f793ef5531a7bc2af5ab25))
+
 ## [0.7.0](https://github.com/abdellahjebar/listenin/compare/v0.6.0...v0.7.0) (2026-11-29)
 
 
