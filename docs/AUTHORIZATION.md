@@ -52,9 +52,9 @@ V = visiteur, M = membre (pas propriétaire), P = propriétaire. Pour un comment
 | A26 | Supprimer un commentaire | ❌ (401) | ❌ (404) | ✅ | 15 |
 | A27 | Écrire à un membre : ouvre une demande, ou écrit dans la conversation existante | ❌ (401) | ✅ | – | 16 |
 | A28 | S'écrire à soi-même | – | – | ❌ (400) | 16 |
-| A29 | Envoyer un deuxième message dans une demande pas encore acceptée | ❌ (401) | – | ❌ (409) | 16 |
+| A29 | Écrire dans une demande pas encore acceptée : son auteur après le premier message, sa destinataire avant de l'accepter | ❌ (401) | – | ❌ (409) | 16 |
 | A30 | Lire une conversation, y répondre | ❌ (401) | ❌ (404) | ✅ | 16 |
-| A31 | Accepter ou ignorer une demande (son destinataire seulement) | ❌ (401) | ❌ (404) | ✅ | 16 |
+| A31 | Accepter ou ignorer une demande (son destinataire seulement ; une demande ignorée reste récupérable) | ❌ (401) | ❌ (404) | ✅ | 16 |
 | A32 | Bloquer ou débloquer un membre | ❌ (401) | ✅ | – | 16 |
 | A33 | Écrire à un membre qui nous a bloqués | ❌ (401) | ❌ (404) | – | 16 |
 | A34 | Recevoir le flux d'événements (ses propres conversations seulement) | ❌ (401) | ✅ | ✅ | 16 |

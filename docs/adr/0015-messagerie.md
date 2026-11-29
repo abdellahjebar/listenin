@@ -107,6 +107,20 @@ Un groupe pose des questions que les conversations à deux n'ont pas : qui ajout
 
 **A : à deux pour commencer.** Le modèle garde une **liste de participants**, pour que les groupes s'ajoutent sans tout refaire, réservés aux contacts acceptés.
 
+## Précision du 29 novembre 2026 : accepter avant de répondre
+
+Avant de réaliser la messagerie (#112), une question restait ouverte : répondre à une demande vaut-il acceptation ? Vérifié le 29 novembre 2026 : LinkedIn, Instagram et X demandent d'accepter explicitement (la documentation de l'API X précise que répondre n'accepte pas) ; Messenger accepte à la première réponse.
+
+| Critère | Poids | Répondre accepte | **Accepter d'abord** |
+|---|---|---|---|
+| Contrôle du destinataire | 30 | 3 | 5 |
+| Cohérence avec les grandes plateformes | 25 | 2 | 5 |
+| Simplicité pour l'utilisateur | 25 | 5 | 3 |
+| Simplicité technique | 20 | 5 | 4 |
+| **Total** | | 73 % | **86 %** |
+
+Décision : **le destinataire accepte avant de répondre** (sinon 409). Comme sur LinkedIn, une demande ignorée reste récupérable (boîte « ignorées »). Aucun accusé de lecture n'est montré à l'autre membre.
+
 ## Le modèle
 
 - **Conversation** : `{ participants: [id, id], pairKey, status: 'request' | 'accepted', initiatorId, lastMessageAt, readAt: { [memberId]: date } }`. `pairKey` (les deux identifiants triés) porte un index unique : **une seule conversation** par paire de membres.

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.9.0
+  version: 0.10.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -23,6 +23,8 @@ tags:
     description: Les morceaux d'un musicien et qui peut les entendre.
   - name: Interactions
     description: Likes et commentaires sur les pistes (ADR 0014).
+  - name: Messagerie
+    description: Conversations à deux, demandes de message et blocage (ADR 0015).
   - name: Temps réel
     description: Flux d'événements de la messagerie et, plus tard, des notifications (ADR 0015).
   - name: Exploitation
@@ -820,7 +822,8 @@ paths:
         flux se ferme quand elle expire ou à la déconnexion.
 
         Chaque événement porte un nom (`event:`) et des données JSON (`data:`), décrites par les
-        schémas `LiveEvent…` : `ready` → `LiveEventReady`. Le membre ne reçoit que ses propres
+        schémas `LiveEvent…` : `ready` → `LiveEventReady`, `message` → `LiveEventMessage`,
+        `conversation` → `LiveEventConversation`. Le membre ne reçoit que ses propres
         événements (A34, F7). Pas de rejeu des événements manqués : l'application relit ses
         données à chaque reconnexion.
 
@@ -847,10 +850,409 @@ paths:
               x-sse-events:
                 ready:
                   $ref: '#/components/schemas/LiveEventReady'
+                message:
+                  $ref: '#/components/schemas/LiveEventMessage'
+                conversation:
+                  $ref: '#/components/schemas/LiveEventConversation'
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /conversations:
+    get:
+      tags: [Messagerie]
+      operationId: listConversations
+      summary: Mes conversations
+      description: |
+        Les conversations du membre, la plus récemment active d'abord, par curseur (ADR 0013).
+        `box=inbox` : conversations acceptées et demandes que j'ai envoyées ; `requests` : demandes
+        reçues en attente ; `ignored` : demandes reçues que j'ai ignorées (récupérables). Jamais
+        une conversation avec un membre que j'ai bloqué.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: box
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [inbox, requests, ignored]
+            default: inbox
+        - name: before
+          in: query
+          required: false
+          description: Le `nextCursor` de la réponse précédente.
+          schema:
+            $ref: '#/components/schemas/DiscoverCursor'
+        - name: limit
+          in: query
+          required: false
+          description: Nombre d'éléments, 50 au plus (PERF-1).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Une portion de la liste.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationPage'
+        '400':
+          description: Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Messagerie]
+      operationId: writeToMember
+      summary: Écrire à un membre
+      description: |
+        Premier message à un membre : ouvre une demande (A27, ADR 0015). S'il existe déjà une
+        conversation avec lui, le message y est écrit, avec les mêmes règles qu'une réponse.
+        S'écrire à soi-même : 400 (A28). Membre inconnu, ou qui m'a bloqué : 404 (A33). Deuxième
+        message dans une demande pas encore acceptée, ou membre que j'ai bloqué : 409 (A29).
+        20 requêtes par jour et 30 messages par minute (429).
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationCreate'
+      responses:
+        '201':
+          description: La conversation et le message écrit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationStart'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /conversations/unread:
+    get:
+      tags: [Messagerie]
+      operationId: countUnread
+      summary: Compter les conversations non lues
+      description: Pour le badge de la navigation ; les demandes ignorées ne comptent pas.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Les deux compteurs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadCounts'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /profiles/{memberId}/conversation:
+    get:
+      tags: [Messagerie]
+      operationId: findConversationWith
+      summary: Ma conversation avec un membre
+      description: |
+        La conversation existante avec ce membre, pour le bouton « Écrire » de son profil ; 404 s'il
+        n'y en a pas.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MemberId'
+      responses:
+        '200':
+          description: La conversation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /conversations/{conversationId}:
+    get:
+      tags: [Messagerie]
+      operationId: getConversation
+      summary: Voir une conversation
+      description: Réservée à ses deux participants (A30) ; pour tout autre membre, 404.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+      responses:
+        '200':
+          description: La conversation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /conversations/{conversationId}/messages:
+    get:
+      tags: [Messagerie]
+      operationId: listMessages
+      summary: Lire les messages
+      description: Les plus récents d'abord, par curseur (ADR 0013) ; participants seulement (A30).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+        - name: before
+          in: query
+          required: false
+          description: Le `nextCursor` de la réponse précédente.
+          schema:
+            $ref: '#/components/schemas/DiscoverCursor'
+        - name: limit
+          in: query
+          required: false
+          description: Nombre d'éléments, 50 au plus (PERF-1).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Une portion des messages.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagePage'
+        '400':
+          description: Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Messagerie]
+      operationId: sendMessage
+      summary: Répondre dans une conversation
+      description: |
+        Participants seulement (A30). Une demande doit d'abord être acceptée par son destinataire ;
+        son auteur n'y écrit qu'un message (A29, invariant 12) : sinon 409. 30 messages par minute.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageCreate'
+      responses:
+        '201':
+          description: Le message envoyé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /conversations/{conversationId}/accept:
+    post:
+      tags: [Messagerie]
+      operationId: acceptConversation
+      summary: Accepter une demande
+      description: |
+        Son destinataire seulement (A31) ; sans effet si elle est déjà acceptée. Pour l'auteur de la
+        demande ou tout autre membre, 404.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+      responses:
+        '204':
+          description: Demande acceptée.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /conversations/{conversationId}/ignore:
+    post:
+      tags: [Messagerie]
+      operationId: ignoreConversation
+      summary: Ignorer une demande
+      description: |
+        Son destinataire seulement (A31). La demande passe dans « ignorées », d'où elle peut être
+        acceptée plus tard ; son auteur n'en sait rien (F8). Conversation déjà acceptée : 409.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+      responses:
+        '204':
+          description: Demande ignorée.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /conversations/{conversationId}/read:
+    post:
+      tags: [Messagerie]
+      operationId: markConversationRead
+      summary: Marquer comme lue
+      description: |
+        Participants seulement. Aucun accusé de lecture n'est montré à l'autre membre.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+      responses:
+        '204':
+          description: Conversation marquée comme lue.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /blocks:
+    get:
+      tags: [Messagerie]
+      operationId: listBlocks
+      summary: Les membres que j'ai bloqués
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Les membres bloqués, le plus récent d'abord.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockList'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /blocks/{memberId}:
+    put:
+      tags: [Messagerie]
+      operationId: blockMember
+      summary: Bloquer un membre
+      description: |
+        Il ne peut plus m'écrire ni ouvrir de conversation (A32, invariant 13), sans en être averti
+        (F8). Sans effet si c'est déjà fait. Moi-même : 400 ; membre inconnu : 404.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MemberId'
+      responses:
+        '204':
+          description: Membre bloqué.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Messagerie]
+      operationId: unblockMember
+      summary: Débloquer un membre
+      description: Sans effet s'il n'était pas bloqué.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MemberId'
+      responses:
+        '204':
+          description: Membre débloqué.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
         '500':
           $ref: '#/components/responses/InternalError'
   /health:
@@ -885,6 +1287,12 @@ components:
       schema:
         type: string
   parameters:
+    ConversationId:
+      name: conversationId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/ConversationId'
     TrackId:
       name: trackId
       in: path
@@ -1210,6 +1618,174 @@ components:
           oneOf:
             - $ref: '#/components/schemas/DiscoverCursor'
             - type: 'null'
+    ConversationId:
+      type: string
+      pattern: '^[0-9a-f]{24}$'
+    MemberSummary:
+      type: object
+      additionalProperties: false
+      required: [memberId, name]
+      properties:
+        memberId:
+          $ref: '#/components/schemas/MemberId'
+        name:
+          description: Nom du profil ; chaîne vide si le profil n'existe plus.
+          type: string
+    Conversation:
+      description: Une conversation à deux, vue par l'un de ses participants (ADR 0015).
+      type: object
+      additionalProperties: false
+      required: [id, other, status, initiatedByMe, ignoredByMe, blockedByMe, lastMessage, unread]
+      properties:
+        id:
+          $ref: '#/components/schemas/ConversationId'
+        other:
+          $ref: '#/components/schemas/MemberSummary'
+        status:
+          description: "`request` tant que le destinataire n'a pas accepté ; puis `accepted`."
+          type: string
+          enum: [request, accepted]
+        initiatedByMe:
+          type: boolean
+        ignoredByMe:
+          type: boolean
+        blockedByMe:
+          type: boolean
+        lastMessage:
+          type: object
+          additionalProperties: false
+          required: [body, fromMe, createdAt]
+          properties:
+            body:
+              type: string
+            fromMe:
+              type: boolean
+            createdAt:
+              type: string
+              format: date-time
+        unread:
+          description: Un message de l'autre membre que je n'ai pas encore lu.
+          type: boolean
+    ConversationPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/Conversation'
+        nextCursor:
+          oneOf:
+            - $ref: '#/components/schemas/DiscoverCursor'
+            - type: 'null'
+    Message:
+      type: object
+      additionalProperties: false
+      required: [id, conversationId, authorId, fromMe, body, createdAt]
+      properties:
+        id:
+          type: string
+          pattern: '^[0-9a-f]{24}$'
+        conversationId:
+          $ref: '#/components/schemas/ConversationId'
+        authorId:
+          $ref: '#/components/schemas/MemberId'
+        fromMe:
+          type: boolean
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    MessagePage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/Message'
+        nextCursor:
+          oneOf:
+            - $ref: '#/components/schemas/DiscoverCursor'
+            - type: 'null'
+    MessageCreate:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body:
+          description: Texte seul ; au moins un caractère qui n'est pas un espace.
+          type: string
+          minLength: 1
+          maxLength: 2000
+          pattern: '\S'
+    ConversationCreate:
+      type: object
+      additionalProperties: false
+      required: [memberId, body]
+      properties:
+        memberId:
+          $ref: '#/components/schemas/MemberId'
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          pattern: '\S'
+    ConversationStart:
+      type: object
+      additionalProperties: false
+      required: [conversation, message]
+      properties:
+        conversation:
+          $ref: '#/components/schemas/Conversation'
+        message:
+          $ref: '#/components/schemas/Message'
+    UnreadCounts:
+      type: object
+      additionalProperties: false
+      required: [inbox, requests]
+      properties:
+        inbox:
+          type: integer
+          minimum: 0
+        requests:
+          type: integer
+          minimum: 0
+    BlockList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberSummary'
+    LiveEventMessage:
+      description: 'Événement `message` : un message envoyé ou reçu dans une de mes conversations.'
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message:
+          $ref: '#/components/schemas/Message'
+    LiveEventConversation:
+      description: |
+        Événement `conversation` : une demande reçue, ou une demande acceptée. L'application relit
+        la conversation et ses compteurs.
+      type: object
+      additionalProperties: false
+      required: [conversationId, status]
+      properties:
+        conversationId:
+          $ref: '#/components/schemas/ConversationId'
+        status:
+          type: string
+          enum: [request, accepted]
     LiveEventReady:
       description: |
         Événement `ready`, le premier du flux : la connexion est établie. Après une reconnexion,
@@ -1489,6 +2065,14 @@ components:
             $ref: '#/components/schemas/Error'
     ForbiddenOrigin:
       description: En-tête `Origin` absent ou étranger à ListenIn (code `ForbiddenOrigin`, SEC-10).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: |
+        Action que l'état interdit (code `Conflict`) : deuxième message d'une demande non acceptée,
+        réponse avant acceptation, membre bloqué par soi.
       content:
         application/json:
           schema:
