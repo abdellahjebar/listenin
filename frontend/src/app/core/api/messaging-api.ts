@@ -77,6 +77,13 @@ export class MessagingApi {
     return firstValueFrom(this.http.post<void>(`/api/conversations/${conversationId}/read`, null));
   }
 
+  /** Les membres que j'ai bloqués. */
+  blocks(): Promise<MemberSummary[]> {
+    return firstValueFrom(this.http.get<components['schemas']['BlockList']>('/api/blocks')).then(
+      (list) => list.items,
+    );
+  }
+
   block(memberId: string): Promise<void> {
     return firstValueFrom(this.http.put<void>(`/api/blocks/${memberId}`, null));
   }

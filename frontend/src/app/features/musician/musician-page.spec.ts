@@ -73,7 +73,11 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
     harness = await RouterTestingHarness.create();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // Les actions du profil (« Écrire », bloquer, story 16) lisent la liste des blocages.
+    for (const req of http.match('/api/blocks')) req.flush({ items: [] });
+    http.verify();
+  });
 
   async function settle(): Promise<void> {
     await harness.fixture.whenStable();
@@ -94,6 +98,7 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
     for (const req of http.match((r) => r.url === `/api/profiles/${id}/tracks`)) {
       tracks(req);
     }
+    for (const req of http.match('/api/blocks')) req.flush({ items: [] });
     await settle();
     return { root: harness.routeNativeElement!, loading };
   }
@@ -108,7 +113,11 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
       expect(root.querySelector('h1')?.textContent).toBe('Nina Simone');
       expect(root.textContent).toContain('Piano');
       expect(root.querySelector('a[href="mailto:nina@example.com"]')).not.toBeNull();
-      expect(root.querySelector('button')).toBeNull();
+      // Aucune modification possible : seules les actions de messagerie (story 16).
+      expect(
+        Array.from(root.querySelectorAll('app-profile-card button')).map((b) => b.textContent),
+      ).toEqual([]);
+      expect(root.querySelector('app-musician-actions')?.textContent).toContain('Écrire');
       expect(TestBed.inject(Title).getTitle()).toBe('Nina Simone · ListenIn');
     });
 
