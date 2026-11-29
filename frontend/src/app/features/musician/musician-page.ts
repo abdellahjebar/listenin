@@ -11,6 +11,7 @@ import { map } from 'rxjs';
 import { toApiFailure } from '../../core/api/api-failure';
 import { type Profile, ProfilesApi } from '../../core/api/profiles-api';
 import { MemberTracks } from '../../shared/audio/member-tracks';
+import { MemberPosts } from '../posts/member-posts';
 import { ProfileCard } from '../profile/profile-card';
 import { MusicianActions } from './musician-actions';
 
@@ -29,6 +30,7 @@ type State =
     HlmButtonImports,
     HlmEmptyImports,
     HlmSkeletonImports,
+    MemberPosts,
     MemberTracks,
     MusicianActions,
     ProfileCard,
@@ -80,6 +82,10 @@ type State =
               <h2 id="tracks-title" class="text-lg font-semibold">Morceaux</h2>
               <!-- Seulement ses pistes « membres » : rien ne révèle les privées (F1). -->
               <app-member-tracks [memberId]="profile.memberId" [artist]="profile.name" />
+            </section>
+            <section aria-labelledby="posts-title" class="flex flex-col gap-3">
+              <h2 id="posts-title" class="text-lg font-semibold">Publications</h2>
+              <app-member-posts [memberId]="profile.memberId" [name]="profile.name" />
             </section>
           </div>
         }

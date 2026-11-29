@@ -72,7 +72,7 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
 
     <!-- Sur chaque ligne du lecteur : aimer et commenter la piste (stories 14 et 15). -->
     <ng-template #likeAction let-track>
-      <app-like-button [track]="track" />
+      <app-like-button [target]="track" />
       <app-comments-dialog-button [track]="track" />
     </ng-template>
   `,

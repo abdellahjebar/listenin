@@ -43,8 +43,8 @@ import { CommentThread } from './comment-thread';
         </hlm-dialog-header>
         <app-comment-thread
           class="max-h-[60vh] overflow-y-auto"
-          [trackId]="track().id"
-          [trackTitle]="track().title"
+          [targetId]="track().id"
+          [targetLabel]="track().title"
           (countChange)="count.set(count() + $event)"
         />
       </hlm-dialog-content>

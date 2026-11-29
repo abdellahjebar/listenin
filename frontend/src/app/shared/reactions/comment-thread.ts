@@ -21,7 +21,11 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { toApiFailure } from '../../core/api/api-failure';
-import { CommentsApi, type TrackComment } from '../../core/api/comments-api';
+import {
+  InteractionsApi,
+  type TargetType,
+  type TrackComment,
+} from '../../core/api/interactions-api';
 import { initials } from '../initials';
 import { exactDate, timeAgo } from '../relative-time';
 
@@ -30,7 +34,7 @@ export const COMMENT_MAX = 1000;
 type Status = 'loading' | 'ready' | 'error';
 
 /**
- * Les commentaires d'une piste (story 15, ADR 0014) : écrire, lire du plus récent au plus ancien
+ * Les commentaires d'une piste ou d'une publication (stories 15 et 17, ADR 0014, 0016) : écrire, lire du plus récent au plus ancien
  * (« Charger plus », par curseur), supprimer avec confirmation quand on en a le droit. Partagé
  * par la publication (fil déplié) et la ligne du lecteur (boîte de dialogue). Idées de mise en
  * page : commentaires repliables de « Reviews Social Feed » (shadcn.io) et Social Card (Kokonut
@@ -112,7 +116,7 @@ type Status = 'loading' | 'ready' | 'error';
         } @else {
           <ul
             class="flex flex-col gap-3"
-            [attr.aria-label]="'Commentaires sur « ' + trackTitle() + ' »'"
+            [attr.aria-label]="'Commentaires sur « ' + targetLabel() + ' »'"
           >
             @for (comment of comments(); track comment.id) {
               <li class="flex gap-2">
@@ -188,12 +192,14 @@ type Status = 'loading' | 'ready' | 'error';
   `,
 })
 export class CommentThread implements OnInit {
-  private readonly api = inject(CommentsApi);
+  private readonly api = inject(InteractionsApi);
   private readonly input = viewChild.required<ElementRef<HTMLTextAreaElement>>('input');
   private readonly confirmDelete = viewChild.required<HlmAlertDialog>('confirmDelete');
 
-  readonly trackId = input.required<string>();
-  readonly trackTitle = input.required<string>();
+  readonly targetType = input<TargetType>('track');
+  readonly targetId = input.required<string>();
+  /** Pour nommer la liste : « Commentaires sur « … » ». */
+  readonly targetLabel = input.required<string>();
   /** +1 à chaque publication, -1 à chaque suppression : le compteur du bouton suit. */
   readonly countChange = output<1 | -1>();
 
@@ -209,8 +215,8 @@ export class CommentThread implements OnInit {
   protected readonly announcement = signal('');
   private deleting: TrackComment | null = null;
 
-  protected readonly inputId = computed(() => `comment-input-${this.trackId()}`);
-  protected readonly counterId = computed(() => `comment-counter-${this.trackId()}`);
+  protected readonly inputId = computed(() => `comment-input-${this.targetId()}`);
+  protected readonly counterId = computed(() => `comment-counter-${this.targetId()}`);
   protected readonly tooLong = computed(() => this.draft().length > COMMENT_MAX);
   protected readonly canSend = computed(
     () => !this.sending() && this.draft().trim().length > 0 && !this.tooLong(),
@@ -228,7 +234,7 @@ export class CommentThread implements OnInit {
   protected async reload(): Promise<void> {
     this.status.set('loading');
     try {
-      const page = await this.api.list(this.trackId());
+      const page = await this.api.comments(this.targetType(), this.targetId());
       this.comments.set(page.items);
       this.nextCursor.set(page.nextCursor);
       this.status.set('ready');
@@ -245,7 +251,7 @@ export class CommentThread implements OnInit {
     this.loadingMore.set(true);
     this.moreError.set(false);
     try {
-      const page = await this.api.list(this.trackId(), cursor);
+      const page = await this.api.comments(this.targetType(), this.targetId(), cursor);
       this.comments.update((comments) => [...comments, ...page.items]);
       this.nextCursor.set(page.nextCursor);
     } catch {
@@ -262,7 +268,11 @@ export class CommentThread implements OnInit {
     this.sending.set(true);
     this.sendError.set(null);
     try {
-      const comment = await this.api.add(this.trackId(), this.draft().trim());
+      const comment = await this.api.addComment(
+        this.targetType(),
+        this.targetId(),
+        this.draft().trim(),
+      );
       this.comments.update((comments) => [comment, ...comments]);
       this.draft.set('');
       this.countChange.emit(1);
@@ -290,7 +300,7 @@ export class CommentThread implements OnInit {
       return;
     }
     try {
-      await this.api.remove(this.trackId(), comment.id);
+      await this.api.removeComment(this.targetType(), this.targetId(), comment.id);
       this.comments.update((comments) => comments.filter((item) => item.id !== comment.id));
       this.countChange.emit(-1);
       toast('Commentaire supprimé');

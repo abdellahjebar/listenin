@@ -11,10 +11,19 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideHeart } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type Track, TracksApi } from '../../core/api/tracks-api';
+import { InteractionsApi, type TargetType } from '../../core/api/interactions-api';
+
+/** Ce que le bouton affiche et vise : une piste ou une publication. */
+export interface LikeTarget {
+  id: string;
+  /** Pour le nom accessible : le titre de la piste, ou « la publication de … ». */
+  title: string;
+  likeCount: number;
+  likedByMe: boolean;
+}
 
 /**
- * « J'aime » sur une piste (story 14, ADR 0014). L'écran change aussitôt, puis l'appel part ;
+ * « J'aime » sur une piste ou une publication (stories 14 et 17, ADR 0014, 0016). L'écran change aussitôt, puis l'appel part ;
  * s'il échoue, l'écran revient à l'état précédent. Un clic pendant un appel est ignoré : pas
  * d'allers-retours avec le serveur. Disposition inspirée de la rangée d'actions de « X Post »
  * (shadcn-labs, MIT), sans reprise de code.
@@ -45,17 +54,18 @@ import { type Track, TracksApi } from '../../core/api/tracks-api';
   `,
 })
 export class LikeButton {
-  private readonly api = inject(TracksApi);
+  private readonly api = inject(InteractionsApi);
 
-  readonly track = input.required<Pick<Track, 'id' | 'title' | 'likeCount' | 'likedByMe'>>();
+  readonly target = input.required<LikeTarget>();
+  readonly type = input<TargetType>('track');
 
   /** L'état affiché : celui du serveur, puis celui du dernier clic. */
-  protected readonly liked = linkedSignal(() => this.track().likedByMe);
-  protected readonly count = linkedSignal(() => this.track().likeCount);
+  protected readonly liked = linkedSignal(() => this.target().likedByMe);
+  protected readonly count = linkedSignal(() => this.target().likeCount);
   protected readonly pending = signal(false);
 
   /** Nom accessible : l'action, la piste et le compteur ; l'état est porté par aria-pressed. */
-  protected readonly label = computed(() => `J'aime « ${this.track().title} », ${this.count()}`);
+  protected readonly label = computed(() => `J'aime « ${this.target().title} », ${this.count()}`);
 
   protected async toggle(): Promise<void> {
     if (this.pending()) {
@@ -67,7 +77,8 @@ export class LikeButton {
     this.count.set(Math.max(0, count + (liked ? -1 : 1)));
     this.pending.set(true);
     try {
-      await (liked ? this.api.unlike(this.track().id) : this.api.like(this.track().id));
+      const { id } = this.target();
+      await (liked ? this.api.unlike(this.type(), id) : this.api.like(this.type(), id));
     } catch {
       this.liked.set(liked);
       this.count.set(count);
