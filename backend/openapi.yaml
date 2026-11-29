@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.5.0
+  version: 0.6.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -203,6 +203,55 @@ paths:
           $ref: '#/components/responses/ForbiddenOrigin'
         '500':
           $ref: '#/components/responses/InternalError'
+  /profiles/search:
+    get:
+      tags: [Profil]
+      operationId: searchMusicians
+      summary: Chercher des musiciens
+      description: |
+        Les musiciens qui remplissent **tous** les critères donnés (story 11, A16) : un
+        instrument, un genre, une ville, au moins un des trois. La ville est comparée sans tenir
+        compte de la casse ni des accents (« nice » trouve « Nice »). Tri par nom. Le membre qui
+        cherche n'apparaît pas dans ses propres résultats.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: instrument
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Instrument'
+        - name: genre
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Genre'
+        - name: city
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Une page de musiciens.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MusicianPage'
+        '400':
+          description: Paramètre invalide, ou aucun critère (code `ValidationError` ou `CriteriaRequired`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /profiles/{memberId}:
     get:
       tags: [Profil]
@@ -364,6 +413,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /tracks/search:
+    get:
+      tags: [Portfolio]
+      operationId: searchTracks
+      summary: Chercher des pistes
+      description: |
+        Les pistes *membres* dont le titre contient les mots cherchés (story 12, A17), sans tenir
+        compte de la casse ni des accents ; mots entiers seulement : « blu » ne trouve pas
+        « blues » (ADR 0005). Jamais une piste privée, même pour son propriétaire (F2). Tri par
+        pertinence, puis de la plus récente à la plus ancienne.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Un ou plusieurs mots du titre.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Une page de pistes, chacune avec son musicien.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackSearchPage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '500':
@@ -716,7 +801,7 @@ components:
       description: Ce que le fil montre d'un musicien, pour sa carte et l'aperçu de son profil.
       type: object
       additionalProperties: false
-      required: [memberId, name, city, instruments]
+      required: [memberId, name, city, instruments, genres]
       properties:
         memberId:
           $ref: '#/components/schemas/MemberId'
@@ -728,6 +813,48 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Instrument'
+        genres:
+          type: array
+          items:
+            $ref: '#/components/schemas/Genre'
+    MusicianPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Musician'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 50
+        total:
+          type: integer
+          minimum: 0
+    TrackSearchPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiscoverItem'
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 50
+        total:
+          type: integer
+          minimum: 0
     DiscoverItem:
       type: object
       additionalProperties: false

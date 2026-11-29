@@ -6,6 +6,7 @@ import {
   getMemberProfile,
   getOwnProfile,
   saveOwnProfile,
+  searchMusicians,
   type ProfileUpdate,
 } from './profiles.service.js';
 
@@ -22,6 +23,22 @@ export function createProfilesRouter(): Router {
   router.put('/me', async (req, res) => {
     // Le corps a déjà été validé par le contrat (listes fermées, longueurs, contact).
     res.json(await saveOwnProfile(currentMember(res).accountId, req.body as ProfileUpdate));
+  });
+
+  // Avant « /:memberId », qui sinon prendrait « search » pour un identifiant.
+  router.get('/search', async (req, res) => {
+    // Paramètres déjà vérifiés par le contrat (listes fermées, longueurs, pagination).
+    const text = (name: string) =>
+      typeof req.query[name] === 'string' ? req.query[name] : undefined;
+    res.json(
+      await searchMusicians(currentMember(res).accountId, {
+        instrument: text('instrument'),
+        genre: text('genre'),
+        city: text('city'),
+        page: Number(req.query['page'] ?? 1),
+        pageSize: Number(req.query['pageSize'] ?? 20),
+      }),
+    );
   });
 
   router.get('/:memberId', async (req, res) => {

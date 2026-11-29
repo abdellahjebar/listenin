@@ -8,6 +8,7 @@ import { limitRequests } from '../../middleware/rate-limit.js';
 import { currentMember, requireSession } from '../identity/index.js';
 import { findProfileName } from '../profile/index.js';
 import { discoverTracks } from './discover.service.js';
+import { searchTracks } from './search.service.js';
 import {
   deleteOwnTrack,
   getTrack,
@@ -93,6 +94,16 @@ export function createTracksRouter(): Router {
 
   router.get('/mine', async (req, res) => {
     res.json(await listOwnTracks(currentMember(res).accountId, pagingOf(req)));
+  });
+
+  // Avant « /:trackId », qui sinon prendrait « search » pour un identifiant.
+  router.get('/search', async (req, res) => {
+    res.json(
+      await searchTracks({
+        q: typeof req.query['q'] === 'string' ? req.query['q'] : '',
+        ...pagingOf(req),
+      }),
+    );
   });
 
   // Avant « /:trackId », qui sinon prendrait « discover » pour un identifiant.

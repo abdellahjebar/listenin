@@ -53,24 +53,30 @@ export async function discoverTracks(options: {
   const tracks = found.slice(0, options.limit);
   const last = tracks.at(-1);
 
-  const owners = [...new Set(tracks.map((track) => track.ownerId.toString()))];
-  const musicians = await findMusicians(owners.map((id) => new mongoose.Types.ObjectId(id)));
-
   return {
-    items: tracks.map((track) => {
-      const memberId = track.ownerId.toString();
-      const musician = musicians.get(memberId) ?? { name: '', city: '', instruments: [] };
-      return {
-        track: toView(track),
-        musician: {
-          memberId,
-          name: musician.name,
-          city: musician.city,
-          instruments:
-            musician.instruments as DiscoverPage['items'][number]['musician']['instruments'],
-        },
-      };
-    }),
+    items: await withMusicians(tracks),
     nextCursor: found.length > options.limit && last ? encodeCursor(last) : null,
   };
+}
+
+type Item = DiscoverPage['items'][number];
+
+/** Chaque piste avec son musicien, lus en une seule requête par l'interface du Profil (MAI-3). */
+export async function withMusicians(tracks: TrackDocument[]): Promise<Item[]> {
+  const owners = [...new Set(tracks.map((track) => track.ownerId.toString()))];
+  const musicians = await findMusicians(owners.map((id) => new mongoose.Types.ObjectId(id)));
+  return tracks.map((track) => {
+    const memberId = track.ownerId.toString();
+    const musician = musicians.get(memberId);
+    return {
+      track: toView(track),
+      musician: {
+        memberId,
+        name: musician?.name ?? '',
+        city: musician?.city ?? '',
+        instruments: (musician?.instruments ?? []) as Item['musician']['instruments'],
+        genres: (musician?.genres ?? []) as Item['musician']['genres'],
+      },
+    };
+  });
 }
