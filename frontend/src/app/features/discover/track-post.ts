@@ -6,6 +6,7 @@ import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 import type { DiscoverItem } from '../../core/api/tracks-api';
 import { INSTRUMENT_LABELS } from '../../core/catalog/catalog';
 import { TrackPlayer } from '../../shared/audio/track-player';
+import { LikeButton } from '../../shared/reactions/like-button';
 import { initials } from '../../shared/initials';
 import { exactDate, timeAgo } from '../../shared/relative-time';
 
@@ -15,7 +16,14 @@ import { exactDate, timeAgo } from '../../shared/relative-time';
  */
 @Component({
   selector: 'app-track-post',
-  imports: [RouterLink, HlmAvatarImports, HlmBadgeImports, HlmHoverCardImports, TrackPlayer],
+  imports: [
+    RouterLink,
+    HlmAvatarImports,
+    HlmBadgeImports,
+    HlmHoverCardImports,
+    LikeButton,
+    TrackPlayer,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'article',
@@ -74,6 +82,10 @@ import { exactDate, timeAgo } from '../../shared/relative-time';
       @if (item().track.credits) {
         <p class="text-muted-foreground text-xs">Crédits : {{ item().track.credits }}</p>
       }
+      <!-- Rangée d'actions de la publication ; les commentaires s'y ajouteront (story 15). -->
+      <div class="-ms-2.5 flex items-center gap-1">
+        <app-like-button [track]="item().track" />
+      </div>
     </div>
   `,
 })

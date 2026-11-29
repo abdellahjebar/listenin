@@ -32,6 +32,7 @@ Un composant n'est **installé** que dans la pull request de l'écran qui l'util
 | États vides (aucune piste, aucun résultat) | **Empty** : icône, titre, texte, bouton d'action si l'utilisateur peut agir | dès le premier écran concerné |
 | Découvrir | fil de publications (story 10) : chaque piste *membres* en carte `app-track-post` (**Avatar**, nom vers le profil avec **Hover Card** : nom, ville, instruments ; rôle, date relative dans `<time>`, **légende**, lecteur compact `app-track-player`, crédits) ; modèle feed du W3C (`role="feed"`, `article`, `aria-posinset`, `aria-busy`) ; bouton « Charger plus de morceaux » par curseur (ADR 0013), focus sur le premier morceau ajouté, pas de défilement infini ; **Skeleton**, **Empty**, erreur et Réessayer ; rappel « Complétez votre profil » | fait (#96) |
 | Rechercher | `/recherche`, lien dans la navigation ; **Tabs** Musiciens et Morceaux ; critères et page dans l'adresse (partage, Retour) ; Musiciens : instrument et genre (**Combobox** avec recherche), ville libre, cartes `app-musician-card` (**Item**, **Avatar**, **Badge**) vers le profil, **Empty** qui propose de retirer un critère ; Morceaux : champ de recherche (**Input Group**), résultats en cartes de publication, **Empty** qui rappelle la recherche par mots entiers ; **Pagination** par de vrais liens (`app-page-links`, GOV.UK), page dans le titre ; nombre de résultats annoncé, focus sur les résultats après une recherche | fait (#102) |
+| Bouton « J'aime » | `app-like-button` (story 14) : **Button** ghost, cœur lucide rempli quand la piste est aimée, compteur ; `aria-pressed`, nom « J'aime « titre », 12 » ; l'écran change aussitôt et revient en arrière si le serveur refuse (**Sonner**), clic ignoré pendant l'appel. Sous chaque publication (Découvrir, recherche) et dans chaque ligne du lecteur (profils, Mes pistes). Disposition inspirée de la rangée d'actions de « X Post » (shadcn-labs, MIT), sans reprise de code | fait (#109) |
 | Messagerie entre membres | **Message** + Message Scroller | palier 2 |
 | Navigation latérale | **Sidebar**, si le menu grandit | candidate, palier 2 |
 
@@ -71,6 +72,8 @@ Les portages Angular jeunes ou portés par une seule personne (Ivorie, Sonny UI,
 | Composants absents de Spartan | **ReUI** (partie gratuite), **coss ui** (ex-Origin UI), Kibo UI, Cult UI | MIT |
 | Animations légères | **Motion** (version JavaScript pur) ; idées de Magic UI, Motion Primitives | MIT |
 | Messagerie (palier 2) | **prompt-kit** | MIT |
+| Publications : rangée d'actions (likes, commentaires) | idées de **X Post** (shadcn-labs) et **Social Card** (Kokonut UI) ; aucun code repris | MIT (d'après 21st.dev) |
+| Profil, plus tard (bandeau, avatar qui le chevauche, onglets) | idée de mise en page de « Cover And Feed Profile » (shadcn.io, Pro) : rien n'est copié, refait avec Avatar et Tabs de Spartan | Pro, idée seulement |
 
 ### À ne pas copier
 

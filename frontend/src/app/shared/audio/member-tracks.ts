@@ -15,6 +15,7 @@ import { lucideMusic } from '@ng-icons/lucide';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { type Track, TracksApi } from '../../core/api/tracks-api';
+import { LikeButton } from '../reactions/like-button';
 import { MusicPlayer } from './music-player';
 
 type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind: 'error' };
@@ -25,7 +26,7 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
  */
 @Component({
   selector: 'app-member-tracks',
-  imports: [NgIcon, NgTemplateOutlet, HlmEmptyImports, HlmSkeletonImports, MusicPlayer],
+  imports: [NgIcon, NgTemplateOutlet, HlmEmptyImports, HlmSkeletonImports, LikeButton, MusicPlayer],
   providers: [provideIcons({ lucideMusic })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -38,7 +39,7 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
       }
       @default {
         @if (tracks().length > 0) {
-          <app-music-player [tracks]="tracks()" [artist]="artist()" />
+          <app-music-player [tracks]="tracks()" [artist]="artist()" [rowActions]="likeAction" />
         } @else {
           <hlm-empty class="border">
             <hlm-empty-header>
@@ -59,6 +60,11 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
         }
       }
     }
+
+    <!-- Sur chaque ligne du lecteur : aimer la piste (story 14). -->
+    <ng-template #likeAction let-track>
+      <app-like-button [track]="track" />
+    </ng-template>
   `,
 })
 export class MemberTracks {

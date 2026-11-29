@@ -73,6 +73,8 @@ describe('MyTracksPage (« Mes pistes », story 7)', () => {
 
     expect(root.querySelector('app-music-player')?.textContent).toContain('Max Roach · Basse');
     expect(button('Déposer une piste')).toBeDefined();
+    // Story 14 : on voit qui aime ses pistes, et l'on peut aimer la sienne (ADR 0014).
+    expect(root.querySelector('app-like-button [aria-pressed]')).not.toBeNull();
   });
 
   it('aucune piste : état vide avec « Déposer une piste », qui ouvre la Dialog', async () => {

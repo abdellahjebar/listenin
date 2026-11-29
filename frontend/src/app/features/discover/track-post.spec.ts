@@ -87,6 +87,14 @@ describe('TrackPost (une piste présentée comme une publication)', () => {
     expect(avatarLink.getAttribute('tabindex')).toBe('-1');
   });
 
+  it('rangée d’actions : « J’aime » avec le compteur de la piste (story 14)', async () => {
+    await render({ ...ITEM, track: { ...ITEM.track, likeCount: 4, likedByMe: true } });
+
+    const like = root.querySelector('app-like-button button')!;
+    expect(like.getAttribute('aria-pressed')).toBe('true');
+    expect(like.textContent?.trim()).toBe('4');
+  });
+
   it('ACC-1 : aucune violation axe', async () => {
     await render(ITEM);
     const result = await axe.run(root, { rules: { 'color-contrast': { enabled: false } } });

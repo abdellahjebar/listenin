@@ -68,6 +68,8 @@ describe('MemberTracks (pistes membres d’un musicien)', () => {
 
     expect(root.querySelector('app-music-player')?.textContent).toContain('Nina Simone');
     expect(fixture.componentInstance.counts).toEqual([2]);
+    // Story 14 : chaque ligne propose « J'aime ».
+    expect(root.querySelectorAll('app-like-button [aria-pressed]')).toHaveLength(2);
   });
 
   it('aucune piste : état vide, sans action par défaut', async () => {
