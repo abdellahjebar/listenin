@@ -1,43 +1,36 @@
 import type { components } from '../../api/schema.js';
 import { mongoose } from '../../database.js';
-import { afterCursor, pageOfFound } from '../../pagination.js';
+import { afterCursor } from '../../pagination.js';
 import { findMusicians } from '../profile/index.js';
 import { TrackModel, type TrackDocument } from './track.model.js';
 import { forViewer } from './reactions.js';
 import { toView } from './tracks.service.js';
 
-export type DiscoverPage = components['schemas']['DiscoverPage'];
+export type TrackItem = components['schemas']['TrackItem'];
+export type TrackFeedItem = components['schemas']['DiscoverTrackItem'];
 
 /**
- * « Découvrir » (story 10, A15) : les pistes *membres* de tous, les plus récentes d'abord, avec
- * leur musicien. Jamais une piste privée, même pour son propriétaire (F2) : le filtre est
- * appliqué ici, par le Portfolio (DOMAIN.md). Pagination par curseur (ADR 0013) : la suite
- * commence strictement après la dernière piste reçue, quoi qu'il arrive entre-temps.
+ * Les pistes du fil « Découvrir » après ce curseur (story 10, ADR 0013), avec leur musicien.
+ * Jamais une piste privée, même pour son propriétaire (F2) : le filtre est appliqué ici, par le
+ * Portfolio (DOMAIN.md). Le module Découverte les fusionne avec les publications (ADR 0016).
  */
-export async function discoverTracks(options: {
-  viewerId: mongoose.Types.ObjectId;
-  before?: string;
-  limit: number;
-}): Promise<DiscoverPage> {
+export async function feedTracks(
+  viewerId: mongoose.Types.ObjectId,
+  options: { before?: string; limit: number },
+): Promise<TrackFeedItem[]> {
   const filter = {
     visibility: 'members',
     ...afterCursor(options.before),
   } as mongoose.mongo.Filter<TrackDocument>;
-
-  // Une de plus que demandé : sa présence dit s'il reste une suite.
-  const found = await TrackModel.find(filter)
+  const tracks = await TrackModel.find(filter)
     .sort({ createdAt: -1, _id: -1 })
-    .limit(options.limit + 1)
+    .limit(options.limit)
     .lean();
-  const page = pageOfFound(found, options.limit);
-
-  return {
-    items: await withMusicians(options.viewerId, page.items),
-    nextCursor: page.nextCursor,
-  };
+  const items = await withMusicians(viewerId, tracks);
+  return items.map((item) => ({ kind: 'track', ...item }));
 }
 
-type Item = DiscoverPage['items'][number];
+type Item = TrackItem;
 
 /**
  * Chaque piste, telle que ce membre la voit, avec son musicien lu par l'interface du Profil

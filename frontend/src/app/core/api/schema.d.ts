@@ -469,6 +469,150 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/posts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Publier un texte
+     * @description Texte seul, de 1 à 1 000 caractères, visible de tous les membres (A35, ADR 0016). 10
+     *     publications par jour et par membre (429).
+     */
+    post: operations['createPost'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/posts/{postId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Voir une publication
+     * @description Visible de tous les membres (A36).
+     */
+    get: operations['getPost'];
+    put?: never;
+    post?: never;
+    /**
+     * Supprimer une de mes publications
+     * @description Son auteur seulement (A37) ; ses likes et commentaires disparaissent avec elle
+     *     (invariant 15).
+     */
+    delete: operations['deletePost'];
+    options?: never;
+    head?: never;
+    /**
+     * Modifier une de mes publications
+     * @description Son auteur seulement (A37) ; pour tout autre membre, 404. La publication porte ensuite
+     *     `editedAt`, affiché « modifiée ».
+     */
+    patch: operations['updatePost'];
+    trace?: never;
+  };
+  '/posts/{postId}/like': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Aimer une publication
+     * @description Mêmes règles que pour une piste (A38, ADR 0016) : une publication est visible de tous les
+     *     membres ; un commentaire se supprime par son auteur ou par l'auteur de la publication.
+     */
+    put: operations['likePost'];
+    post?: never;
+    /**
+     * Retirer son like
+     * @description Mêmes règles que pour une piste (A38, ADR 0016) : une publication est visible de tous les
+     *     membres ; un commentaire se supprime par son auteur ou par l'auteur de la publication.
+     */
+    delete: operations['unlikePost'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/posts/{postId}/comments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lire les commentaires d'une publication
+     * @description Mêmes règles que pour une piste (A38, ADR 0016) : une publication est visible de tous les
+     *     membres ; un commentaire se supprime par son auteur ou par l'auteur de la publication.
+     */
+    get: operations['listPostComments'];
+    put?: never;
+    /**
+     * Commenter une publication
+     * @description Mêmes règles que pour une piste (A38, ADR 0016) : une publication est visible de tous les
+     *     membres ; un commentaire se supprime par son auteur ou par l'auteur de la publication.
+     */
+    post: operations['addPostComment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/posts/{postId}/comments/{commentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Supprimer un commentaire
+     * @description Mêmes règles que pour une piste (A38, ADR 0016) : une publication est visible de tous les
+     *     membres ; un commentaire se supprime par son auteur ou par l'auteur de la publication.
+     */
+    delete: operations['deletePostComment'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/profiles/{memberId}/posts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Les publications d'un membre
+     * @description Les plus récentes d'abord, par curseur (ADR 0013) ; visibles de tous les membres.
+     */
+    get: operations['listMemberPosts'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/profiles/{memberId}/conversation': {
     parameters: {
       query?: never;
@@ -729,14 +873,55 @@ export interface components {
       total: number;
     };
     TrackSearchPage: {
-      items: components['schemas']['DiscoverItem'][];
+      items: components['schemas']['TrackItem'][];
       page: number;
       pageSize: number;
       total: number;
     };
-    DiscoverItem: {
+    /** @description Une piste et son musicien (résultats de recherche). */
+    TrackItem: {
       track: components['schemas']['Track'];
       musician: components['schemas']['Musician'];
+    };
+    /**
+     * @description Un élément du fil (ADR 0016) : une piste (`kind: track`) ou une publication de texte
+     *     (`kind: post`), avec son musicien.
+     */
+    DiscoverItem:
+      components['schemas']['DiscoverTrackItem'] | components['schemas']['DiscoverPostItem'];
+    DiscoverTrackItem: {
+      /** @enum {string} */
+      kind: 'track';
+      track: components['schemas']['Track'];
+      musician: components['schemas']['Musician'];
+    };
+    DiscoverPostItem: {
+      /** @enum {string} */
+      kind: 'post';
+      post: components['schemas']['Post'];
+      musician: components['schemas']['Musician'];
+    };
+    PostId: string;
+    /** @description Une publication de texte (ADR 0016). */
+    Post: {
+      id: components['schemas']['PostId'];
+      memberId: components['schemas']['MemberId'];
+      body: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** @description Date de la dernière modification, ou null ; affichée « modifiée ». */
+      editedAt: string | null;
+      likeCount: number;
+      likedByMe: boolean;
+      commentCount: number;
+    };
+    PostWrite: {
+      /** @description Texte seul ; au moins un caractère qui n'est pas un espace. */
+      body: string;
+    };
+    PostPage: {
+      items: components['schemas']['Post'][];
+      nextCursor: components['schemas']['DiscoverCursor'] | null;
     };
     DiscoverPage: {
       items: components['schemas']['DiscoverItem'][];
@@ -773,10 +958,10 @@ export interface components {
       /** @description Texte seul ; au moins un caractère qui n'est pas un espace. */
       body: string;
     };
-    /** @description Un commentaire sous une piste (ADR 0014). */
+    /** @description Un commentaire sous une piste ou une publication (ADR 0014, 0016). */
     Comment: {
       id: components['schemas']['CommentId'];
-      trackId: components['schemas']['TrackId'];
+      target: components['schemas']['InteractionTarget'];
       author: {
         memberId: components['schemas']['MemberId'];
         /** @description Nom du profil ; chaîne vide si le profil n'existe plus. */
@@ -785,8 +970,14 @@ export interface components {
       body: string;
       /** Format: date-time */
       createdAt: string;
-      /** @description Le membre qui demande peut le supprimer (son auteur, ou le propriétaire de la piste). */
+      /** @description Le membre qui demande peut le supprimer (son auteur, ou l'auteur de la piste ou de la publication). */
       canDelete: boolean;
+    };
+    /** @description Ce qu'un like ou un commentaire vise (ADR 0016). */
+    InteractionTarget: {
+      /** @enum {string} */
+      type: 'track' | 'post';
+      id: string;
     };
     CommentPage: {
       items: components['schemas']['Comment'][];
@@ -1100,6 +1291,7 @@ export interface components {
     };
   };
   parameters: {
+    PostId: components['schemas']['PostId'];
     ConversationId: components['schemas']['ConversationId'];
     TrackId: components['schemas']['TrackId'];
     /** @description Numéro de page, à partir de 1. */
@@ -1950,6 +2142,303 @@ export interface operations {
         };
       };
       401: components['responses']['Unauthenticated'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  createPost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PostWrite'];
+      };
+    };
+    responses: {
+      /** @description La publication. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Post'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  getPost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: components['parameters']['PostId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description La publication. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Post'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  deletePost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: components['parameters']['PostId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Publication supprimée. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  updatePost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: components['parameters']['PostId'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PostWrite'];
+      };
+    };
+    responses: {
+      /** @description La publication modifiée. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Post'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  likePost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: components['parameters']['PostId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description La piste est aimée. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  unlikePost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: components['parameters']['PostId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Le like est retiré. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  listPostComments: {
+    parameters: {
+      query?: {
+        /** @description Le `nextCursor` de la réponse précédente ; absent pour les plus récents. */
+        before?: components['schemas']['DiscoverCursor'];
+        /** @description Nombre de commentaires, 50 au plus (PERF-1). */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        postId: components['parameters']['PostId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une portion des commentaires. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommentPage'];
+        };
+      };
+      /** @description Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  addPostComment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: components['parameters']['PostId'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CommentCreate'];
+      };
+    };
+    responses: {
+      /** @description Le commentaire publié. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Comment'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  deletePostComment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        postId: components['parameters']['PostId'];
+        commentId: components['schemas']['CommentId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Commentaire supprimé. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  listMemberPosts: {
+    parameters: {
+      query?: {
+        /** @description Le `nextCursor` de la réponse précédente. */
+        before?: components['schemas']['DiscoverCursor'];
+        /** @description Nombre de publications, 50 au plus (PERF-1). */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        memberId: components['schemas']['MemberId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une portion des publications. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PostPage'];
+        };
+      };
+      /** @description Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
       500: components['responses']['InternalError'];
     };
   };

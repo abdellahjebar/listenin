@@ -10,6 +10,7 @@ import type { mongoose } from './database.js';
 export interface DomainEvents {
   TrackDeleted: { trackId: mongoose.Types.ObjectId };
   SessionEnded: { sessionId: mongoose.Types.ObjectId };
+  PostDeleted: { postId: mongoose.Types.ObjectId };
 }
 
 type Handler<K extends keyof DomainEvents> = (event: DomainEvents[K]) => Promise<void>;

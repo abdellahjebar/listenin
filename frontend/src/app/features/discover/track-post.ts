@@ -17,7 +17,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
-import type { DiscoverItem } from '../../core/api/tracks-api';
+import type { TrackItem } from '../../core/api/tracks-api';
 import { INSTRUMENT_LABELS } from '../../core/catalog/catalog';
 import { TrackPlayer } from '../../shared/audio/track-player';
 import { CommentThread } from '../../shared/reactions/comment-thread';
@@ -133,7 +133,7 @@ import { exactDate, timeAgo } from '../../shared/relative-time';
   `,
 })
 export class TrackPost {
-  readonly item = input.required<DiscoverItem>();
+  readonly item = input.required<TrackItem>();
   /** Rang dans le fil, à partir de 1 (aria-posinset). */
   readonly position = input.required<number>();
 

@@ -32,6 +32,9 @@ export async function connectDatabase(
   mongoose.connection.on('reconnected', () => logger.info('Connexion à MongoDB rétablie'));
 
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000, ...options });
+  // Les données d'abord, les index ensuite : un ancien index peut gêner les nouveaux.
+  const { runMigrations } = await import('./migrations/index.js');
+  await runMigrations(logger);
   await ensureIndexes();
   logger.info({ database: mongoose.connection.name }, 'Connecté à MongoDB');
 }

@@ -16,7 +16,7 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { toApiFailure } from '../../core/api/api-failure';
 import { ProfilesApi } from '../../core/api/profiles-api';
-import { type DiscoverItem, TracksApi } from '../../core/api/tracks-api';
+import { type DiscoverTrackItem, TracksApi } from '../../core/api/tracks-api';
 import { TrackPost } from './track-post';
 
 type Status = 'loading' | 'ready' | 'error' | 'more' | 'more-error';
@@ -127,7 +127,8 @@ export default class DiscoverPage {
 
   /** Rappel affiché tant que le profil n'a aucun instrument, ou s'il manque. */
   protected readonly profileIncomplete = signal(false);
-  protected readonly items = signal<DiscoverItem[]>([]);
+  /** Les pistes du fil ; les publications (ADR 0016) s'afficheront avec leur écran (#97). */
+  protected readonly items = signal<DiscoverTrackItem[]>([]);
   protected readonly nextCursor = signal<string | null>(null);
   protected readonly status = signal<Status>('loading');
 
@@ -145,7 +146,7 @@ export default class DiscoverPage {
     this.status.set('loading');
     try {
       const page = await this.tracks.discover();
-      this.items.set(page.items);
+      this.items.set(page.items.filter((item) => item.kind === 'track'));
       this.nextCursor.set(page.nextCursor);
       this.status.set('ready');
     } catch {
@@ -163,7 +164,10 @@ export default class DiscoverPage {
     const firstNew = this.items().length;
     try {
       const page = await this.tracks.discover(cursor);
-      this.items.update((items) => [...items, ...page.items]);
+      this.items.update((items) => [
+        ...items,
+        ...page.items.filter((item) => item.kind === 'track'),
+      ]);
       this.nextCursor.set(page.nextCursor);
       this.status.set('ready');
       afterNextRender(

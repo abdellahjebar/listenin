@@ -9,7 +9,8 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { createEventsRouter } from './live/http.js';
 import { requireSameOrigin } from './middleware/origin.js';
 import { createAccountsRouter, createSessionsRouter } from './modules/identity/index.js';
-import { createCommentsRouter, createLikeRouter } from './modules/interactions/http.js';
+import { createDiscoverRouter } from './modules/discovery/feed.js';
+import { createCommentsRouters, createLikeRouter } from './modules/interactions/http.js';
 import { wireInteractions } from './modules/interactions/index.js';
 import {
   createBlocksRouter,
@@ -21,6 +22,7 @@ import {
   createTracksRouter,
   TRACK_UPLOAD_PATH,
 } from './modules/portfolio/http.js';
+import { createMemberPostsRouter, createPostsRouter } from './modules/posts/http.js';
 import { createProfilesRouter } from './modules/profile/http.js';
 import { healthRouter } from './routes/health.js';
 
@@ -70,13 +72,20 @@ export function createApp(logger: Logger, options: AppOptions): Express {
   app.use('/api/accounts', createAccountsRouter());
   app.use('/api/sessions', createSessionsRouter());
   // Avant le routeur du profil : « /:memberId/tracks » appartient au Portfolio,
-  // « /:memberId/conversation » à la Messagerie.
+  // « /:memberId/conversation » à la Messagerie, « /:memberId/posts » aux Publications.
   app.use('/api/profiles/:memberId/tracks', createMemberTracksRouter());
   app.use('/api/profiles/:memberId/conversation', createMemberConversationRouter());
+  app.use('/api/profiles/:memberId/posts', createMemberPostsRouter());
   app.use('/api/profiles', createProfilesRouter());
-  app.use('/api/tracks/:trackId/like', createLikeRouter());
-  app.use('/api/tracks/:trackId/comments', createCommentsRouter());
+  const comments = createCommentsRouters();
+  // Avant le routeur des pistes, qui prendrait « discover » pour un identifiant.
+  app.use('/api/tracks/discover', createDiscoverRouter());
+  app.use('/api/tracks/:trackId/like', createLikeRouter('track'));
+  app.use('/api/tracks/:trackId/comments', comments.track);
   app.use('/api/tracks', createTracksRouter());
+  app.use('/api/posts/:postId/like', createLikeRouter('post'));
+  app.use('/api/posts/:postId/comments', comments.post);
+  app.use('/api/posts', createPostsRouter());
   app.use('/api/conversations', createConversationsRouter());
   app.use('/api/blocks', createBlocksRouter());
 

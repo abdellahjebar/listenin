@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.10.0
+  version: 0.11.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -22,7 +22,9 @@ tags:
   - name: Portfolio
     description: Les morceaux d'un musicien et qui peut les entendre.
   - name: Interactions
-    description: Likes et commentaires sur les pistes (ADR 0014).
+    description: Likes et commentaires sur les pistes et les publications (ADR 0014, 0016).
+  - name: Publications
+    description: Textes publiés par les membres dans le fil (ADR 0016).
   - name: Messagerie
     description: Conversations à deux, demandes de message et blocage (ADR 0015).
   - name: Temps réel
@@ -970,6 +972,331 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '500':
           $ref: '#/components/responses/InternalError'
+  /posts:
+    post:
+      tags: [Publications]
+      operationId: createPost
+      summary: Publier un texte
+      description: |
+        Texte seul, de 1 à 1 000 caractères, visible de tous les membres (A35, ADR 0016). 10
+        publications par jour et par membre (429).
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostWrite'
+      responses:
+        '201':
+          description: La publication.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /posts/{postId}:
+    get:
+      tags: [Publications]
+      operationId: getPost
+      summary: Voir une publication
+      description: Visible de tous les membres (A36).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '200':
+          description: La publication.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [Publications]
+      operationId: updatePost
+      summary: Modifier une de mes publications
+      description: |
+        Son auteur seulement (A37) ; pour tout autre membre, 404. La publication porte ensuite
+        `editedAt`, affiché « modifiée ».
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostWrite'
+      responses:
+        '200':
+          description: La publication modifiée.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Publications]
+      operationId: deletePost
+      summary: Supprimer une de mes publications
+      description: |
+        Son auteur seulement (A37) ; ses likes et commentaires disparaissent avec elle
+        (invariant 15).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '204':
+          description: Publication supprimée.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /posts/{postId}/like:
+    put:
+      tags: [Interactions]
+      operationId: likePost
+      summary: Aimer une publication
+      description: |
+        Mêmes règles que pour une piste (A38, ADR 0016) : une publication est visible de tous les
+        membres ; un commentaire se supprime par son auteur ou par l'auteur de la publication.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '204':
+          description: La publication est aimée.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Interactions]
+      operationId: unlikePost
+      summary: Retirer son like
+      description: |
+        Mêmes règles que pour une piste (A38, ADR 0016) : une publication est visible de tous les
+        membres ; un commentaire se supprime par son auteur ou par l'auteur de la publication.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      responses:
+        '204':
+          description: Le like est retiré.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /posts/{postId}/comments:
+    get:
+      tags: [Interactions]
+      operationId: listPostComments
+      summary: Lire les commentaires d'une publication
+      description: |
+        Mêmes règles que pour une piste (A38, ADR 0016) : une publication est visible de tous les
+        membres ; un commentaire se supprime par son auteur ou par l'auteur de la publication.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - name: before
+          in: query
+          required: false
+          description: Le `nextCursor` de la réponse précédente ; absent pour les plus récents.
+          schema:
+            $ref: '#/components/schemas/DiscoverCursor'
+        - name: limit
+          in: query
+          required: false
+          description: Nombre de commentaires, 50 au plus (PERF-1).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Une portion des commentaires.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentPage'
+        '400':
+          description: Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Interactions]
+      operationId: addPostComment
+      summary: Commenter une publication
+      description: |
+        Mêmes règles que pour une piste (A38, ADR 0016) : une publication est visible de tous les
+        membres ; un commentaire se supprime par son auteur ou par l'auteur de la publication.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+      responses:
+        '201':
+          description: Le commentaire publié.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /posts/{postId}/comments/{commentId}:
+    delete:
+      tags: [Interactions]
+      operationId: deletePostComment
+      summary: Supprimer un commentaire
+      description: |
+        Mêmes règles que pour une piste (A38, ADR 0016) : une publication est visible de tous les
+        membres ; un commentaire se supprime par son auteur ou par l'auteur de la publication.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/CommentId'
+      responses:
+        '204':
+          description: Commentaire supprimé.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /profiles/{memberId}/posts:
+    get:
+      tags: [Publications]
+      operationId: listMemberPosts
+      summary: Les publications d'un membre
+      description: Les plus récentes d'abord, par curseur (ADR 0013) ; visibles de tous les membres.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MemberId'
+        - name: before
+          in: query
+          required: false
+          description: Le `nextCursor` de la réponse précédente.
+          schema:
+            $ref: '#/components/schemas/DiscoverCursor'
+        - name: limit
+          in: query
+          required: false
+          description: Nombre de publications, 50 au plus (PERF-1).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Une portion des publications.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostPage'
+        '400':
+          description: Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /profiles/{memberId}/conversation:
     get:
       tags: [Messagerie]
@@ -1287,6 +1614,12 @@ components:
       schema:
         type: string
   parameters:
+    PostId:
+      name: postId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/PostId'
     ConversationId:
       name: conversationId
       in: path
@@ -1462,7 +1795,7 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/DiscoverItem'
+            $ref: '#/components/schemas/TrackItem'
         page:
           type: integer
           minimum: 1
@@ -1473,7 +1806,8 @@ components:
         total:
           type: integer
           minimum: 0
-    DiscoverItem:
+    TrackItem:
+      description: Une piste et son musicien (résultats de recherche).
       type: object
       additionalProperties: false
       required: [track, musician]
@@ -1482,6 +1816,94 @@ components:
           $ref: '#/components/schemas/Track'
         musician:
           $ref: '#/components/schemas/Musician'
+    DiscoverItem:
+      description: |
+        Un élément du fil (ADR 0016) : une piste (`kind: track`) ou une publication de texte
+        (`kind: post`), avec son musicien.
+      oneOf:
+        - $ref: '#/components/schemas/DiscoverTrackItem'
+        - $ref: '#/components/schemas/DiscoverPostItem'
+    DiscoverTrackItem:
+      type: object
+      additionalProperties: false
+      required: [kind, track, musician]
+      properties:
+        kind:
+          type: string
+          enum: [track]
+        track:
+          $ref: '#/components/schemas/Track'
+        musician:
+          $ref: '#/components/schemas/Musician'
+    DiscoverPostItem:
+      type: object
+      additionalProperties: false
+      required: [kind, post, musician]
+      properties:
+        kind:
+          type: string
+          enum: [post]
+        post:
+          $ref: '#/components/schemas/Post'
+        musician:
+          $ref: '#/components/schemas/Musician'
+    PostId:
+      type: string
+      pattern: '^[0-9a-f]{24}$'
+    Post:
+      description: Une publication de texte (ADR 0016).
+      type: object
+      additionalProperties: false
+      required: [id, memberId, body, createdAt, editedAt, likeCount, likedByMe, commentCount]
+      properties:
+        id:
+          $ref: '#/components/schemas/PostId'
+        memberId:
+          $ref: '#/components/schemas/MemberId'
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        editedAt:
+          description: Date de la dernière modification, ou null ; affichée « modifiée ».
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        likeCount:
+          type: integer
+          minimum: 0
+        likedByMe:
+          type: boolean
+        commentCount:
+          type: integer
+          minimum: 0
+    PostWrite:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body:
+          description: Texte seul ; au moins un caractère qui n'est pas un espace.
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: '\S'
+    PostPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/Post'
+        nextCursor:
+          oneOf:
+            - $ref: '#/components/schemas/DiscoverCursor'
+            - type: 'null'
     DiscoverPage:
       type: object
       additionalProperties: false
@@ -1576,15 +1998,15 @@ components:
           maxLength: 1000
           pattern: '\S'
     Comment:
-      description: Un commentaire sous une piste (ADR 0014).
+      description: Un commentaire sous une piste ou une publication (ADR 0014, 0016).
       type: object
       additionalProperties: false
-      required: [id, trackId, author, body, createdAt, canDelete]
+      required: [id, target, author, body, createdAt, canDelete]
       properties:
         id:
           $ref: '#/components/schemas/CommentId'
-        trackId:
-          $ref: '#/components/schemas/TrackId'
+        target:
+          $ref: '#/components/schemas/InteractionTarget'
         author:
           type: object
           additionalProperties: false
@@ -1601,8 +2023,20 @@ components:
           type: string
           format: date-time
         canDelete:
-          description: Le membre qui demande peut le supprimer (son auteur, ou le propriétaire de la piste).
+          description: Le membre qui demande peut le supprimer (son auteur, ou l'auteur de la piste ou de la publication).
           type: boolean
+    InteractionTarget:
+      description: Ce qu'un like ou un commentaire vise (ADR 0016).
+      type: object
+      additionalProperties: false
+      required: [type, id]
+      properties:
+        type:
+          type: string
+          enum: [track, post]
+        id:
+          type: string
+          pattern: '^[0-9a-f]{24}$'
     CommentPage:
       type: object
       additionalProperties: false
