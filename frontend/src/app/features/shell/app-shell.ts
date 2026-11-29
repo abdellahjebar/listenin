@@ -72,6 +72,7 @@ import { initials } from '../../shared/initials';
                 <a hlmDropdownMenuItem routerLink="/profil" [queryParams]="{ modifier: 1 }">
                   Modifier mon profil
                 </a>
+                <a hlmDropdownMenuItem routerLink="/mes-pistes">Mes pistes</a>
                 <hlm-dropdown-menu-separator />
                 <button hlmDropdownMenuItem type="button" (click)="signOut()">
                   Se déconnecter

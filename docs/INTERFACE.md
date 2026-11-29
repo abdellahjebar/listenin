@@ -26,8 +26,8 @@ Un composant n'est **installé** que dans la pull request de l'écran qui l'util
 | Modifier mon profil | **Dialog** (mesurée : 532 px de haut dans une fenêtre de 657 px, pas de Sheet) ; Field, Input, **Combobox multiple avec recherche pendant la frappe** pour les instruments et les genres, **Textarea** avec compteur, **Sonner** « Profil enregistré » ; ouverte aussi par `/profil?modifier=1` | fait (#66) |
 | Complétez votre profil | `/bienvenue`, page entière après l'inscription, même formulaire, bouton « Plus tard » ; rappel sur Découvrir tant qu'aucun instrument n'est choisi | fait (#66) |
 | Profil d'un musicien | `/musiciens/:id` : même fiche que « Mon profil » (`app-profile-card`), sans bouton ; **Skeleton** ; **Empty** « introuvable » (404 ou identifiant mal formé) avec retour à Découvrir ; « Réessayer » en cas de panne ; section Morceaux : ses pistes *membres* dans le lecteur, **Empty** sans bouton s'il n'y en a aucune (rien ne révèle les pistes privées, F1) ; nom du musicien dans l'onglet ; son propre identifiant mène à `/profil` | fait (#67, #83) |
-| Mon portfolio | liste de pistes, **Empty** (« Aucune piste pour l'instant », bouton « Déposer une piste ») | tranche Portfolio |
-| Déposer une piste | Dialog ; **Progress** (envoi du fichier), **Textarea** (crédits), Checkbox (attestation), **Sonner** | tranche Portfolio |
+| Mes pistes | `/mes-pistes`, dans le menu du compte : mes pistes, privées comprises, dans le lecteur ; **Skeleton** ; **Empty** (« Aucune piste pour l'instant », bouton « Déposer une piste ») ; modifier, supprimer et ouvrir aux membres : #81 | liste faite (#80), gestion : #81 |
+| Déposer une piste | **Dialog** (550 px dans une fenêtre de 657 px) ; zone de dépôt : **Empty** en pointillés + **Button** « Choisir un fichier » + directive `appFileDrop` (glisser-déposer du navigateur) ; fichier choisi : **Attachment** (états idle, processing pour l'analyse, uploading, error, done) et aperçu de l'onde ; **Progress** et annulation pendant l'envoi ; titre prérempli, rôle joué (**Combobox** simple avec recherche), crédits (**Textarea**), attestation (**Checkbox**) ; **Sonner** « Piste déposée » | fait (#80) |
 | Lecteur audio | `app-music-player` : portage du bloc Music Player d'audiocn (MIT) ; onde `app-waveform` (canvas, pics du dépôt, barre simple sans pics, curseur au clavier annoncé en clair), `app-volume-control` (**Slider**, courbe perceptuelle), aléatoire, précédent et suivant, répétition (trois états, boutons `aria-pressed`), liste des morceaux ; une seule piste à la fois (service `Playback`) ; pas de raccourcis lettres | fait (#82) |
 | États vides (aucune piste, aucun résultat) | **Empty** : icône, titre, texte, bouton d'action si l'utilisateur peut agir | dès le premier écran concerné |
 | Découvrir | état vide (**Empty**) en attendant le Portfolio ; puis liste de pistes, **Skeleton**, pagination | page vide faite (#73), contenu : tranche Découvrir |
@@ -53,7 +53,7 @@ Recherche du 28 et 29 novembre 2026 : licences, prix et activité vérifiés sur
 
 | Besoin | Choix | Raison |
 |---|---|---|
-| Dépôt de fichier | **File Upload** de ng-primitives (Apache 2.0) | sans style, habillé avec nos jetons ; Angular 21 et 22 |
+| Dépôt de fichier | composants Spartan (**Empty**, **Attachment**, **Progress**, **Button**) + directive `appFileDrop` | Spartan n'a pas de composant de dépôt ; tout le visuel en vient, la directive ne porte que les événements du navigateur. ng-primitives, encore avant sa version 1.0, n'est pas ajouté pour un seul composant |
 | Forme d'onde du lecteur | portage du **Waveform** d'audiocn (MIT) | dessine des pics fournis en entrée, curseur accessible ; remplace wavesurfer.js (ADR 0012, mise à jour du 29 novembre) |
 | Recadrage de la photo de profil | **Cropper** de Radix NG (MIT) | plus tard |
 | Carrousel | celui de **Zard UI** (MIT) | seulement si Découvrir en a besoin |
@@ -66,7 +66,7 @@ Les portages Angular jeunes ou portés par une seule personne (Ivorie, Sonny UI,
 | Écran | Source | Licence |
 |---|---|---|
 | Lecteur audio, liste de pistes | **audiocn** (bloc Music Player, Waveform, Track List) | MIT |
-| Déposer une piste | **Dice UI** File Upload ou **Kibo UI** Dropzone | MIT |
+| Déposer une piste | idées de mise en page : **Dice UI** File Upload, **Kibo UI** Dropzone (aucun code repris) | MIT |
 | Composants absents de Spartan | **ReUI** (partie gratuite), **coss ui** (ex-Origin UI), Kibo UI, Cult UI | MIT |
 | Animations légères | **Motion** (version JavaScript pur) ; idées de Magic UI, Motion Primitives | MIT |
 | Messagerie (palier 2) | **prompt-kit** | MIT |

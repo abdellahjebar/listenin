@@ -1,4 +1,4 @@
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
@@ -14,7 +14,9 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withFetch()),
+    // XHR plutôt que fetch : seul XHR rapporte la progression d'un envoi (dépôt d'une piste).
+    // fetch n'est recommandé que pour le rendu côté serveur, que ListenIn n'utilise pas.
+    provideHttpClient(withXhr()),
     provideSpartanHlm(),
     // Un membre déjà connecté le reste après un rechargement de la page.
     provideAppInitializer(() => inject(SessionStore).restore()),

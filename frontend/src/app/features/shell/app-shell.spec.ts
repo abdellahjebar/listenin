@@ -70,7 +70,7 @@ describe('AppShell (coquille de l’application connectée)', () => {
     expect(TestBed.inject(Router).url).toBe('/');
   });
 
-  it('le menu du compte mène à « Mon profil » et à sa modification', async () => {
+  it('le menu du compte mène à « Mon profil », à sa modification et à « Mes pistes »', async () => {
     const { fixture, root } = await render();
     menuButton(root).click();
     await fixture.whenStable();
@@ -81,6 +81,7 @@ describe('AppShell (coquille de l’application connectée)', () => {
     expect(links).toEqual([
       ['Mon profil', '/profil'],
       ['Modifier mon profil', '/profil?modifier=1'],
+      ['Mes pistes', '/mes-pistes'],
     ]);
   });
 
