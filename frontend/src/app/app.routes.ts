@@ -46,6 +46,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/profile/welcome-page'),
       },
       {
+        path: 'recherche',
+        title: 'Rechercher · ListenIn',
+        loadComponent: () => import('./features/search/search-page'),
+      },
+      {
         path: 'mes-pistes',
         title: 'Mes pistes · ListenIn',
         loadComponent: () => import('./features/tracks/my-tracks-page'),

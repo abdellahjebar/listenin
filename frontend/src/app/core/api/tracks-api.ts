@@ -8,6 +8,7 @@ export type TrackPage = components['schemas']['TrackPage'];
 export type TrackUpdate = components['schemas']['TrackUpdate'];
 export type DiscoverPage = components['schemas']['DiscoverPage'];
 export type DiscoverItem = DiscoverPage['items'][number];
+export type TrackSearchPage = components['schemas']['TrackSearchPage'];
 
 export interface TrackUpload {
   title: string;
@@ -71,6 +72,12 @@ export class TracksApi {
       params = params.set('before', before);
     }
     return firstValueFrom(this.http.get<DiscoverPage>('/api/tracks/discover', { params }));
+  }
+
+  /** Pistes *membres* dont le titre contient ces mots (story 12) ; mots entiers. */
+  search(q: string, page = 1, pageSize = 20): Promise<TrackSearchPage> {
+    const params = new HttpParams().set('q', q).set('page', page).set('pageSize', pageSize);
+    return firstValueFrom(this.http.get<TrackSearchPage>('/api/tracks/search', { params }));
   }
 
   /** Les pistes *membres* d'un musicien (F1 : jamais ses pistes privées). */

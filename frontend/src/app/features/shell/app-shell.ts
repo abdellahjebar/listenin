@@ -45,6 +45,14 @@ import { initials } from '../../shared/initials';
           >
             Découvrir
           </a>
+          <a
+            routerLink="/recherche"
+            routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
+            class="text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground text-sm aria-[current=page]:font-medium"
+          >
+            Rechercher
+          </a>
 
           @if (session.currentMember(); as member) {
             <button

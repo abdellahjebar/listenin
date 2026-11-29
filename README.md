@@ -4,7 +4,7 @@ Réseau professionnel pour musiciens : un **portfolio audio**, des **crédits**,
 
 Un musicien y présente ce qu'il a joué, et on l'**écoute** avant de l'engager.
 
-> **Statut : tranche « découvrir » en cours.** L'API permet de s'inscrire, de se connecter, de gérer son profil de musicien, de déposer des pistes, de les gérer, de choisir qui les entend et de les écouter en flux, de parcourir le fil Découvrir (`/api/accounts`, `/api/sessions`, `/api/profiles`, `/api/tracks`) ; l'application propose l'inscription, la connexion et le profil (`/inscription`, `/connexion`, `/profil`, `/bienvenue`, `/musiciens/:id`, `/mes-pistes`, `/decouvrir`). La qualité est automatisée (lint, tests, contrat OpenAPI, CI, images Docker). Les fonctionnalités arrivent par tranches, voir [la feuille de route](#feuille-de-route). Le produit n'est volontairement **pas déployé** pour l'instant.
+> **Statut : tranche « recherche » en cours.** L'API permet de s'inscrire, de se connecter, de gérer son profil de musicien, de déposer des pistes, de les gérer, de choisir qui les entend et de les écouter en flux, de parcourir le fil Découvrir, de chercher des musiciens et des morceaux (`/api/accounts`, `/api/sessions`, `/api/profiles`, `/api/tracks`) ; l'application propose l'inscription, la connexion et le profil (`/inscription`, `/connexion`, `/profil`, `/bienvenue`, `/musiciens/:id`, `/mes-pistes`, `/decouvrir`, `/recherche`). La qualité est automatisée (lint, tests, contrat OpenAPI, CI, images Docker). Les fonctionnalités arrivent par tranches, voir [la feuille de route](#feuille-de-route). Le produit n'est volontairement **pas déployé** pour l'instant.
 
 ## Sommaire
 
@@ -78,6 +78,15 @@ npm start
 ```
 
 Ouvrir <http://localhost:4200> ; l'inscription est sur <http://localhost:4200/inscription>, la connexion sur <http://localhost:4200/connexion> ; une fois connecté, on arrive sur « Découvrir » (<http://localhost:4200/decouvrir>). Le serveur de développement renvoie `/api` vers l'API (`frontend/proxy.conf.json`) : l'application et l'API partagent la même origine, comme en production, et `APP_ORIGIN` vaut `http://localhost:4200`.
+
+**Jeu de démonstration** (base locale seulement) : onze musiciens de la Côte d'Azur et leurs pistes, pour essayer Découvrir et la recherche (« guitare électrique, blues, Nice »). La commande **vide la base** puis la remplit, et refuse toute base qui n'est pas locale :
+
+```bash
+cd backend
+npm run seed:demo
+```
+
+Compte de test : `test@listenin.dev` / `listenin-test-2026` ; les autres comptes (`jimi.leclerc@example.com`, `ada.lovelace@example.com`…) ont pour mot de passe `une phrase de passe assez longue`.
 
 ## Commandes
 

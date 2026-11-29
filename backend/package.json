@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "api:lint": "redocly lint openapi.yaml --config redocly.lint.yaml",
     "api:docs": "redocly build-docs openapi.yaml --config redocly.lint.yaml --output dist/api-docs.html",
-    "api:types": "openapi-typescript openapi.yaml --output src/api/schema.d.ts && prettier --write src/api/schema.d.ts"
+    "api:types": "openapi-typescript openapi.yaml --output src/api/schema.d.ts && prettier --write src/api/schema.d.ts",
+    "seed:demo": "tsx --env-file-if-exists=.env src/dev/seed-demo-cli.ts"
   },
   "dependencies": {
     "busboy": "^1.6.0",
