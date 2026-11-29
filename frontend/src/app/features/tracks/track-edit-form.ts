@@ -36,6 +36,7 @@ import { type TrackDetails, TrackFields, trackDetailsRules } from './track-field
           [title]="form.title"
           [role]="form.role"
           [credits]="form.credits"
+          [caption]="form.caption"
         />
         <div class="flex justify-end gap-2">
           <button hlmBtn variant="outline" type="button" (click)="cancelled.emit()">Annuler</button>
@@ -62,7 +63,12 @@ export class TrackEditForm {
   readonly vanished = output<string>();
 
   protected readonly generalError = signal<string | null>(null);
-  protected readonly model = signal<TrackDetails>({ title: '', role: null, credits: '' });
+  protected readonly model = signal<TrackDetails>({
+    title: '',
+    role: null,
+    credits: '',
+    caption: '',
+  });
 
   readonly form = form(this.model, (path) => trackDetailsRules(path), {
     submission: {
@@ -75,7 +81,12 @@ export class TrackEditForm {
     effect(() => {
       const track = this.track();
       this.generalError.set(null);
-      this.model.set({ title: track.title, role: track.role, credits: track.credits });
+      this.model.set({
+        title: track.title,
+        role: track.role,
+        credits: track.credits,
+        caption: track.caption,
+      });
     });
   }
 
@@ -88,6 +99,7 @@ export class TrackEditForm {
       title: value.title.trim(),
       role: value.role,
       credits: value.credits.trim(),
+      caption: value.caption.trim(),
     } as TrackUpdate;
     try {
       this.saved.emit(await this.tracks.update(this.track().id, changes));
@@ -103,6 +115,7 @@ export class TrackEditForm {
           title: field.title,
           role: field.role,
           credits: field.credits,
+          caption: field.caption,
         };
         const errors = failure.details.flatMap((detail) => {
           const target = fields[detail.target];

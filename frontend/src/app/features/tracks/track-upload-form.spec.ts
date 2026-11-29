@@ -134,6 +134,7 @@ describe('TrackUploadForm (déposer une piste, story 6)', () => {
     expect(body.get('title')).toBe('blues du dimanche');
     expect(body.get('role')).toBe('bass-guitar');
     expect(body.get('attestation')).toBe('true');
+    expect(body.get('caption')).toBe('');
     expect(body.get('peaks')).toBeNull();
     expect((body.get('file') as File).name).toBe('blues_du-dimanche.mp3');
 
