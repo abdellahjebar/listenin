@@ -56,6 +56,9 @@
   "overrides": {
     "openapi-typescript": {
       "typescript": "$typescript"
+    },
+    "@ts-morph/common": {
+      "minimatch": "^11.0.1"
     }
   }
 }
