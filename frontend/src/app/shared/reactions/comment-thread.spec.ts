@@ -10,7 +10,7 @@ const TRACK_ID = '0123456789abcdef01234567';
 const URL = `/api/tracks/${TRACK_ID}/comments`;
 const COMMENT = (n: number, extra: Partial<TrackComment> = {}): TrackComment => ({
   id: String(n).padStart(24, 'a'),
-  trackId: TRACK_ID,
+  target: { type: 'track', id: TRACK_ID },
   author: { memberId: '76543210fedcba9876543210', name: `Membre ${n}` },
   body: `Commentaire ${n}`,
   createdAt: '2026-11-29T10:00:00.000Z',

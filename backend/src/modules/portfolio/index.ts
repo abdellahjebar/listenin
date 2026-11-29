@@ -3,6 +3,8 @@ import { mongoose } from '../../database.js';
 import { trackReactions, type TrackReactions } from './reactions.js';
 import { TrackModel } from './track.model.js';
 
+export { feedTracks, type TrackFeedItem } from './discover.service.js';
+
 /** Le propriétaire d'une piste que ce membre peut voir (A13, A14), ou null. */
 export async function findVisibleTrackOwner(
   viewerId: mongoose.Types.ObjectId,

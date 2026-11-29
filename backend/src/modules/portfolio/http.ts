@@ -7,7 +7,6 @@ import { ApiError } from '../../middleware/errors.js';
 import { limitRequests } from '../../middleware/rate-limit.js';
 import { currentMember, requireSession } from '../identity/index.js';
 import { findProfileName } from '../profile/index.js';
-import { discoverTracks } from './discover.service.js';
 import { searchTracks } from './search.service.js';
 import {
   deleteOwnTrack,
@@ -103,19 +102,6 @@ export function createTracksRouter(): Router {
         viewerId: currentMember(res).accountId,
         q: typeof req.query['q'] === 'string' ? req.query['q'] : '',
         ...pagingOf(req),
-      }),
-    );
-  });
-
-  // Avant « /:trackId », qui sinon prendrait « discover » pour un identifiant.
-  router.get('/discover', async (req, res) => {
-    const before = typeof req.query['before'] === 'string' ? req.query['before'] : undefined;
-    // limit : déjà vérifié et converti par le validateur du contrat (1 à 50).
-    res.json(
-      await discoverTracks({
-        viewerId: currentMember(res).accountId,
-        before,
-        limit: Number(req.query['limit'] ?? 20),
       }),
     );
   });

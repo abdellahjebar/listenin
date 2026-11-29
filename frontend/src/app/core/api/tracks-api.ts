@@ -7,7 +7,11 @@ export type Track = components['schemas']['Track'];
 export type TrackPage = components['schemas']['TrackPage'];
 export type TrackUpdate = components['schemas']['TrackUpdate'];
 export type DiscoverPage = components['schemas']['DiscoverPage'];
+/** Un élément du fil : une piste ou une publication (ADR 0016). */
 export type DiscoverItem = DiscoverPage['items'][number];
+export type DiscoverTrackItem = Extract<DiscoverItem, { kind: 'track' }>;
+/** Une piste et son musicien (recherche, et pistes du fil). */
+export type TrackItem = components['schemas']['TrackItem'];
 export type TrackSearchPage = components['schemas']['TrackSearchPage'];
 
 export interface TrackUpload {

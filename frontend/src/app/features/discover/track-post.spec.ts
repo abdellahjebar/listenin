@@ -3,11 +3,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import axe from 'axe-core';
-import type { DiscoverItem } from '../../core/api/tracks-api';
+import type { TrackItem } from '../../core/api/tracks-api';
 import { TRACK } from '../../shared/audio/audio.testing';
 import { TrackPost } from './track-post';
 
-const ITEM: DiscoverItem = {
+const ITEM: TrackItem = {
   track: {
     ...TRACK,
     caption: 'Enregistré en live, je cherche un batteur !',
@@ -26,7 +26,7 @@ describe('TrackPost (une piste présentée comme une publication)', () => {
   let fixture: ComponentFixture<TrackPost>;
   let root: HTMLElement;
 
-  async function render(item: DiscoverItem): Promise<void> {
+  async function render(item: TrackItem): Promise<void> {
     fixture = TestBed.createComponent(TrackPost);
     fixture.componentRef.setInput('item', item);
     fixture.componentRef.setInput('position', 3);

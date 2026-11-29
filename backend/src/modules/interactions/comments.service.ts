@@ -2,32 +2,37 @@ import type { components } from '../../api/schema.js';
 import { mongoose } from '../../database.js';
 import { ApiError } from '../../middleware/errors.js';
 import { afterCursor, pageOfFound } from '../../pagination.js';
-import { adjustCount, resetCounts } from '../portfolio/index.js';
 import { findMusicians } from '../profile/index.js';
 import { type CommentDocument, CommentModel } from './comment.model.js';
-import { visibleTrack } from './visible-track.js';
+import {
+  adjustTargetCount,
+  resetTargetCounts,
+  TARGET_TYPES,
+  type TargetType,
+  visibleTarget,
+} from './targets.js';
 
 export type CommentView = components['schemas']['Comment'];
 export type CommentPage = components['schemas']['CommentPage'];
 
 /**
  * Le commentaire tel que ce membre le voit. `canDelete` : son auteur, ou le propriétaire de la
- * piste (A26), pour que l'écran ne propose « Supprimer » qu'à bon escient.
+ * piste ou de la publication (A26, A38), pour que l'écran ne propose « Supprimer » qu'à bon escient.
  */
 function toView(
   comment: CommentDocument,
   names: Map<string, string>,
   viewerId: mongoose.Types.ObjectId,
-  trackOwnerId: mongoose.Types.ObjectId,
+  targetOwnerId: mongoose.Types.ObjectId,
 ): CommentView {
   const authorId = comment.authorId.toString();
   return {
     id: comment._id.toString(),
-    trackId: comment.trackId.toString(),
+    target: { type: comment.targetType, id: comment.targetId.toString() },
     author: { memberId: authorId, name: names.get(authorId) ?? '' },
     body: comment.body,
     createdAt: comment.createdAt.toISOString(),
-    canDelete: comment.authorId.equals(viewerId) || trackOwnerId.equals(viewerId),
+    canDelete: comment.authorId.equals(viewerId) || targetOwnerId.equals(viewerId),
   };
 }
 
@@ -38,36 +43,47 @@ async function authorNames(comments: CommentDocument[]): Promise<Map<string, str
   return new Map([...musicians].map(([id, musician]) => [id, musician.name]));
 }
 
-/** Les commentaires d'une piste visible (A23, A25), les plus récents d'abord, par curseur. */
+/** Les commentaires d'un contenu visible (A23, A25, A38), les plus récents d'abord. */
 export async function listComments(
   viewerId: mongoose.Types.ObjectId,
-  trackId: string,
+  type: TargetType,
+  targetId: string,
   options: { before?: string; limit: number },
 ): Promise<CommentPage> {
-  const track = await visibleTrack(viewerId, trackId);
-  const found = await CommentModel.find({ trackId: track.id, ...afterCursor(options.before) })
+  const target = await visibleTarget(viewerId, type, targetId);
+  const found = await CommentModel.find({
+    targetType: type,
+    targetId: target.id,
+    ...afterCursor(options.before),
+  })
     .sort({ createdAt: -1, _id: -1 })
     .limit(options.limit + 1)
     .lean();
   const page = pageOfFound(found, options.limit);
   const names = await authorNames(page.items);
   return {
-    items: page.items.map((comment) => toView(comment, names, viewerId, track.ownerId)),
+    items: page.items.map((comment) => toView(comment, names, viewerId, target.ownerId)),
     nextCursor: page.nextCursor,
   };
 }
 
-/** Commenter une piste visible (A24) ; le compteur suit (ADR 0014). */
+/** Commenter un contenu visible (A24, A38) ; le compteur suit (ADR 0014). */
 export async function addComment(
   authorId: mongoose.Types.ObjectId,
-  trackId: string,
+  type: TargetType,
+  targetId: string,
   body: string,
 ): Promise<CommentView> {
-  const track = await visibleTrack(authorId, trackId);
-  const comment = await CommentModel.create({ trackId: track.id, authorId, body: body.trim() });
-  await adjustCount(track.id, 'commentCount', 1);
+  const target = await visibleTarget(authorId, type, targetId);
+  const comment = await CommentModel.create({
+    targetType: type,
+    targetId: target.id,
+    authorId,
+    body: body.trim(),
+  });
+  await adjustTargetCount(target, 'commentCount', 1);
   const names = await authorNames([comment]);
-  return toView(comment.toObject(), names, authorId, track.ownerId);
+  return toView(comment.toObject(), names, authorId, target.ownerId);
 }
 
 /**
@@ -76,36 +92,47 @@ export async function addComment(
  */
 export async function deleteComment(
   viewerId: mongoose.Types.ObjectId,
-  trackId: string,
+  type: TargetType,
+  targetId: string,
   commentId: string,
 ): Promise<void> {
-  const track = await visibleTrack(viewerId, trackId);
+  const target = await visibleTarget(viewerId, type, targetId);
   const filter: Record<string, unknown> = {
     _id: new mongoose.Types.ObjectId(commentId),
-    trackId: track.id,
+    targetType: type,
+    targetId: target.id,
   };
-  if (!track.ownerId.equals(viewerId)) {
+  if (!target.ownerId.equals(viewerId)) {
     filter['authorId'] = viewerId;
   }
   const { deletedCount } = await CommentModel.deleteOne(filter);
   if (deletedCount !== 1) {
     throw new ApiError(404, 'NotFound', 'Ressource inconnue');
   }
-  await adjustCount(track.id, 'commentCount', -1);
+  await adjustTargetCount(target, 'commentCount', -1);
 }
 
-/** Les commentaires d'une piste supprimée disparaissent avec elle (invariant 10). */
-export async function deleteTrackComments(trackId: mongoose.Types.ObjectId): Promise<void> {
-  await CommentModel.deleteMany({ trackId });
+/** Les commentaires d'un contenu supprimé disparaissent avec lui (invariants 10 et 15). */
+export async function deleteTargetComments(
+  type: TargetType,
+  targetId: mongoose.Types.ObjectId,
+): Promise<void> {
+  await CommentModel.deleteMany({ targetType: type, targetId });
 }
 
-/** Recomptage des commentaires (ADR 0014) ; renvoie le nombre de pistes corrigées. */
+/** Recomptage des commentaires (ADR 0014) ; renvoie le nombre de contenus corrigés. */
 export async function recountComments(): Promise<number> {
-  const counts = await CommentModel.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
-    { $group: { _id: '$trackId', count: { $sum: 1 } } },
-  ]);
-  return resetCounts(
-    'commentCount',
-    new Map(counts.map((entry) => [entry._id.toString(), entry.count])),
-  );
+  let fixed = 0;
+  for (const type of TARGET_TYPES) {
+    const counts = await CommentModel.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
+      { $match: { targetType: type } },
+      { $group: { _id: '$targetId', count: { $sum: 1 } } },
+    ]);
+    fixed += await resetTargetCounts(
+      type,
+      'commentCount',
+      new Map(counts.map((entry) => [entry._id.toString(), entry.count])),
+    );
+  }
+  return fixed;
 }

@@ -18,6 +18,7 @@ const PROFILE = {
 };
 
 const item = (n: number, caption = ''): DiscoverItem => ({
+  kind: 'track',
   track: { ...TRACK, id: String(n).padStart(24, 'a'), title: `Morceau ${n}`, caption },
   musician: {
     memberId: '76543210fedcba9876543210',
