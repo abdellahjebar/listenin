@@ -171,6 +171,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/tracks/discover': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Découvrir les pistes récentes
+     * @description Les pistes *membres* de tous les musiciens, les plus récentes d'abord, avec leur musicien
+     *     (story 10, A15). Jamais une piste privée, même pour son propriétaire (F2). Pagination par
+     *     curseur (ADR 0013) : sans doublon ni piste sautée quand le fil change entre deux appels.
+     */
+    get: operations['discoverTracks'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/tracks/{trackId}': {
     parameters: {
       query?: never;
@@ -285,6 +307,8 @@ export interface components {
       role: components['schemas']['Instrument'];
       /** @description Texte libre pour les autres musiciens. */
       credits?: string;
+      /** @description Légende, ce que le musicien dit en partageant la piste. Facultative. */
+      caption?: string;
       /**
        * @description Le déposant atteste détenir les droits sur ce morceau, ou une autorisation. Seule
        *     valeur admise : `true`.
@@ -304,6 +328,7 @@ export interface components {
       title?: string;
       role?: components['schemas']['Instrument'];
       credits?: string;
+      caption?: string;
       visibility?: components['schemas']['TrackVisibility'];
     };
     TrackPage: {
@@ -313,6 +338,27 @@ export interface components {
       /** @description Nombre total de pistes de la liste, toutes pages confondues. */
       total: number;
     };
+    /**
+     * @description Curseur opaque (ADR 0013) : à renvoyer tel quel pour obtenir la suite du fil. Son format
+     *     peut changer sans préavis.
+     */
+    DiscoverCursor: string;
+    /** @description Ce que le fil montre d'un musicien, pour sa carte et l'aperçu de son profil. */
+    Musician: {
+      memberId: components['schemas']['MemberId'];
+      name: string;
+      city: string;
+      instruments: components['schemas']['Instrument'][];
+    };
+    DiscoverItem: {
+      track: components['schemas']['Track'];
+      musician: components['schemas']['Musician'];
+    };
+    DiscoverPage: {
+      items: components['schemas']['DiscoverItem'][];
+      /** @description Curseur de la suite, ou null à la fin du fil. */
+      nextCursor: components['schemas']['DiscoverCursor'] | null;
+    };
     /** @description Une piste. L'attestation n'y figure jamais (F3). */
     Track: {
       id: components['schemas']['TrackId'];
@@ -320,6 +366,8 @@ export interface components {
       title: string;
       role: components['schemas']['Instrument'];
       credits: string;
+      /** @description Légende ; chaîne vide si aucune. */
+      caption: string;
       visibility: components['schemas']['TrackVisibility'];
       /** @description Durée lue par le serveur dans le fichier. */
       durationSeconds: number;
@@ -851,6 +899,42 @@ export interface operations {
         };
       };
       400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  discoverTracks: {
+    parameters: {
+      query?: {
+        /** @description Le `nextCursor` de la réponse précédente ; absent pour le début du fil. */
+        before?: components['schemas']['DiscoverCursor'];
+        /** @description Nombre de pistes, 50 au plus (PERF-1). */
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une portion du fil. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DiscoverPage'];
+        };
+      };
+      /** @description Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
       401: components['responses']['Unauthenticated'];
       500: components['responses']['InternalError'];
     };

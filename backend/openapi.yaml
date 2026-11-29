@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.4.0
+  version: 0.5.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -324,6 +324,50 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '500':
           $ref: '#/components/responses/InternalError'
+  /tracks/discover:
+    get:
+      tags: [Portfolio]
+      operationId: discoverTracks
+      summary: Découvrir les pistes récentes
+      description: |
+        Les pistes *membres* de tous les musiciens, les plus récentes d'abord, avec leur musicien
+        (story 10, A15). Jamais une piste privée, même pour son propriétaire (F2). Pagination par
+        curseur (ADR 0013) : sans doublon ni piste sautée quand le fil change entre deux appels.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: before
+          in: query
+          required: false
+          description: Le `nextCursor` de la réponse précédente ; absent pour le début du fil.
+          schema:
+            $ref: '#/components/schemas/DiscoverCursor'
+        - name: limit
+          in: query
+          required: false
+          description: Nombre de pistes, 50 au plus (PERF-1).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Une portion du fil.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoverPage'
+        '400':
+          description: Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /tracks/{trackId}:
     get:
       tags: [Portfolio]
@@ -601,6 +645,10 @@ components:
           description: Texte libre pour les autres musiciens.
           type: string
           maxLength: 500
+        caption:
+          description: Légende, ce que le musicien dit en partageant la piste. Facultative.
+          type: string
+          maxLength: 280
         attestation:
           description: |
             Le déposant atteste détenir les droits sur ce morceau, ou une autorisation. Seule
@@ -633,6 +681,9 @@ components:
         credits:
           type: string
           maxLength: 500
+        caption:
+          type: string
+          maxLength: 280
         visibility:
           $ref: '#/components/schemas/TrackVisibility'
     TrackPage:
@@ -655,11 +706,58 @@ components:
           description: Nombre total de pistes de la liste, toutes pages confondues.
           type: integer
           minimum: 0
+    DiscoverCursor:
+      description: |
+        Curseur opaque (ADR 0013) : à renvoyer tel quel pour obtenir la suite du fil. Son format
+        peut changer sans préavis.
+      type: string
+      pattern: '^[A-Za-z0-9_-]{1,100}$'
+    Musician:
+      description: Ce que le fil montre d'un musicien, pour sa carte et l'aperçu de son profil.
+      type: object
+      additionalProperties: false
+      required: [memberId, name, city, instruments]
+      properties:
+        memberId:
+          $ref: '#/components/schemas/MemberId'
+        name:
+          type: string
+        city:
+          type: string
+        instruments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Instrument'
+    DiscoverItem:
+      type: object
+      additionalProperties: false
+      required: [track, musician]
+      properties:
+        track:
+          $ref: '#/components/schemas/Track'
+        musician:
+          $ref: '#/components/schemas/Musician'
+    DiscoverPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/DiscoverItem'
+        nextCursor:
+          description: Curseur de la suite, ou null à la fin du fil.
+          oneOf:
+            - $ref: '#/components/schemas/DiscoverCursor'
+            - type: 'null'
     Track:
       description: Une piste. L'attestation n'y figure jamais (F3).
       type: object
       additionalProperties: false
-      required: [id, memberId, title, role, credits, visibility, durationSeconds, peaks, createdAt]
+      required:
+        [id, memberId, title, role, credits, caption, visibility, durationSeconds, peaks, createdAt]
       properties:
         id:
           $ref: '#/components/schemas/TrackId'
@@ -670,6 +768,9 @@ components:
         role:
           $ref: '#/components/schemas/Instrument'
         credits:
+          type: string
+        caption:
+          description: Légende ; chaîne vide si aucune.
           type: string
         visibility:
           $ref: '#/components/schemas/TrackVisibility'
