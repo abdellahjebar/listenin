@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.7.0](https://github.com/abdellahjebar/listenin/compare/v0.6.0...v0.7.0) (2026-11-29)
+
+
+### Fonctionnalités
+
+* **api:** contrat de la recherche de musiciens et de pistes (0.6.0) ([957c2fa](https://github.com/abdellahjebar/listenin/commit/957c2fa0bcf5e9718df28a2602b18b3ea9fad045))
+* **backend:** jeu de démonstration (npm run seed:demo) ([0704fbd](https://github.com/abdellahjebar/listenin/commit/0704fbd053ffff73540d3f69fa1595eb7ee85467))
+* **frontend:** Rechercher des musiciens et des morceaux ([f2c23af](https://github.com/abdellahjebar/listenin/commit/f2c23af3632f274d38e4058b0bdfcf40756bd085)), closes [#102](https://github.com/abdellahjebar/listenin/issues/102)
+* **search:** chercher des musiciens et des pistes ([4c81e37](https://github.com/abdellahjebar/listenin/commit/4c81e3758924b00abd4de0ea61ffc5063d09aab8)), closes [#101](https://github.com/abdellahjebar/listenin/issues/101)
+
+
+### Corrections
+
+* **backend:** le jeu de démonstration n'affiche plus de mot de passe ([b6c1e1d](https://github.com/abdellahjebar/listenin/commit/b6c1e1df3c927ad5d07e7d66ed9a334d5a4f91aa))
+
+
+### Documentation
+
+* recherche dans le registre d'interface, jeu de démonstration dans le README ([c1e7801](https://github.com/abdellahjebar/listenin/commit/c1e780121829d3d5b0f818c3d1fc39b7b7a9975f))
+
 ## [0.6.0](https://github.com/abdellahjebar/listenin/compare/v0.5.0...v0.6.0) (2026-11-29)
 
 
