@@ -10,7 +10,7 @@ Un composant n'est **installé** que dans la pull request de l'écran qui l'util
 
 - Les composants n'utilisent **que les jetons** (`bg-primary`, `text-muted-foreground`…), jamais une couleur en dur. Couleurs provisoires : base « neutral » ; fond et accent de ListenIn à choisir ensemble.
 - **Thème clair** par défaut ; le thème sombre reste prêt derrière la classe `.dark`.
-- Un bloc vu ailleurs (Spartan, shadcn, Zard, Syncfusion) est **porté** : la mise en page est reprise, son code React ou propriétaire n'est jamais copié.
+- Un composant React n'est **jamais embarqué** (pas de React dans l'application) : il est **porté**, voir [Sources hors Spartan](#sources-hors-spartan).
 - **Écrans sans défilement** quand ils tiennent sur une page (identité, formulaires) : messages d'aide et d'erreur sur la ligne du libellé ; la colonne ne défile qu'en cas de zoom ou de petit écran (WCAG 1.4.10).
 - Chaque écran : erreurs reliées à leur champ, focus sur la première erreur, parcours au clavier, analyse axe sans violation.
 - Pas de raccourcis clavier propres à ListenIn : ils entrent en conflit avec ceux du navigateur et des lecteurs d'écran.
@@ -28,7 +28,7 @@ Un composant n'est **installé** que dans la pull request de l'écran qui l'util
 | Profil d'un musicien | Avatar, Badge, **Skeleton**, état « introuvable », **Empty** sans bouton si aucune piste partagée (rien ne révèle les pistes privées, F1) | tranche Profil (#67) |
 | Mon portfolio | liste de pistes, **Empty** (« Aucune piste pour l'instant », bouton « Déposer une piste ») | tranche Portfolio |
 | Déposer une piste | Dialog ; **Progress** (envoi du fichier), **Textarea** (crédits), Checkbox (attestation), **Sonner** | tranche Portfolio |
-| Lecteur audio | composant ListenIn : balise `<audio>`, **Slider** (position, volume), Button | tranche Portfolio |
+| Lecteur audio | composant ListenIn : forme d'onde **wavesurfer.js**, **Slider** (volume), Button ; mise en page inspirée d'audiocn | tranche Portfolio |
 | États vides (aucune piste, aucun résultat) | **Empty** : icône, titre, texte, bouton d'action si l'utilisateur peut agir | dès le premier écran concerné |
 | Découvrir | état vide (**Empty**) en attendant le Portfolio ; puis liste de pistes, **Skeleton**, pagination | page vide faite (#73), contenu : tranche Découvrir |
 | Messagerie entre membres | **Message** + Message Scroller | palier 2 |
@@ -36,4 +36,45 @@ Un composant n'est **installé** que dans la pull request de l'écran qui l'util
 
 Sélecteur d'étiquettes (`app-tag-picker`, instruments et genres) : Combobox multiple de Spartan lié au champ du formulaire. Entrée choisit la première suggestion ; la recherche ignore accents et majuscules. Deux écarts à Spartan : Échap, liste fermée, ne vide plus tous les choix ; chaque croix porte un nom (« Retirer Piano »), ajouté dans `libs/ui/combobox` (entrée `removeLabel`), car axe signalait des boutons sans nom.
 
-Aucune bibliothèque libre ne propose de lecteur audio : le lecteur de ListenIn est un composant à nous, construit sur le Slider de Spartan.
+Aucune bibliothèque Angular ne propose de lecteur audio : le lecteur de ListenIn est un composant à nous.
+
+## Sources hors Spartan
+
+Recherche du 28 et 29 novembre 2026 : licences, prix et activité vérifiés sur les dépôts et les sites.
+
+### Règle de portage
+
+- On porte un composant React en reprenant son **HTML et ses classes Tailwind** (rendu identique), puis on refait son **comportement en Angular** (signaux, Spartan brain ou ng-primitives). React n'entre jamais dans l'application.
+- Seulement sous **licence libre** (MIT, Apache 2.0, BSD) ; la mention de l'auteur et de la licence est gardée en tête du fichier porté.
+- On ne porte qu'au moment où un écran en a besoin, dans la pull request de cet écran ; mêmes exigences que le reste (tests, axe, essai réel).
+- Une bibliothèque **sans dépendance à un framework** (JavaScript pur, Web Components) s'utilise directement, sans portage.
+
+### Renforts Angular
+
+| Besoin | Choix | Raison |
+|---|---|---|
+| Dépôt de fichier | **File Upload** de ng-primitives (Apache 2.0) | sans style, habillé avec nos jetons ; Angular 21 et 22 |
+| Forme d'onde du lecteur | **wavesurfer.js** (BSD 3) | JavaScript pur, maintenu ; aucun équivalent Angular |
+| Recadrage de la photo de profil | **Cropper** de Radix NG (MIT) | plus tard |
+| Carrousel | celui de **Zard UI** (MIT) | seulement si Découvrir en a besoin |
+| Messagerie | **Message** de Spartan, sinon Chat d'Ignite UI (partie MIT) | palier 2 |
+
+Les portages Angular jeunes ou portés par une seule personne (Ivorie, Sonny UI, gilav21/shadcn-angular, ShadNG) servent d'idées, pas de code : on ne maintiendrait pas leur code seuls. Angular Aria (officiel) est à suivre ; il ne remplace pas Spartan aujourd'hui.
+
+### Sources React à porter, par écran
+
+| Écran | Source | Licence |
+|---|---|---|
+| Lecteur audio, liste de pistes | **audiocn** (bloc Music Player, Waveform, Track List) | MIT |
+| Déposer une piste | **Dice UI** File Upload ou **Kibo UI** Dropzone | MIT |
+| Composants absents de Spartan | **ReUI** (partie gratuite), **coss ui** (ex-Origin UI), Kibo UI, Cult UI | MIT |
+| Animations légères | **Motion** (version JavaScript pur) ; idées de Magic UI, Motion Primitives | MIT |
+| Messagerie (palier 2) | **prompt-kit** | MIT |
+
+### À ne pas copier
+
+- **Licence non libre ou floue**, idées seulement : Aceternity UI (licence propriétaire, le portage n'est pas prévu), Tailark (licence du gratuit introuvable), Syncfusion, Hover.dev (redistribution interdite).
+- **MIT + Commons Clause** (vente interdite, donc pas vraiment libre) : React Bits, Animate UI.
+- **Kits payants** : Shadcnblocks, shadcn studio, Untitled UI, Tailwind Plus, parties Pro de Magic UI, ReUI et Skiper UI.
+- **Abandonnés** : Vercel AI Elements, shadcn-chat, Vidstack.
+- **21st.dev** est un annuaire : chaque composant a la licence de son auteur, à vérifier au cas par cas.
