@@ -1,7 +1,7 @@
 import type { Express } from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { recountLikes } from '../../src/modules/interactions/index.js';
+import { recountCounts } from '../../src/modules/interactions/index.js';
 import { LikeModel } from '../../src/modules/interactions/like.model.js';
 import { audioStorage, gridFsAudioStorage } from '../../src/modules/portfolio/audio-storage.js';
 import { TrackModel } from '../../src/modules/portfolio/track.model.js';
@@ -168,8 +168,8 @@ describe('Aimer une piste (story 14, ADR 0014)', () => {
     await like(ada, trackId);
     await TrackModel.updateOne({ _id: trackId }, { $set: { likeCount: 7 } });
 
-    expect(await recountLikes()).toBe(1);
-    expect(await recountLikes()).toBe(0);
+    expect(await recountCounts()).toEqual({ likes: 1, comments: 0 });
+    expect(await recountCounts()).toEqual({ likes: 0, comments: 0 });
     expect(await seen(max, trackId)).toMatchObject({ likeCount: 2 });
   });
 

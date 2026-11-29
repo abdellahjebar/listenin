@@ -15,39 +15,46 @@ export async function findVisibleTrackOwner(
   return track.ownerId;
 }
 
+/** Les compteurs d'une piste tenus par les Interactions (ADR 0014). */
+export type TrackCounter = 'likeCount' | 'commentCount';
+
 /**
- * Ajoute un like au compteur de la piste, ou en retire un (ADR 0014). Opération atomique ; le
+ * Ajoute un au compteur de la piste, ou en retire un (ADR 0014). Opération atomique ; un
  * compteur ne descend jamais sous zéro.
  */
-export async function adjustLikeCount(
+export async function adjustCount(
   trackId: mongoose.Types.ObjectId,
+  counter: TrackCounter,
   delta: 1 | -1,
 ): Promise<void> {
   const filter =
     delta === 1
       ? { _id: trackId }
       : // Opérateur écrit par le serveur : marqué sûr pour sanitizeFilter (ADR 0008).
-        { _id: trackId, likeCount: mongoose.trusted({ $gt: 0 }) };
-  await TrackModel.updateOne(filter, { $inc: { likeCount: delta } });
+        { _id: trackId, [counter]: mongoose.trusted({ $gt: 0 }) };
+  await TrackModel.updateOne(filter, { $inc: { [counter]: delta } });
 }
 
 /**
- * Remet chaque compteur au nombre réel de likes (ADR 0014) ; une piste absente de la liste n'en
- * a aucun. Renvoie le nombre de pistes corrigées.
+ * Remet un compteur de chaque piste au nombre réel (ADR 0014) ; une piste absente de la liste
+ * est à zéro. Renvoie le nombre de pistes corrigées.
  */
-export async function resetLikeCounts(counts: Map<string, number>): Promise<number> {
-  const tracks = await TrackModel.find({}, { likeCount: 1 }).lean();
+export async function resetCounts(
+  counter: TrackCounter,
+  counts: Map<string, number>,
+): Promise<number> {
+  const tracks = await TrackModel.find({}, { [counter]: 1 }).lean();
   const fixes = tracks
     .map((track) => ({
       id: track._id,
       real: counts.get(track._id.toString()) ?? 0,
-      was: track.likeCount ?? 0,
+      was: track[counter] ?? 0,
     }))
     .filter((track) => track.real !== track.was);
   if (fixes.length > 0) {
     await TrackModel.bulkWrite(
       fixes.map((fix) => ({
-        updateOne: { filter: { _id: fix.id }, update: { $set: { likeCount: fix.real } } },
+        updateOne: { filter: { _id: fix.id }, update: { $set: { [counter]: fix.real } } },
       })),
     );
   }

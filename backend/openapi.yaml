@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.7.0
+  version: 0.8.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -590,6 +590,118 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+  /tracks/{trackId}/comments:
+    get:
+      tags: [Interactions]
+      operationId: listComments
+      summary: Lire les commentaires d'une piste
+      description: |
+        Les commentaires d'une piste que le membre peut voir (A23, A25), du plus récent au plus
+        ancien, par curseur (ADR 0013). La piste privée d'un autre reçoit 404.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+        - name: before
+          in: query
+          required: false
+          description: Le `nextCursor` de la réponse précédente ; absent pour les plus récents.
+          schema:
+            $ref: '#/components/schemas/DiscoverCursor'
+        - name: limit
+          in: query
+          required: false
+          description: Nombre de commentaires, 50 au plus (PERF-1).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Une portion des commentaires.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentPage'
+        '400':
+          description: Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Interactions]
+      operationId: addComment
+      summary: Commenter une piste
+      description: |
+        Sur une piste que le membre peut voir (A24, A25). Texte seul, de 1 à 1 000 caractères,
+        espaces de début et de fin retirés. 30 commentaires par heure et par membre (ADR 0014).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+      responses:
+        '201':
+          description: Le commentaire publié.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /tracks/{trackId}/comments/{commentId}:
+    delete:
+      tags: [Interactions]
+      operationId: deleteComment
+      summary: Supprimer un commentaire
+      description: |
+        Par son auteur ou par le propriétaire de la piste (A26). Pour tout autre membre, 404 :
+        ce qu'on n'a pas le droit de toucher n'existe pas pour nous (AUTHORIZATION.md).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/CommentId'
+      responses:
+        '204':
+          description: Commentaire supprimé.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /tracks/{trackId}/audio:
     get:
       tags: [Portfolio]
@@ -946,6 +1058,7 @@ components:
         - peaks
         - likeCount
         - likedByMe
+        - commentCount
         - createdAt
       properties:
         id:
@@ -986,9 +1099,70 @@ components:
         likedByMe:
           description: Le membre qui demande aime cette piste ; jamais la liste des autres (F6).
           type: boolean
+        commentCount:
+          description: Nombre de commentaires, tenu dans la piste comme `likeCount` (ADR 0014).
+          type: integer
+          minimum: 0
         createdAt:
           type: string
           format: date-time
+    CommentId:
+      type: string
+      pattern: '^[0-9a-f]{24}$'
+    CommentCreate:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body:
+          description: Texte seul ; au moins un caractère qui n'est pas un espace.
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: '\S'
+    Comment:
+      description: Un commentaire sous une piste (ADR 0014).
+      type: object
+      additionalProperties: false
+      required: [id, trackId, author, body, createdAt, canDelete]
+      properties:
+        id:
+          $ref: '#/components/schemas/CommentId'
+        trackId:
+          $ref: '#/components/schemas/TrackId'
+        author:
+          type: object
+          additionalProperties: false
+          required: [memberId, name]
+          properties:
+            memberId:
+              $ref: '#/components/schemas/MemberId'
+            name:
+              description: Nom du profil ; chaîne vide si le profil n'existe plus.
+              type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        canDelete:
+          description: Le membre qui demande peut le supprimer (son auteur, ou le propriétaire de la piste).
+          type: boolean
+    CommentPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/Comment'
+        nextCursor:
+          description: Curseur de la suite, ou null s'il n'y a plus de commentaires.
+          oneOf:
+            - $ref: '#/components/schemas/DiscoverCursor'
+            - type: 'null'
     Instrument:
       description: |
         Liste fermée (ADR 0011). Codes stables ; les libellés français sont dans l'application.

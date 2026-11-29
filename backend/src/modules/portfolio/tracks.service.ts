@@ -33,6 +33,7 @@ export function toView(track: TrackDocument): TrackView {
     peaks: track.peaks,
     likeCount: track.likeCount ?? 0,
     likedByMe: false,
+    commentCount: track.commentCount ?? 0,
     createdAt: track.createdAt.toISOString(),
   };
 }

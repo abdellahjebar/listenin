@@ -13,6 +13,7 @@ export const TRACK: Track = {
   peaks: null,
   likeCount: 0,
   likedByMe: false,
+  commentCount: 0,
   createdAt: '2026-11-29T10:00:00.000Z',
 };
 export const OTHER_TRACK: Track = {
