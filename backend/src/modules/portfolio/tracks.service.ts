@@ -228,7 +228,7 @@ export async function updateOwnTrack(
   const track = await TrackModel.findOneAndUpdate(
     { _id: trackId, ownerId },
     { $set: update },
-    { new: true, runValidators: true, lean: true },
+    { returnDocument: 'after', runValidators: true, lean: true },
   );
   if (!track) {
     throw notFound();

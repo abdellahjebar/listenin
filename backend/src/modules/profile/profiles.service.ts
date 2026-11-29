@@ -46,7 +46,13 @@ export async function saveOwnProfile(
         contact: update.contact,
       },
     },
-    { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true, lean: true },
+    {
+      upsert: true,
+      returnDocument: 'after',
+      runValidators: true,
+      setDefaultsOnInsert: true,
+      lean: true,
+    },
   );
   if (!profile) {
     // Impossible avec upsert ; vérifié pour le typage plutôt que supposé.
