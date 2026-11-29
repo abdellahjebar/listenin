@@ -80,8 +80,8 @@ Référence des critères d'acceptation. Le cadrage est dans [PRODUCT.md](PRODUC
 
 ### 10. Parcourir les pistes récentes
 *En tant que membre, je veux voir les derniers morceaux partagés, afin de découvrir des musiciens.*
-- Étant donné des pistes *membres*, quand un membre ouvre « Découvrir », alors il les voit de la plus récente à la plus ancienne, avec le titre, le musicien et les crédits.
-- Étant donné plus de pistes qu'une page, alors chaque changement de page est demandé au serveur.
+- Étant donné des pistes *membres*, quand un membre ouvre « Découvrir », alors il les voit de la plus récente à la plus ancienne, avec le titre, le musicien, sa légende et les crédits.
+- Étant donné plus de pistes qu'une page, alors la suite est demandée au serveur (« Charger plus »), sans doublon ni piste sautée même si le fil change entre-temps (ADR 0013).
 - Étant donné des pistes privées, alors aucune n'apparaît.
 - Étant donné aucune piste, alors un message d'état vide s'affiche.
 
