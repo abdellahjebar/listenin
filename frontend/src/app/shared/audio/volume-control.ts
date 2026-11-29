@@ -7,6 +7,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideVolume1, lucideVolume2, lucideVolumeX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSliderImports } from '@spartan-ng/helm/slider';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 /** Courbe « perceptuelle » : la position suit l'oreille, le volume est son carré. */
 const toPosition = (volume: number) => Math.sqrt(volume);
@@ -15,7 +16,7 @@ const toVolume = (position: number) => position ** 2;
 /** Bouton muet et curseur de volume. */
 @Component({
   selector: 'app-volume-control',
-  imports: [NgIcon, HlmButtonImports, HlmSliderImports],
+  imports: [NgIcon, HlmButtonImports, HlmSliderImports, HlmTooltipImports],
   providers: [provideIcons({ lucideVolume1, lucideVolume2, lucideVolumeX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: 'group', 'aria-label': 'Volume', class: 'flex items-center gap-2' },
@@ -26,6 +27,7 @@ const toVolume = (position: number) => position ** 2;
       size="icon-sm"
       type="button"
       [attr.aria-label]="muted() ? 'Rétablir le son' : 'Couper le son'"
+      [hlmTooltip]="muted() ? 'Rétablir le son' : 'Couper le son'"
       [attr.aria-pressed]="muted()"
       (click)="mutedChange.emit(!muted())"
     >

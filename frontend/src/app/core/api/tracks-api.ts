@@ -5,6 +5,7 @@ import type { components } from './schema';
 
 export type Track = components['schemas']['Track'];
 export type TrackPage = components['schemas']['TrackPage'];
+export type TrackUpdate = components['schemas']['TrackUpdate'];
 
 export interface TrackUpload {
   title: string;
@@ -44,6 +45,16 @@ export class TracksApi {
       reportProgress: true,
       observe: 'events',
     });
+  }
+
+  /** Modifie une de mes pistes : titre, rôle, crédits ou visibilité (A10, A12). */
+  update(trackId: string, changes: TrackUpdate): Promise<Track> {
+    return firstValueFrom(this.http.patch<Track>(`/api/tracks/${trackId}`, changes));
+  }
+
+  /** Supprime une de mes pistes et son fichier (A11). */
+  remove(trackId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/api/tracks/${trackId}`));
   }
 
   /** Les pistes *membres* d'un musicien (F1 : jamais ses pistes privées). */

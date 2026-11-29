@@ -1,41 +1,71 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMusic, lucideUpload } from '@ng-icons/lucide';
+import {
+  lucideEllipsis,
+  lucideLock,
+  lucideMusic,
+  lucidePencil,
+  lucideTrash2,
+  lucideUpload,
+  lucideUsers,
+} from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { toApiFailure } from '../../core/api/api-failure';
 import { type Track, TracksApi } from '../../core/api/tracks-api';
 import { SessionStore } from '../../core/session/session-store';
 import { MusicPlayer } from '../../shared/audio/music-player';
+import { Playback } from '../../shared/audio/playback';
+import { TrackEditForm } from './track-edit-form';
 import { TrackUploadForm } from './track-upload-form';
 
 type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind: 'error' };
 
 /**
- * « Mes pistes » (story 7, première partie) : mes pistes, privées comprises, dans le lecteur, et
- * le dépôt d'une piste (story 6). Modifier, supprimer et ouvrir aux membres : #81.
+ * « Mes pistes » (stories 6, 7, 8) : mes pistes, privées comprises, dans le lecteur ; les
+ * déposer, les modifier, les ouvrir aux membres ou les rendre privées, les supprimer.
  */
 @Component({
   selector: 'app-my-tracks-page',
   imports: [
     NgIcon,
+    HlmAlertDialogImports,
+    HlmBadgeImports,
     HlmButtonImports,
     HlmDialogImports,
+    HlmDropdownMenuImports,
     HlmEmptyImports,
     HlmSkeletonImports,
+    HlmTooltipImports,
     MusicPlayer,
+    TrackEditForm,
     TrackUploadForm,
   ],
-  providers: [provideIcons({ lucideMusic, lucideUpload })],
+  providers: [
+    provideIcons({
+      lucideEllipsis,
+      lucideLock,
+      lucideMusic,
+      lucidePencil,
+      lucideTrash2,
+      lucideUpload,
+      lucideUsers,
+    }),
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-6">
       <div class="flex items-center justify-between gap-4">
         <h1 class="text-2xl font-bold">Mes pistes</h1>
         @if (state().kind === 'loaded' && myTracks().length > 0) {
-          <button hlmBtn type="button" (click)="openUpload()">
+          <button hlmBtn type="button" (click)="uploader.open()">
             <ng-icon name="lucideUpload" aria-hidden="true" />
             Déposer une piste
           </button>
@@ -54,7 +84,11 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
         }
         @default {
           @if (myTracks().length > 0) {
-            <app-music-player [tracks]="myTracks()" [artist]="myName()" />
+            <app-music-player
+              [tracks]="myTracks()"
+              [artist]="myName()"
+              [rowActions]="trackActions"
+            />
           } @else {
             <hlm-empty class="border">
               <hlm-empty-header>
@@ -67,7 +101,7 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
                 </p>
               </hlm-empty-header>
               <hlm-empty-content>
-                <button hlmBtn type="button" (click)="openUpload()">
+                <button hlmBtn type="button" (click)="uploader.open()">
                   <ng-icon name="lucideUpload" aria-hidden="true" />
                   Déposer une piste
                 </button>
@@ -78,6 +112,56 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
       }
     </div>
 
+    <!-- Sur chaque ligne du lecteur : qui entend la piste, et ce qu'on peut en faire. -->
+    <ng-template #trackActions let-track>
+      @if (track.visibility === 'members') {
+        <span hlmBadge>Membres</span>
+      } @else {
+        <span hlmBadge variant="outline">Privée</span>
+      }
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        type="button"
+        align="end"
+        hlmTooltip="Actions"
+        [attr.aria-label]="'Actions pour ' + track.title"
+        [hlmDropdownMenuTrigger]="trackMenu"
+      >
+        <ng-icon name="lucideEllipsis" aria-hidden="true" />
+      </button>
+      <ng-template #trackMenu>
+        <hlm-dropdown-menu class="min-w-52">
+          <button hlmDropdownMenuItem type="button" (click)="edit(track)">
+            <ng-icon name="lucidePencil" aria-hidden="true" />
+            Modifier
+          </button>
+          @if (track.visibility === 'members') {
+            <button hlmDropdownMenuItem type="button" (click)="setVisibility(track, 'private')">
+              <ng-icon name="lucideLock" aria-hidden="true" />
+              Rendre privée
+            </button>
+          } @else {
+            <button hlmDropdownMenuItem type="button" (click)="setVisibility(track, 'members')">
+              <ng-icon name="lucideUsers" aria-hidden="true" />
+              Ouvrir aux membres
+            </button>
+          }
+          <hlm-dropdown-menu-separator />
+          <button
+            hlmDropdownMenuItem
+            variant="destructive"
+            type="button"
+            (click)="askDelete(track)"
+          >
+            <ng-icon name="lucideTrash2" aria-hidden="true" />
+            Supprimer
+          </button>
+        </hlm-dropdown-menu>
+      </ng-template>
+    </ng-template>
+
     <hlm-dialog #uploader>
       <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-xl">
         <hlm-dialog-header>
@@ -87,14 +171,56 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
         <app-track-upload-form (uploaded)="onUploaded($event)" (cancelled)="uploader.close()" />
       </hlm-dialog-content>
     </hlm-dialog>
+
+    <hlm-dialog #editor>
+      <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-xl">
+        <hlm-dialog-header>
+          <h2 hlmDialogTitle>Modifier la piste</h2>
+          <p hlmDialogDescription>Titre, rôle joué et crédits.</p>
+        </hlm-dialog-header>
+        @if (editing(); as track) {
+          <app-track-edit-form
+            [track]="track"
+            (saved)="onSaved($event)"
+            (vanished)="onVanished($event)"
+            (cancelled)="editor.close()"
+          />
+        }
+      </hlm-dialog-content>
+    </hlm-dialog>
+
+    <hlm-alert-dialog #confirmDelete>
+      <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+        <hlm-alert-dialog-header>
+          <hlm-alert-dialog-media class="bg-destructive/10 text-destructive">
+            <ng-icon name="lucideTrash2" aria-hidden="true" />
+          </hlm-alert-dialog-media>
+          <h2 hlmAlertDialogTitle>Supprimer « {{ deleting()?.title }} » ?</h2>
+          <p hlmAlertDialogDescription>
+            Le morceau et son fichier seront supprimés pour tout le monde. C'est définitif.
+          </p>
+        </hlm-alert-dialog-header>
+        <hlm-alert-dialog-footer>
+          <button hlmAlertDialogCancel variant="outline">Annuler</button>
+          <button hlmAlertDialogAction variant="destructive" (click)="confirmDeletion()">
+            Supprimer
+          </button>
+        </hlm-alert-dialog-footer>
+      </hlm-alert-dialog-content>
+    </hlm-alert-dialog>
   `,
 })
 export default class MyTracksPage {
   private readonly tracks = inject(TracksApi);
   private readonly session = inject(SessionStore);
-  private readonly uploader = viewChild.required<HlmDialog>('uploader');
+  private readonly playback = inject(Playback);
+  protected readonly uploader = viewChild.required<HlmDialog>('uploader');
+  private readonly editor = viewChild.required<HlmDialog>('editor');
+  private readonly confirmDelete = viewChild.required<HlmAlertDialog>('confirmDelete');
 
   protected readonly state = signal<State>({ kind: 'loading' });
+  protected readonly editing = signal<Track | null>(null);
+  protected readonly deleting = signal<Track | null>(null);
 
   constructor() {
     void this.load();
@@ -118,8 +244,21 @@ export default class MyTracksPage {
     }
   }
 
-  protected openUpload(): void {
-    this.uploader().open();
+  private replace(track: Track): void {
+    this.state.set({
+      kind: 'loaded',
+      tracks: this.myTracks().map((item) => (item.id === track.id ? track : item)),
+    });
+  }
+
+  private drop(trackId: string): void {
+    if (this.playback.track()?.id === trackId) {
+      this.playback.pause();
+    }
+    this.state.set({
+      kind: 'loaded',
+      tracks: this.myTracks().filter((item) => item.id !== trackId),
+    });
   }
 
   protected onUploaded(track: Track): void {
@@ -127,5 +266,67 @@ export default class MyTracksPage {
     this.state.set({ kind: 'loaded', tracks: [track, ...this.myTracks()] });
     this.uploader().close();
     toast('Piste déposée', { description: 'Elle est privée : vous seul pouvez l’écouter.' });
+  }
+
+  protected edit(track: Track): void {
+    this.editing.set(track);
+    this.editor().open();
+  }
+
+  protected onSaved(track: Track): void {
+    this.replace(track);
+    this.editor().close();
+    toast('Piste modifiée');
+  }
+
+  /** La piste a été supprimée ailleurs (autre onglet) : on la retire ici aussi. */
+  protected onVanished(trackId: string): void {
+    this.drop(trackId);
+    this.editor().close();
+    toast.error('Cette piste n’existe plus');
+  }
+
+  /** Ouverte aux membres, ou rendue privée : aussitôt, partout (A12, invariant 8). */
+  protected async setVisibility(track: Track, visibility: Track['visibility']): Promise<void> {
+    try {
+      this.replace(await this.tracks.update(track.id, { visibility }));
+      toast(visibility === 'members' ? 'Ouverte aux membres' : 'Rendue privée', {
+        description:
+          visibility === 'members'
+            ? 'Elle apparaît sur votre profil.'
+            : 'Plus personne d’autre ne peut l’écouter.',
+      });
+    } catch (error) {
+      this.failed(error, track.id, 'La visibilité n’a pas pu être changée');
+    }
+  }
+
+  protected askDelete(track: Track): void {
+    this.deleting.set(track);
+    this.confirmDelete().open();
+  }
+
+  protected async confirmDeletion(): Promise<void> {
+    const track = this.deleting();
+    this.confirmDelete().close();
+    if (!track) {
+      return;
+    }
+    try {
+      await this.tracks.remove(track.id);
+      this.drop(track.id);
+      toast('Piste supprimée');
+    } catch (error) {
+      this.failed(error, track.id, 'La piste n’a pas pu être supprimée');
+    }
+  }
+
+  private failed(error: unknown, trackId: string, message: string): void {
+    if (toApiFailure(error).status === 404) {
+      this.drop(trackId);
+      toast.error('Cette piste n’existe plus');
+      return;
+    }
+    toast.error(message, { description: 'Réessayez dans un instant.' });
   }
 }

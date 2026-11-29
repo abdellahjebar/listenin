@@ -14,8 +14,6 @@ import {
   form,
   FormField,
   FormRoot,
-  maxLength,
-  required,
   validate,
   type FieldTree,
   type ValidationError,
@@ -25,17 +23,13 @@ import { lucideCircleAlert, lucideMusic, lucideUpload, lucideX } from '@ng-icons
 import { HlmAttachmentImports } from '@spartan-ng/helm/attachment';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
-import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import type { Subscription } from 'rxjs';
 import { toApiFailure } from '../../core/api/api-failure';
 import { type Track, TracksApi } from '../../core/api/tracks-api';
-import { INSTRUMENT_LABELS, INSTRUMENT_OPTIONS } from '../../core/catalog/catalog';
 import {
   analyzeAudio,
   type AudioAnalysis,
@@ -46,17 +40,13 @@ import {
 import { formatTime } from '../../shared/audio/format-time';
 import { Waveform } from '../../shared/audio/waveform';
 import { FileDrop } from '../../shared/ui/file-drop';
+import { type TrackDetails, TrackFields, trackDetailsRules } from './track-fields';
 
 type FileState = 'idle' | 'processing' | 'uploading' | 'error' | 'done';
 
-interface UploadModel {
-  title: string;
-  role: string | null;
-  credits: string;
+interface UploadModel extends TrackDetails {
   attestation: boolean;
 }
-
-const CREDITS_MAX = 500;
 
 /** Messages des refus du serveur qui portent sur le fichier (ADR 0012). */
 const FILE_ERRORS: Record<string, string> = {
@@ -90,17 +80,15 @@ const formatSize = (bytes: number) =>
     FormRoot,
     FormField,
     FileDrop,
+    TrackFields,
     Waveform,
     HlmAttachmentImports,
     HlmButtonImports,
     HlmCheckboxImports,
-    HlmComboboxImports,
     HlmEmptyImports,
     HlmFieldImports,
-    HlmInputImports,
     HlmProgressImports,
     HlmSpinnerImports,
-    HlmTextareaImports,
   ],
   providers: [provideIcons({ lucideCircleAlert, lucideMusic, lucideUpload, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -228,71 +216,7 @@ const formatSize = (bytes: number) =>
           }
         }
 
-        <hlm-field>
-          <div class="flex items-baseline justify-between gap-2">
-            <label hlmFieldLabel for="track-title">Titre</label>
-            @if (form.title().errors()[0]; as error) {
-              <hlm-field-error [validator]="error.kind" class="text-xs">{{
-                error.message
-              }}</hlm-field-error>
-            }
-          </div>
-          <input hlmInput id="track-title" autocomplete="off" [formField]="form.title" />
-        </hlm-field>
-
-        <hlm-field>
-          <div class="flex items-baseline justify-between gap-2">
-            <label hlmFieldLabel for="track-role">Rôle joué</label>
-            @if (form.role().errors()[0]; as error) {
-              <hlm-field-error [validator]="error.kind" class="text-xs">{{
-                error.message
-              }}</hlm-field-error>
-            }
-          </div>
-          <hlm-combobox
-            autoHighlight
-            [formField]="form.role"
-            [itemToString]="roleLabel"
-            [filterOptions]="{ sensitivity: 'base' }"
-          >
-            <hlm-combobox-input
-              inputId="track-role"
-              placeholder="Guitare, chant, production…"
-              triggerAriaLabel="Afficher la liste des rôles"
-            />
-            <hlm-combobox-content *hlmComboboxPortal>
-              <hlm-combobox-empty>Aucun résultat.</hlm-combobox-empty>
-              <div hlmComboboxList>
-                @for (option of roles; track option.code) {
-                  <hlm-combobox-item [value]="option.code">{{ option.label }}</hlm-combobox-item>
-                }
-              </div>
-            </hlm-combobox-content>
-          </hlm-combobox>
-        </hlm-field>
-
-        <hlm-field>
-          <div class="flex items-baseline justify-between gap-2">
-            <label hlmFieldLabel for="track-credits">Crédits</label>
-            @if (form.credits().errors()[0]; as error) {
-              <hlm-field-error [validator]="error.kind" class="text-xs">{{
-                error.message
-              }}</hlm-field-error>
-            } @else {
-              <span hlmFieldDescription class="text-xs tabular-nums" aria-live="polite">
-                {{ form.credits().value().length }}/{{ creditsMax }}
-              </span>
-            }
-          </div>
-          <textarea
-            hlmTextarea
-            id="track-credits"
-            rows="2"
-            class="resize-none"
-            placeholder="Basse : Nina ; batterie : Max…"
-            [formField]="form.credits"
-          ></textarea>
-        </hlm-field>
+        <app-track-fields [title]="form.title" [role]="form.role" [credits]="form.credits" />
 
         <hlm-field orientation="horizontal">
           <hlm-checkbox inputId="track-attestation" [formField]="form.attestation" />
@@ -326,10 +250,6 @@ export class TrackUploadForm {
   readonly cancelled = output();
 
   protected readonly accept = FILE_ACCEPT;
-  protected readonly roles = INSTRUMENT_OPTIONS;
-  protected readonly creditsMax = CREDITS_MAX;
-  protected readonly roleLabel = (code: string): string =>
-    INSTRUMENT_LABELS[code as keyof typeof INSTRUMENT_LABELS] ?? code;
 
   protected readonly file = signal<File | null>(null);
   protected readonly fileState = signal<FileState>('idle');
@@ -376,15 +296,7 @@ export class TrackUploadForm {
   readonly form = form(
     this.model,
     (path) => {
-      required(path.title, { message: 'Obligatoire' });
-      validate(path.title, ({ value }) =>
-        value() !== '' && value().trim() === '' ? { kind: 'blank', message: 'Obligatoire' } : null,
-      );
-      maxLength(path.title, 120, { message: '120 caractères max.' });
-      validate(path.role, ({ value }) =>
-        value() ? null : { kind: 'required', message: 'Obligatoire' },
-      );
-      maxLength(path.credits, CREDITS_MAX, { message: `${CREDITS_MAX} caractères max.` });
+      trackDetailsRules(path);
       validate(path.attestation, ({ value }) =>
         value() ? null : { kind: 'required', message: 'Obligatoire' },
       );
