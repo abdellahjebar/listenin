@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.0](https://github.com/abdellahjebar/listenin/compare/v0.8.0...v0.9.0) (2026-11-29)
+
+
+### Fonctionnalités
+
+* flux d'événements en direct, côté API (contrat 0.9.0) ([dcfbc6c](https://github.com/abdellahjebar/listenin/commit/dcfbc6c86daa42ec7f4b8389d462e2e06b9177b3))
+* **frontend:** écran Messages (boîtes, conversation, demandes) ([fdead31](https://github.com/abdellahjebar/listenin/commit/fdead31e641a12d94e8be2339f7891a5757df1af))
+* **frontend:** écrire à un musicien et le bloquer depuis son profil ([a083ddb](https://github.com/abdellahjebar/listenin/commit/a083ddb5350c7faacb46e068110cddc95f461bf6))
+* **frontend:** service LiveEvents pour le flux d'événements ([e781d25](https://github.com/abdellahjebar/listenin/commit/e781d2582eba32df20f17f3b38e333cb847e4971))
+* messagerie entre membres, côté API (contrat 0.10.0) ([ffee1ee](https://github.com/abdellahjebar/listenin/commit/ffee1eef8eb359046a1231f208000f66b9934f75))
+
 ## [0.8.0](https://github.com/abdellahjebar/listenin/compare/v0.7.0...v0.8.0) (2026-11-29)
 
 
