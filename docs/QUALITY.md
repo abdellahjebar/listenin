@@ -17,10 +17,11 @@ Chaque exigence a une **vérification**. Une exigence qu'on ne sait pas vérifie
 | SEC-5 | Les tentatives de connexion et d'inscription sont **limitées** ; au-delà, 429. Seuils dans l'ADR 0006 | test |
 | SEC-6 | Un fichier audio est vérifié par son **contenu**, pas seulement par son extension : MP3 ou AAC seulement ; au plus **50 Mo** et **15 minutes** ; au plus **20 dépôts par jour** et par membre (429) (ADR 0012). Il n'est jamais servi par une adresse publique devinable, et son accès suit les droits de sa piste (A13, A14) | tests |
 | SEC-7 | Les réponses portent les **en-têtes de sécurité** (helmet côté API, en-têtes nginx côté frontend) | test (déjà en place pour l'API) |
-| SEC-8 | Aucun secret dans le dépôt ; aucune dépendance de production avec une faille **haute** ou **critique** connue | CI : `npm audit` (en place) |
+| SEC-8 | Aucun secret dans le dépôt ; aucune dépendance de production avec une faille **haute** ou **critique** connue | détection de secrets avec blocage au push (GitHub) ; CI : `npm audit` ; Dependabot (en place) |
 | SEC-9 | Les journaux ne contiennent ni mot de passe, ni en-tête `Authorization`, ni cookie | test du masquage (en place) + revue |
 | SEC-10 | Toute requête qui modifie des données est refusée si son en-tête `Origin` n'est pas celui de ListenIn (CSRF) | test |
 | SEC-11 | Un mot de passe de moins de 15 ou de plus de 128 caractères est refusé, sans règle de composition (ADR 0006) | tests |
+| SEC-12 | Le code est analysé à chaque pull request (**CodeQL**, règles de sécurité étendues, JavaScript, TypeScript et workflows) ; une faille se signale en privé ([SECURITY.md](../SECURITY.md)) | CI : CodeQL (en place) |
 
 ## Fiabilité
 
