@@ -8,87 +8,124 @@
 @import '@fontsource-variable/geist';
 
 /*
- * Thème : CLAIR par défaut, quel que soit le réglage du système. Le thème sombre reste prêt
+ * Thème : CLAIR par défaut, quel que soit le réglage du système. Le thème sombre est prêt
  * (jetons sous :root.dark, variante dark: du preset Spartan liée à la classe .dark) pour un
  * futur sélecteur de thème ; rien ne pose encore cette classe.
  *
- * Couleurs : base « neutral » de Spartan, PROVISOIRE (ADR 0010). Le fond et l'accent de
- * ListenIn seront choisis ensemble ; les composants n'utilisent que ces jetons.
+ * Couleurs de ListenIn (ADR 0017) : une marque SARCELLE, utilisée avec retenue (boutons
+ * principaux, liens, « J'aime » actif, progression, focus) sur des NEUTRES FROIDS (teinte 250,
+ * chroma faible). Un accent AMBRE pour de rares touches, jamais pour du texte. Les composants
+ * n'utilisent que ces jetons. Chaque paire texte et fond est vérifiée par
+ * `npm run theme:check` (WCAG 2.2 : 4,5:1 pour le texte, 3:1 pour les contours de champ).
  */
 
 :root {
   color-scheme: light;
 
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0.625rem;
+
+  /* Neutres froids */
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.16 0.01 250);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.16 0.01 250);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.16 0.01 250);
+  --secondary: oklch(0.967 0.004 250);
+  --secondary-foreground: oklch(0.21 0.01 250);
+  --muted: oklch(0.967 0.004 250);
+  --muted-foreground: oklch(0.5 0.012 250);
+  --border: oklch(0.922 0.004 250);
+  /* Contour des champs : 3:1 sur le fond (WCAG 1.4.11). */
+  --input: oklch(0.63 0.01 250);
+
+  /* Marque : sarcelle */
+  --primary: oklch(0.5 0.085 200);
+  --primary-foreground: oklch(0.985 0.004 250);
+  --accent: oklch(0.96 0.02 200);
+  --accent-foreground: oklch(0.21 0.01 250);
+  --ring: oklch(0.5 0.085 200);
+
+  /* Accent ambre, décoratif : jamais pour du texte. */
+  --highlight: oklch(0.8 0.15 75);
+  --highlight-foreground: oklch(0.21 0.01 250);
+
+  /* États : toujours accompagnés d'une icône et d'un texte (daltonisme). */
+  --destructive: oklch(0.55 0.2 25);
+  --success: oklch(0.52 0.13 160);
+  --warning: oklch(0.55 0.13 70);
+  --info: oklch(0.52 0.14 250);
+
+  --chart-1: oklch(0.5 0.085 200);
+  --chart-2: oklch(0.8 0.15 75);
+  --chart-3: oklch(0.52 0.14 250);
+  --chart-4: oklch(0.52 0.13 160);
+  --chart-5: oklch(0.55 0.2 25);
+
+  --sidebar: oklch(0.985 0.004 250);
+  --sidebar-foreground: oklch(0.16 0.01 250);
+  --sidebar-primary: oklch(0.5 0.085 200);
+  --sidebar-primary-foreground: oklch(0.985 0.004 250);
+  --sidebar-accent: oklch(0.96 0.02 200);
+  --sidebar-accent-foreground: oklch(0.21 0.01 250);
+  --sidebar-border: oklch(0.922 0.004 250);
+  --sidebar-ring: oklch(0.5 0.085 200);
 }
 
 :root.dark {
   color-scheme: dark;
 
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --background: oklch(0.16 0.008 250);
+  --foreground: oklch(0.967 0.004 250);
+  --card: oklch(0.21 0.01 250);
+  --card-foreground: oklch(0.967 0.004 250);
+  --popover: oklch(0.21 0.01 250);
+  --popover-foreground: oklch(0.967 0.004 250);
+  --secondary: oklch(0.27 0.01 250);
+  --secondary-foreground: oklch(0.967 0.004 250);
+  --muted: oklch(0.27 0.01 250);
+  --muted-foreground: oklch(0.74 0.01 250);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.985 0 0);
-  --sidebar-primary-foreground: oklch(0.205 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --input: oklch(0.55 0.01 250);
+
+  --primary: oklch(0.77 0.115 195);
+  --primary-foreground: oklch(0.16 0.008 250);
+  --accent: oklch(0.3 0.04 200);
+  --accent-foreground: oklch(0.967 0.004 250);
+  --ring: oklch(0.77 0.115 195);
+
+  --highlight: oklch(0.8 0.15 75);
+  --highlight-foreground: oklch(0.16 0.008 250);
+
+  --destructive: oklch(0.74 0.18 25);
+  --success: oklch(0.74 0.11 160);
+  --warning: oklch(0.77 0.11 70);
+  --info: oklch(0.74 0.12 250);
+
+  --chart-1: oklch(0.77 0.115 195);
+  --chart-2: oklch(0.8 0.15 75);
+  --chart-3: oklch(0.74 0.12 250);
+  --chart-4: oklch(0.74 0.11 160);
+  --chart-5: oklch(0.74 0.18 25);
+
+  --sidebar: oklch(0.21 0.01 250);
+  --sidebar-foreground: oklch(0.967 0.004 250);
+  --sidebar-primary: oklch(0.77 0.115 195);
+  --sidebar-primary-foreground: oklch(0.16 0.008 250);
+  --sidebar-accent: oklch(0.3 0.04 200);
+  --sidebar-accent-foreground: oklch(0.967 0.004 250);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.77 0.115 195);
+}
+
+/* Jetons propres à ListenIn, exposés comme couleurs Tailwind (bg-success, text-info…). */
+@theme inline {
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
 }
 
 @layer base {

@@ -76,6 +76,8 @@ jobs:
           fi
       - run: npm run format:check
       - run: npm run lint
+      - name: Vérifier les contrastes des couleurs (WCAG 2.2, ADR 0017)
+        run: npm run theme:check
       - run: npm test -- --watch=false
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
