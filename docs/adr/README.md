@@ -17,6 +17,8 @@ Une décision notable, une page. Les ADR forment un **journal en ajout seulement
 | [0011](0011-instruments-et-genres.md) | Instruments et genres en listes fermées | Acceptée |
 | [0012](0012-fichiers-audio.md) | Fichiers audio : formats, limites et forme d'onde | Acceptée |
 | [0013](0013-pagination-par-curseur.md) | Pagination par curseur pour les fils | Acceptée |
+| [0014](0014-reactions-et-commentaires.md) | Likes et commentaires sur les pistes | Acceptée |
+| [0015](0015-messagerie.md) | Messagerie entre membres | Acceptée |
 
 ## Modèle (MADR « minimal »)
 

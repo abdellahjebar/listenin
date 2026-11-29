@@ -17,6 +17,7 @@
 - **HTTPS** obligatoire (le cookie de session est `Secure`) et `APP_ORIGIN` égal à l'adresse publique.
 - **MongoDB authentifié** : la base locale de `compose.yaml` n'a pas de mot de passe parce que son port n'est pas exposé ; en production, un utilisateur dédié et un mot de passe en secret.
 - `TRUST_PROXY` égal au nombre réel de proxys (hébergeur + nginx), sinon les limites de tentatives peuvent être contournées ou partagées.
+- **HTTP/2** devant l'application, et pour le flux d'événements (`/api/events`) : pas de mise en mémoire tampon (`X-Accel-Buffering: no`), délai de lecture du proxy supérieur au signal de vie de 25 secondes, pas de compression (ADR 0015).
 
 ## Décisions reportées
 | Sujet | À décider quand |

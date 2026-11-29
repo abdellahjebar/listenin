@@ -1,6 +1,6 @@
 # Matrice d'autorisation
 
-Qui peut faire quoi au palier 1. Chaque ligne devient au moins un **test d'API**, refus compris. Vocabulaire : [DOMAIN.md](DOMAIN.md).
+Qui peut faire quoi au palier 1 et pour les échanges (likes, commentaires, messagerie : ADR 0014 et 0015). Chaque ligne devient au moins un **test d'API**, refus compris. Vocabulaire : [DOMAIN.md](DOMAIN.md).
 
 ## Politique de réponse
 
@@ -10,15 +10,17 @@ Qui peut faire quoi au palier 1. Chaque ligne devient au moins un **test d'API**
 | Ressource qui n'existe pas | **404** |
 | Ressource d'un autre membre que l'on n'a pas le droit de voir (piste privée) | **404** : refus **sans révéler** qu'elle existe |
 | Modification ou suppression de la piste d'un autre, même visible | **404**, pour une règle unique sur les pistes des autres |
+| Commentaire d'un autre, sur la piste d'un autre ; conversation dont on n'est pas participant ; membre qui nous a bloqués | **404**, même règle |
 | Données invalides | **400**, avec le champ en erreur |
-| Trop de tentatives (connexion, inscription) | **429**, message neutre (ADR 0006) |
+| Action que l'état interdit (deuxième message d'une demande non acceptée) | **409** |
+| Trop de tentatives (connexion, inscription, dépôts, commentaires, messages) | **429**, message neutre (ADR 0006, 0012, 0014, 0015) |
 | Requête qui modifie des données sans l'en-tête `Origin` de ListenIn (requête forgée, SEC-10) | **403** |
 
 Une seule règle à retenir : **ce qu'on n'a pas le droit de toucher n'existe pas pour nous.** Le code 403 ne sert donc **jamais** à refuser l'accès à une ressource ; il est réservé aux requêtes d'une origine étrangère, refusées avant tout examen des droits.
 
 ## Matrice
 
-V = visiteur, M = membre (pas propriétaire), P = propriétaire. ✅ autorisé, ❌ refusé (code entre parenthèses).
+V = visiteur, M = membre (pas propriétaire), P = propriétaire. Pour un commentaire, P est son auteur **ou** le propriétaire de la piste ; pour une conversation, P est un participant. ✅ autorisé, ❌ refusé (code entre parenthèses).
 
 | N° | Action | V | M | P | Story |
 |---|---|---|---|---|---|
@@ -39,9 +41,23 @@ V = visiteur, M = membre (pas propriétaire), P = propriétaire. ✅ autorisé, 
 | A15 | Parcourir « Découvrir » (pistes *membres* seulement) | ❌ (401) | ✅ | ✅ | 10 |
 | A16 | Chercher des musiciens | ❌ (401) | ✅ | ✅ | 11 |
 | A17 | Chercher des pistes (pistes *membres* seulement, même pour le propriétaire) | ❌ (401) | ✅ | ✅ | 12 |
-| A18 | Signaler une piste *membres* (une fois) | ❌ (401) | ✅ | ❌ (400) | 13 |
-| A19 | Signaler une piste *privée* | ❌ (401) | ❌ (404) | ❌ (400) | 13 |
-| A20 | Savoir qu'une piste est signalée, ou par qui | ❌ | ❌ | ❌ | 13 |
+| A18 | Signaler un contenu que l'on peut voir : piste *membres*, commentaire, message reçu (une fois) | ❌ (401) | ✅ | ❌ (400, son propre contenu) | 13 |
+| A19 | Signaler une piste *privée*, ou un contenu que l'on ne peut pas voir | ❌ (401) | ❌ (404) | ❌ (400) | 13 |
+| A20 | Savoir qu'un contenu est signalé, ou par qui | ❌ | ❌ | ❌ | 13 |
+| A21 | Aimer une piste *membres*, retirer son like (sans effet s'il est déjà fait) | ❌ (401) | ✅ | ✅ | 14 |
+| A22 | Aimer une piste *privée* | ❌ (401) | ❌ (404) | ✅ | 14 |
+| A23 | Lire les commentaires d'une piste *membres* | ❌ (401) | ✅ | ✅ | 15 |
+| A24 | Commenter une piste *membres* | ❌ (401) | ✅ | ✅ | 15 |
+| A25 | Lire ou écrire les commentaires d'une piste *privée* | ❌ (401) | ❌ (404) | ✅ | 15 |
+| A26 | Supprimer un commentaire | ❌ (401) | ❌ (404) | ✅ | 15 |
+| A27 | Écrire à un membre : ouvre une demande, ou écrit dans la conversation existante | ❌ (401) | ✅ | – | 16 |
+| A28 | S'écrire à soi-même | – | – | ❌ (400) | 16 |
+| A29 | Envoyer un deuxième message dans une demande pas encore acceptée | ❌ (401) | – | ❌ (409) | 16 |
+| A30 | Lire une conversation, y répondre | ❌ (401) | ❌ (404) | ✅ | 16 |
+| A31 | Accepter ou ignorer une demande (son destinataire seulement) | ❌ (401) | ❌ (404) | ✅ | 16 |
+| A32 | Bloquer ou débloquer un membre | ❌ (401) | ✅ | – | 16 |
+| A33 | Écrire à un membre qui nous a bloqués | ❌ (401) | ❌ (404) | – | 16 |
+| A34 | Recevoir le flux d'événements (ses propres conversations seulement) | ❌ (401) | ✅ | ✅ | 16 |
 
 ## Règles de filtrage
 
@@ -51,10 +67,14 @@ Au-delà des droits sur une action, ce que **contiennent** les réponses :
 - **F2.** Les listes de « Découvrir » et de recherche ne contiennent **jamais** de piste privée, y compris pour leur propriétaire.
 - **F3.** Aucune réponse à un membre autre que le propriétaire ne contient l'attestation ni les signalements d'une piste.
 - **F4.** Un message de connexion refusée est **identique** pour une adresse inconnue et pour un mauvais mot de passe.
+- **F5.** Les likes et les commentaires d'une piste *privée*, compteurs compris, ne figurent dans aucune réponse à un autre membre.
+- **F6.** `likedByMe` ne concerne que le membre qui demande ; aucune réponse ne dit qui a aimé une piste.
+- **F7.** Le flux d'événements d'un membre ne contient que les conversations dont il est participant.
+- **F8.** L'expéditeur d'une demande ignorée, ou un membre bloqué, ne voit **aucune différence** dans les réponses qu'il reçoit.
 
 ## Tests à écrire
 
-Pour chaque ligne A1 à A20 : un test par cas ✅ et un test par cas ❌, plus un test par règle F1 à F4. Les tests nomment la ligne qu'ils couvrent (par exemple `A14 : un membre ne peut pas écouter la piste privée d'un autre (404)`), pour que la matrice reste la table de couverture.
+Pour chaque ligne A1 à A34 : un test par cas ✅ et un test par cas ❌, plus un test par règle F1 à F8. Les lignes A21 à A34 s'écrivent avec leur tranche. Les tests nomment la ligne qu'ils couvrent (par exemple `A14 : un membre ne peut pas écouter la piste privée d'un autre (404)`), pour que la matrice reste la table de couverture.
 
 ## Points tranchés ailleurs
 
