@@ -73,3 +73,7 @@ Option retenue : **Spartan**, parce qu'il couvre les besoins des tranches à ven
 - Un défaut d'accessibilité de Spartan qui bloque un écran : combler avec Angular Aria ou ng-primitives pour ce composant.
 - Spartan n'est plus maintenu ou ne suit plus Angular.
 - Un composant lourd absent des bibliothèques libres (éditeur riche, agenda complet) : l'évaluer à part, isolé derrière un composant de ListenIn.
+
+## Mise à jour du 30 novembre 2026 : couleurs
+
+Les couleurs provisoires (base « neutral ») sont remplacées par celles de l'[ADR 0017](0017-couleurs.md) : marque sarcelle, neutres froids, accent ambre. Comme prévu, seuls les jetons de `styles.css` changent.

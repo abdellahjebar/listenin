@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
+    "theme:check": "node scripts/check-contrast.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "api:types": "openapi-typescript ../backend/openapi.yaml --output src/app/core/api/schema.d.ts && prettier --write src/app/core/api/schema.d.ts"
