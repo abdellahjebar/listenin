@@ -15,6 +15,7 @@ Une décision notable, une page. Les ADR forment un **journal en ajout seulement
 | [0009](0009-versionnage-et-publication.md) | Versionnage et publication (remplace le point 5 de 0004) | Acceptée |
 | [0010](0010-base-interface-spartan.md) | Base d'interface avec Spartan et Tailwind v4 | Acceptée |
 | [0011](0011-instruments-et-genres.md) | Instruments et genres en listes fermées | Acceptée |
+| [0012](0012-fichiers-audio.md) | Fichiers audio : formats, limites et forme d'onde | Acceptée |
 
 ## Modèle (MADR « minimal »)
 

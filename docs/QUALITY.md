@@ -15,7 +15,7 @@ Chaque exigence a une **vérification**. Une exigence qu'on ne sait pas vérifie
 | SEC-3 | Toute entrée est **validée à la frontière** HTTP par un schéma ; une entrée invalide reçoit 400 et ne touche pas aux données | tests |
 | SEC-4 | Le secret de session **n'est pas lisible** par le JavaScript de la page : cookie `HttpOnly`, `Secure`, `SameSite=Strict` (ADR 0006) | test des en-têtes de réponse |
 | SEC-5 | Les tentatives de connexion et d'inscription sont **limitées** ; au-delà, 429. Seuils dans l'ADR 0006 | test |
-| SEC-6 | Un fichier audio est vérifié par son **contenu**, pas seulement par son extension ; sa taille est plafonnée ; il n'est jamais servi par une adresse publique devinable, et son accès suit les droits de sa piste (A13, A14) | tests |
+| SEC-6 | Un fichier audio est vérifié par son **contenu**, pas seulement par son extension : MP3 ou AAC seulement ; au plus **50 Mo** et **15 minutes** ; au plus **20 dépôts par jour** et par membre (429) (ADR 0012). Il n'est jamais servi par une adresse publique devinable, et son accès suit les droits de sa piste (A13, A14) | tests |
 | SEC-7 | Les réponses portent les **en-têtes de sécurité** (helmet côté API, en-têtes nginx côté frontend) | test (déjà en place pour l'API) |
 | SEC-8 | Aucun secret dans le dépôt ; aucune dépendance de production avec une faille **haute** ou **critique** connue | CI : `npm audit` (en place) |
 | SEC-9 | Les journaux ne contiennent ni mot de passe, ni en-tête `Authorization`, ni cookie | test du masquage (en place) + revue |

@@ -69,4 +69,4 @@ Un essai avec de vrais musiciens est le critère du palier suivant : il suppose 
 
 ## Questions ouvertes
 - ~~Instruments et genres : liste fermée ou saisie libre ?~~ Listes fermées, voir l'[ADR 0011](adr/0011-instruments-et-genres.md).
-- Formats audio, taille et durée maximales : à décider à la tranche « portfolio » (le stockage est choisi : ADR 0005).
+- ~~Formats audio, taille et durée maximales ?~~ MP3 et AAC, 50 Mo, 15 minutes, voir l'[ADR 0012](adr/0012-fichiers-audio.md).
