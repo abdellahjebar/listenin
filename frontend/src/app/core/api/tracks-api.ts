@@ -6,11 +6,14 @@ import type { components } from './schema';
 export type Track = components['schemas']['Track'];
 export type TrackPage = components['schemas']['TrackPage'];
 export type TrackUpdate = components['schemas']['TrackUpdate'];
+export type DiscoverPage = components['schemas']['DiscoverPage'];
+export type DiscoverItem = DiscoverPage['items'][number];
 
 export interface TrackUpload {
   title: string;
   role: string;
   credits: string;
+  caption: string;
   peaks: number[] | null;
   file: File;
 }
@@ -35,6 +38,7 @@ export class TracksApi {
     body.set('title', upload.title);
     body.set('role', upload.role);
     body.set('credits', upload.credits);
+    body.set('caption', upload.caption);
     body.set('attestation', 'true');
     if (upload.peaks) {
       body.set('peaks', JSON.stringify(upload.peaks));
@@ -55,6 +59,18 @@ export class TracksApi {
   /** Supprime une de mes pistes et son fichier (A11). */
   remove(trackId: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`/api/tracks/${trackId}`));
+  }
+
+  /**
+   * « Découvrir » : les pistes *membres* de tous, les plus récentes d'abord (story 10). Pour la
+   * suite, renvoyer le `nextCursor` reçu (ADR 0013).
+   */
+  discover(before: string | null = null, limit = 20): Promise<DiscoverPage> {
+    let params = new HttpParams().set('limit', limit);
+    if (before) {
+      params = params.set('before', before);
+    }
+    return firstValueFrom(this.http.get<DiscoverPage>('/api/tracks/discover', { params }));
   }
 
   /** Les pistes *membres* d'un musicien (F1 : jamais ses pistes privées). */

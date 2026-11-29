@@ -83,6 +83,7 @@ describe('TrackEditForm (modifier une piste, A10)', () => {
       title: 'Blues du mardi',
       role: 'bass-guitar',
       credits: 'Piano : Nina',
+      caption: '',
     });
     req.flush({ ...TRACK, title: 'Blues du mardi' });
     await settle();

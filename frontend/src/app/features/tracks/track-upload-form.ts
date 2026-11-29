@@ -216,7 +216,12 @@ const formatSize = (bytes: number) =>
           }
         }
 
-        <app-track-fields [title]="form.title" [role]="form.role" [credits]="form.credits" />
+        <app-track-fields
+          [title]="form.title"
+          [role]="form.role"
+          [credits]="form.credits"
+          [caption]="form.caption"
+        />
 
         <hlm-field orientation="horizontal">
           <hlm-checkbox inputId="track-attestation" [formField]="form.attestation" />
@@ -290,6 +295,7 @@ export class TrackUploadForm {
     title: '',
     role: null,
     credits: '',
+    caption: '',
     attestation: false,
   });
 
@@ -413,6 +419,7 @@ export class TrackUploadForm {
           title: value.title.trim(),
           role: value.role ?? '',
           credits: value.credits.trim(),
+          caption: value.caption.trim(),
           peaks: this.analysis()?.peaks ?? null,
           file,
         })
@@ -453,6 +460,7 @@ export class TrackUploadForm {
         role: field.role,
         credits: field.credits,
         attestation: field.attestation,
+        caption: field.caption,
       };
       const errors = failure.details.flatMap((detail) => {
         const target = fields[detail.target];
