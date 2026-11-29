@@ -37,7 +37,7 @@ const list = (cookie: string | undefined, trackId: string, query = '') => {
   const req = request(app).get(url(trackId) + query);
   return cookie ? req.set('Cookie', cookie) : req;
 };
-const post = (cookie: string, trackId: string, body: unknown) =>
+const post = (cookie: string, trackId: string, body: object) =>
   request(app).post(url(trackId)).set('Origin', TEST_ORIGIN).set('Cookie', cookie).send(body);
 const remove = (cookie: string, trackId: string, commentId: string) =>
   request(app)
