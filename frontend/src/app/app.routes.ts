@@ -46,6 +46,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/profile/welcome-page'),
       },
       {
+        path: 'mes-pistes',
+        title: 'Mes pistes · ListenIn',
+        loadComponent: () => import('./features/tracks/my-tracks-page'),
+      },
+      {
         path: 'musiciens/:id',
         title: "Profil d'un musicien · ListenIn",
         canActivate: [notSelfGuard],
