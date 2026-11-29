@@ -17,7 +17,8 @@ Un musicien y présente ce qu'il a joué, et on l'**écoute** avant de l'engager
 7. [Méthode de travail](#méthode-de-travail)
 8. [Feuille de route](#feuille-de-route)
 9. [Documentation](#documentation)
-10. [Licence](#licence)
+10. [Sécurité](#sécurité)
+11. [Licence](#licence)
 
 ## Architecture
 
@@ -150,6 +151,10 @@ Dependabot propose chaque semaine les mises à jour des dépendances npm, des im
 - [docs/adr/](docs/adr/) : décisions d'architecture
 - [docs/METHODOLOGIE.md](docs/METHODOLOGIE.md) : méthodes de documentation et de décision étudiées
 - [REPORT.md](REPORT.md) : rapport d'avancement
+
+## Sécurité
+
+Une faille se signale **en privé**, jamais par un ticket public : voir [SECURITY.md](SECURITY.md).
 
 ## Licence
 
