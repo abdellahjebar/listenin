@@ -2267,7 +2267,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description La piste est aimée. */
+      /** @description La publication est aimée. */
       204: {
         headers: {
           [name: string]: unknown;
