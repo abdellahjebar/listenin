@@ -96,7 +96,7 @@ C a été écartée pour le palier 1 : audiowaveform (BBC) est sous GPL 3, natif
 
 - Le navigateur décode le fichier **une fois**, à 8 kHz (`decodeAudioData` rééchantillonne au taux du contexte) : environ 60 Mo de mémoire pour 15 minutes au lieu de plus de 300 Mo, ce qui évite les fermetures d'onglet connues sur iOS.
 - Il envoie **1 000 pics**, des nombres entre 0 et 1 arrondis au centième (environ 6 Ko), avec la piste. La documentation de wavesurfer.js juge 1 000 à 2 000 points suffisants.
-- À l'écoute, wavesurfer.js lit l'audio par une balise `<audio>` et dessine l'onde à partir des pics, sans décoder.
+- À l'écoute, une balise `<audio>` lit le son en flux, et l'onde est dessinée à partir des pics, sans décoder (voir la mise à jour du 29 novembre ci-dessous).
 - Pics absents (décodage impossible sur l'appareil) : la piste est acceptée, le lecteur montre une barre de progression.
 - Le serveur ne vérifie que la **forme** des pics. Au pire, un propriétaire fausse l'onde de son propre morceau.
 
@@ -117,6 +117,10 @@ C a été écartée pour le palier 1 : audiowaveform (BBC) est sous GPL 3, natif
 * Pas de format sans perte : un musicien qui n'a qu'un WAV doit le convertir avant de déposer.
 * Les pics dépendent de l'appareil qui dépose ; un appareil faible peut ne pas les produire.
 * Un morceau de plus de 15 minutes est refusé.
+
+## Mise à jour du 29 novembre 2026 : dessin de l'onde
+
+wavesurfer.js était prévu pour dessiner l'onde. Le lecteur (#82) porte à la place le composant Waveform d'audiocn (MIT) : il dessine sur un canvas à partir d'une liste de pics fournie en entrée, avec un curseur accessible au clavier, ce qui correspond exactement aux pics de cette décision. Une dépendance de moins, des couleurs tirées des jetons du thème. Le bloc Music Player d'audiocn décode le fichier pour obtenir ses pics : cette partie n'est pas reprise. La décision elle-même (pics calculés au dépôt par le navigateur, barre simple en secours) ne change pas.
 
 ## Déclencheurs de révision
 
