@@ -10,6 +10,8 @@ export interface TrackDocument {
   /** Code de la liste fermée des instruments (ADR 0011), vérifié contre le contrat. */
   role: string;
   credits: string;
+  /** Ce que le musicien dit en partageant la piste ; chaîne vide si aucune. */
+  caption: string;
   visibility: Visibility;
   audio: {
     fileId: mongoose.Types.ObjectId;
@@ -30,6 +32,7 @@ const trackSchema = new mongoose.Schema<TrackDocument>(
     title: { type: String, required: true, trim: true, minlength: 1, maxlength: 120 },
     role: { type: String, required: true },
     credits: { type: String, default: '', trim: true, maxlength: 500 },
+    caption: { type: String, default: '', trim: true, maxlength: 280 },
     // Privée à sa création (invariant 1).
     visibility: { type: String, enum: ['private', 'members'], default: 'private' },
     audio: {
@@ -45,6 +48,7 @@ const trackSchema = new mongoose.Schema<TrackDocument>(
 
 // « Mes pistes » (story 7) et, plus tard, « Découvrir » (story 10) : les plus récentes d'abord.
 trackSchema.index({ ownerId: 1, createdAt: -1 });
-trackSchema.index({ visibility: 1, createdAt: -1 });
+// « Découvrir » : filtre sur la visibilité, ordre par date puis identifiant (ADR 0013, PERF-2).
+trackSchema.index({ visibility: 1, createdAt: -1, _id: -1 });
 
 export const TrackModel = mongoose.model<TrackDocument>('Track', trackSchema);
