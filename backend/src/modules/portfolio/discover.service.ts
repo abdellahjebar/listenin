@@ -3,6 +3,7 @@ import { mongoose } from '../../database.js';
 import { ApiError } from '../../middleware/errors.js';
 import { findMusicians } from '../profile/index.js';
 import { TrackModel, type TrackDocument } from './track.model.js';
+import { forViewer } from './reactions.js';
 import { toView } from './tracks.service.js';
 
 export type DiscoverPage = components['schemas']['DiscoverPage'];
@@ -32,6 +33,7 @@ function decodeCursor(raw: string): Cursor {
  * commence strictement après la dernière piste reçue, quoi qu'il arrive entre-temps.
  */
 export async function discoverTracks(options: {
+  viewerId: mongoose.Types.ObjectId;
   before?: string;
   limit: number;
 }): Promise<DiscoverPage> {
@@ -54,22 +56,31 @@ export async function discoverTracks(options: {
   const last = tracks.at(-1);
 
   return {
-    items: await withMusicians(tracks),
+    items: await withMusicians(options.viewerId, tracks),
     nextCursor: found.length > options.limit && last ? encodeCursor(last) : null,
   };
 }
 
 type Item = DiscoverPage['items'][number];
 
-/** Chaque piste avec son musicien, lus en une seule requête par l'interface du Profil (MAI-3). */
-export async function withMusicians(tracks: TrackDocument[]): Promise<Item[]> {
+/**
+ * Chaque piste, telle que ce membre la voit, avec son musicien lu par l'interface du Profil
+ * (MAI-3). Une requête pour les musiciens, une pour les likes, quelle que soit la page.
+ */
+export async function withMusicians(
+  viewerId: mongoose.Types.ObjectId,
+  tracks: TrackDocument[],
+): Promise<Item[]> {
   const owners = [...new Set(tracks.map((track) => track.ownerId.toString()))];
-  const musicians = await findMusicians(owners.map((id) => new mongoose.Types.ObjectId(id)));
-  return tracks.map((track) => {
+  const [musicians, views] = await Promise.all([
+    findMusicians(owners.map((id) => new mongoose.Types.ObjectId(id))),
+    forViewer(viewerId, tracks.map(toView)),
+  ]);
+  return tracks.map((track, index) => {
     const memberId = track.ownerId.toString();
     const musician = musicians.get(memberId);
     return {
-      track: toView(track),
+      track: views[index]!,
       musician: {
         memberId,
         name: musician?.name ?? '',

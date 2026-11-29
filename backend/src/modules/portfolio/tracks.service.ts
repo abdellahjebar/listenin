@@ -3,10 +3,12 @@ import { z } from 'zod';
 import { contractEnum } from '../../api/contract.js';
 import type { components } from '../../api/schema.js';
 import type { mongoose } from '../../database.js';
+import { publish } from '../../events.js';
 import { ApiError } from '../../middleware/errors.js';
 import { AttestationModel } from './attestation.model.js';
 import { checkAudio } from './audio-check.js';
 import { audioStorage } from './audio-storage.js';
+import { forViewer } from './reactions.js';
 import { TrackModel, type TrackDocument } from './track.model.js';
 import { receiveUpload, type FieldProblem } from './upload.js';
 
@@ -14,7 +16,10 @@ export type TrackView = components['schemas']['Track'];
 
 const PEAKS = 1000;
 
-/** La piste telle que le contrat la décrit ; l'attestation n'y figure jamais (F3). */
+/**
+ * La piste telle que le contrat la décrit ; l'attestation n'y figure jamais (F3). `likedByMe`
+ * dépend de qui regarde : forViewer le remplit.
+ */
 export function toView(track: TrackDocument): TrackView {
   return {
     id: track._id.toString(),
@@ -26,6 +31,8 @@ export function toView(track: TrackDocument): TrackView {
     visibility: track.visibility,
     durationSeconds: track.audio.durationSeconds,
     peaks: track.peaks,
+    likeCount: track.likeCount ?? 0,
+    likedByMe: false,
     createdAt: track.createdAt.toISOString(),
   };
 }
@@ -161,6 +168,7 @@ export interface Paging {
 const notFound = () => new ApiError(404, 'NotFound', 'Ressource inconnue');
 
 async function pageOf(
+  viewerId: mongoose.Types.ObjectId,
   filter: mongoose.mongo.Filter<TrackDocument>,
   { page, pageSize }: Paging,
 ): Promise<TrackPage> {
@@ -172,7 +180,7 @@ async function pageOf(
       .lean(),
     TrackModel.countDocuments(filter),
   ]);
-  return { items: tracks.map(toView), page, pageSize, total };
+  return { items: await forViewer(viewerId, tracks.map(toView)), page, pageSize, total };
 }
 
 /** Mes pistes, privées comprises (A9). */
@@ -180,7 +188,7 @@ export function listOwnTracks(
   ownerId: mongoose.Types.ObjectId,
   paging: Paging,
 ): Promise<TrackPage> {
-  return pageOf({ ownerId }, paging);
+  return pageOf(ownerId, { ownerId }, paging);
 }
 
 /**
@@ -188,10 +196,11 @@ export function listOwnTracks(
  * est appliqué ici, par le Portfolio, jamais par l'appelant (DOMAIN.md).
  */
 export function listMemberTracks(
+  viewerId: mongoose.Types.ObjectId,
   memberId: mongoose.Types.ObjectId,
   paging: Paging,
 ): Promise<TrackPage> {
-  return pageOf({ ownerId: memberId, visibility: 'members' }, paging);
+  return pageOf(viewerId, { ownerId: memberId, visibility: 'members' }, paging);
 }
 
 /**
@@ -213,7 +222,8 @@ export async function getTrack(
   viewerId: mongoose.Types.ObjectId,
   trackId: string,
 ): Promise<TrackView> {
-  return toView(await findVisible(viewerId, trackId));
+  const [view] = await forViewer(viewerId, [toView(await findVisible(viewerId, trackId))]);
+  return view!;
 }
 
 /**
@@ -233,13 +243,15 @@ export async function updateOwnTrack(
   if (!track) {
     throw notFound();
   }
-  return toView(track);
+  const [view] = await forViewer(ownerId, [toView(track)]);
+  return view!;
 }
 
 /**
  * Supprime une de mes pistes, puis son fichier (A11, invariant 3). La piste disparaît d'abord :
  * plus personne ne la voit. Si le fichier résiste, l'échec est journalisé pour être rattrapé
- * (FIA-2). L'attestation est conservée comme preuve.
+ * (FIA-2). L'attestation est conservée comme preuve. Les modules qui en dépendent (likes) sont
+ * prévenus par l'événement TrackDeleted (invariant 10).
  */
 export async function deleteOwnTrack(
   ownerId: mongoose.Types.ObjectId,
@@ -254,6 +266,7 @@ export async function deleteOwnTrack(
   await audioStorage.current.remove(fileId).catch((error: unknown) => {
     log.error({ err: error, fileId }, 'Fichier audio orphelin');
   });
+  await publish('TrackDeleted', { trackId: track._id }, log);
 }
 
 export interface TrackAudio {

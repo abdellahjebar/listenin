@@ -8,6 +8,8 @@ import { OPENAPI_SPEC_PATH } from './api/contract.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { requireSameOrigin } from './middleware/origin.js';
 import { createAccountsRouter, createSessionsRouter } from './modules/identity/index.js';
+import { createLikeRouter } from './modules/interactions/http.js';
+import { wireInteractions } from './modules/interactions/index.js';
 import {
   createMemberTracksRouter,
   createTracksRouter,
@@ -30,6 +32,7 @@ export interface AppOptions {
 /** Construit l'application sans ouvrir de port : le serveur réel et les tests l'utilisent tous deux. */
 export function createApp(logger: Logger, options: AppOptions): Express {
   const app = express();
+  wireInteractions();
   // Derrière nginx, req.ip devient l'adresse du visiteur, lue dans X-Forwarded-For.
   app.set('trust proxy', options.trustProxy ?? 0);
 
@@ -59,6 +62,7 @@ export function createApp(logger: Logger, options: AppOptions): Express {
   // Avant le routeur du profil : « /:memberId/tracks » appartient au Portfolio.
   app.use('/api/profiles/:memberId/tracks', createMemberTracksRouter());
   app.use('/api/profiles', createProfilesRouter());
+  app.use('/api/tracks/:trackId/like', createLikeRouter());
   app.use('/api/tracks', createTracksRouter());
 
   app.use(notFound);

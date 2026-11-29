@@ -4,7 +4,7 @@ Réseau professionnel pour musiciens : un **portfolio audio**, des **crédits**,
 
 Un musicien y présente ce qu'il a joué, et on l'**écoute** avant de l'engager.
 
-> **Statut : tranche « recherche » en cours.** L'API permet de s'inscrire, de se connecter, de gérer son profil de musicien, de déposer des pistes, de les gérer, de choisir qui les entend et de les écouter en flux, de parcourir le fil Découvrir, de chercher des musiciens et des morceaux (`/api/accounts`, `/api/sessions`, `/api/profiles`, `/api/tracks`) ; l'application propose l'inscription, la connexion et le profil (`/inscription`, `/connexion`, `/profil`, `/bienvenue`, `/musiciens/:id`, `/mes-pistes`, `/decouvrir`, `/recherche`). La qualité est automatisée (lint, tests, contrat OpenAPI, CI, images Docker). Les fonctionnalités arrivent par tranches, voir [la feuille de route](#feuille-de-route). Le produit n'est volontairement **pas déployé** pour l'instant.
+> **Statut : tranche « likes » en cours.** L'API permet de s'inscrire, de se connecter, de gérer son profil de musicien, de déposer des pistes, de les gérer, de choisir qui les entend et de les écouter en flux, de parcourir le fil Découvrir, de chercher des musiciens et des morceaux, d'aimer une piste (`/api/accounts`, `/api/sessions`, `/api/profiles`, `/api/tracks`) ; l'application propose l'inscription, la connexion et le profil (`/inscription`, `/connexion`, `/profil`, `/bienvenue`, `/musiciens/:id`, `/mes-pistes`, `/decouvrir`, `/recherche`). La qualité est automatisée (lint, tests, contrat OpenAPI, CI, images Docker). Les fonctionnalités arrivent par tranches, voir [la feuille de route](#feuille-de-route). Le produit n'est volontairement **pas déployé** pour l'instant.
 
 ## Sommaire
 
@@ -27,7 +27,7 @@ Navigateur ──► Frontend (Angular 22) ──► API (Express 5, TypeScript)
                                                     (données + fichiers audio dans GridFS)
 ```
 
-- **Monolithe modulaire** : un seul backend déployable, découpé par domaine (identité, profil, portfolio, découverte et recherche, confiance). Pas de microservices.
+- **Monolithe modulaire** : un seul backend déployable, découpé par domaine (identité, profil, portfolio, découverte et recherche, interactions, messagerie, confiance). Pas de microservices.
 - **Frontend** : composants standalone, Signals, routes chargées par fonctionnalité ; interface avec Spartan et Tailwind v4, thème clair et sombre selon le système (voir l'[ADR 0010](docs/adr/0010-base-interface-spartan.md)).
 - **Configuration** par variables d'environnement, validée au démarrage ; aucun secret dans le dépôt.
 - **Données** : MongoDB, fichiers audio compris (GridFS), voir l'[ADR 0005](docs/adr/0005-base-de-donnees-mongodb.md) ; accès avec Mongoose, voir l'[ADR 0008](docs/adr/0008-acces-mongodb-mongoose.md).
@@ -85,6 +85,8 @@ Ouvrir <http://localhost:4200> ; l'inscription est sur <http://localhost:4200/in
 cd backend
 npm run seed:demo
 ```
+
+**Recomptage des likes** : chaque piste garde son nombre de likes ; si une panne l'a faussé, `npm run likes:recount` (dans `backend/`, avec `MONGODB_URI`) le remet au nombre réel. En production : `node dist/tools/recount-likes-cli.js`.
 
 Compte de test : `test@listenin.dev` / `listenin-test-2026` ; les autres comptes (`jimi.leclerc@example.com`, `ada.lovelace@example.com`…) ont pour mot de passe `une phrase de passe assez longue`.
 
@@ -144,8 +146,9 @@ Dependabot propose chaque semaine les mises à jour des dépendances npm, des im
 1. **Socle** (fait) : dépôt, application vide, CI, images Docker.
 2. **Documentation produit et architecture** : fonctionnalités, interfaces, modèle de domaine, règles d'accès.
 3. **Tranches de valeur** : identité, profil musicien, portfolio public ou privé, page « Découvrir », recherche.
-4. **Réseau** : contacts et partage ciblé.
-5. **Durcissement et lancement** : sécurité, accessibilité, RGPD.
+4. **Échanges** (en cours) : likes, commentaires, messagerie (ADR 0014 et 0015) ; le signalement, obligatoire, avant toute ouverture au public.
+5. **Réseau** : contacts et partage ciblé.
+6. **Durcissement et lancement** : sécurité, accessibilité, RGPD.
 
 ## Documentation
 

@@ -16,6 +16,8 @@ const TRACK: Track = {
   visibility: 'private',
   durationSeconds: 30,
   peaks: null,
+  likeCount: 0,
+  likedByMe: false,
   createdAt: '2026-11-29T10:00:00.000Z',
 };
 
