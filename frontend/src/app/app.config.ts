@@ -3,11 +3,13 @@ import {
   ApplicationConfig,
   inject,
   provideAppInitializer,
+  provideEnvironmentInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { routes } from './app.routes';
+import { LiveEvents } from './core/live/live-events';
 import { SessionStore } from './core/session/session-store';
 
 export const appConfig: ApplicationConfig = {
@@ -20,5 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideSpartanHlm(),
     // Un membre déjà connecté le reste après un rechargement de la page.
     provideAppInitializer(() => inject(SessionStore).restore()),
+    // Flux d'événements en direct : s'ouvre et se ferme avec la session (ADR 0015).
+    provideEnvironmentInitializer(() => inject(LiveEvents)),
   ],
 };
