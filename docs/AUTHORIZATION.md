@@ -58,6 +58,10 @@ V = visiteur, M = membre (pas propriétaire), P = propriétaire. Pour un comment
 | A32 | Bloquer ou débloquer un membre | ❌ (401) | ✅ | – | 16 |
 | A33 | Écrire à un membre qui nous a bloqués | ❌ (401) | ❌ (404) | – | 16 |
 | A34 | Recevoir le flux d'événements (ses propres conversations seulement) | ❌ (401) | ✅ | ✅ | 16 |
+| A35 | Publier un texte | ❌ (401) | – | ✅ | 17 |
+| A36 | Lire les publications (fil, profil d'un membre) | ❌ (401) | ✅ | ✅ | 17 |
+| A37 | Modifier ou supprimer une publication (P : son auteur) | ❌ (401) | ❌ (404) | ✅ | 17 |
+| A38 | Aimer et commenter une publication ; en supprimer un commentaire (P : l'auteur du commentaire ou de la publication) | ❌ (401) | ✅ (supprimer : ❌ 404) | ✅ | 17 |
 
 ## Règles de filtrage
 
@@ -74,7 +78,7 @@ Au-delà des droits sur une action, ce que **contiennent** les réponses :
 
 ## Tests à écrire
 
-Pour chaque ligne A1 à A34 : un test par cas ✅ et un test par cas ❌, plus un test par règle F1 à F8. Les lignes A21 à A34 s'écrivent avec leur tranche. Les tests nomment la ligne qu'ils couvrent (par exemple `A14 : un membre ne peut pas écouter la piste privée d'un autre (404)`), pour que la matrice reste la table de couverture.
+Pour chaque ligne A1 à A38 : un test par cas ✅ et un test par cas ❌, plus un test par règle F1 à F8. Les lignes A21 à A38 s'écrivent avec leur tranche. Les tests nomment la ligne qu'ils couvrent (par exemple `A14 : un membre ne peut pas écouter la piste privée d'un autre (404)`), pour que la matrice reste la table de couverture.
 
 ## Points tranchés ailleurs
 
