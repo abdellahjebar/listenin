@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/session/guards';
 import { HomePage } from './features/home/home-page';
+import { notSelfGuard } from './features/musician/not-self.guard';
 
 export const routes: Routes = [
   // Pages des visiteurs : un membre connecté est envoyé sur « Découvrir ».
@@ -43,6 +44,12 @@ export const routes: Routes = [
         path: 'bienvenue',
         title: 'Complétez votre profil · ListenIn',
         loadComponent: () => import('./features/profile/welcome-page'),
+      },
+      {
+        path: 'musiciens/:id',
+        title: "Profil d'un musicien · ListenIn",
+        canActivate: [notSelfGuard],
+        loadComponent: () => import('./features/musician/musician-page'),
       },
     ],
   },

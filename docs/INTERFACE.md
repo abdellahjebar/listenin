@@ -25,7 +25,7 @@ Un composant n'est **installé** que dans la pull request de l'écran qui l'util
 | Mon profil | fiche (Avatar, **Badge**), **Skeleton** au chargement, état « profil vide » | fait (#66) |
 | Modifier mon profil | **Dialog** (mesurée : 532 px de haut dans une fenêtre de 657 px, pas de Sheet) ; Field, Input, **Combobox multiple avec recherche pendant la frappe** pour les instruments et les genres, **Textarea** avec compteur, **Sonner** « Profil enregistré » ; ouverte aussi par `/profil?modifier=1` | fait (#66) |
 | Complétez votre profil | `/bienvenue`, page entière après l'inscription, même formulaire, bouton « Plus tard » ; rappel sur Découvrir tant qu'aucun instrument n'est choisi | fait (#66) |
-| Profil d'un musicien | Avatar, Badge, **Skeleton**, état « introuvable », **Empty** sans bouton si aucune piste partagée (rien ne révèle les pistes privées, F1) | tranche Profil (#67) |
+| Profil d'un musicien | `/musiciens/:id` : même fiche que « Mon profil » (`app-profile-card`), sans bouton ; **Skeleton** ; **Empty** « introuvable » (404 ou identifiant mal formé) avec retour à Découvrir ; « Réessayer » en cas de panne ; section Morceaux en **Empty** sans bouton (rien ne révèle les pistes privées, F1) ; nom du musicien dans l'onglet ; son propre identifiant mène à `/profil` | fait (#67) |
 | Mon portfolio | liste de pistes, **Empty** (« Aucune piste pour l'instant », bouton « Déposer une piste ») | tranche Portfolio |
 | Déposer une piste | Dialog ; **Progress** (envoi du fichier), **Textarea** (crédits), Checkbox (attestation), **Sonner** | tranche Portfolio |
 | Lecteur audio | composant ListenIn : forme d'onde **wavesurfer.js**, **Slider** (volume), Button ; mise en page inspirée d'audiocn | tranche Portfolio |
