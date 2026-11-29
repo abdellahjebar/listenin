@@ -19,6 +19,7 @@ Une décision notable, une page. Les ADR forment un **journal en ajout seulement
 | [0013](0013-pagination-par-curseur.md) | Pagination par curseur pour les fils | Acceptée |
 | [0014](0014-reactions-et-commentaires.md) | Likes et commentaires sur les pistes | Acceptée |
 | [0015](0015-messagerie.md) | Messagerie entre membres | Acceptée |
+| [0016](0016-publications.md) | Publications de texte dans le fil | Acceptée |
 
 ## Modèle (MADR « minimal »)
 

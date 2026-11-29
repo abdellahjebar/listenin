@@ -140,3 +140,13 @@ Obligatoire pour tout hébergeur de contenus (DSA, article 16, ADR 0014). La pis
 - Étant donné un message reçu qui pose problème, alors le membre peut le signaler (story 13).
 - Étant donné un membre bloqué, alors il ne peut plus écrire à celui qui l'a bloqué.
 - Étant donné une conversation non lue, alors un indicateur le montre dans la navigation.
+
+## Publications (palier 2, ADR 0016)
+
+### 17. Publier un texte
+*En tant que membre, je veux publier un texte sans morceau, afin d'annoncer ce que je cherche ou ce que je prépare.*
+- Étant donné un texte de 1 à 1 000 caractères, quand un membre le publie, alors il apparaît en tête de « Découvrir » et sur son profil, visible de tous les membres.
+- Étant donné une de ses publications, alors son auteur peut la modifier (elle porte alors la mention « modifiée ») ou la supprimer ; personne d'autre.
+- Étant donné une publication, alors les membres peuvent l'aimer et la commenter comme une piste ; son auteur peut supprimer les commentaires.
+- Étant donné une publication supprimée, alors ses likes et ses commentaires disparaissent.
+- Étant donné plus de 10 publications dans la journée, alors la suivante est refusée avec un message neutre.

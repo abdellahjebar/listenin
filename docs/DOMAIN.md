@@ -10,7 +10,8 @@ Les domaines du palier 1 et des échanges (palier 2, ADR 0014 et 0015), leurs fr
 | **Profil** | Ce qu'un musicien dit de lui | Profil, Contact | 3, 4, 5 |
 | **Portfolio** | Les morceaux d'un musicien et qui peut les entendre | Piste, Fichier audio, Crédit, Attestation | 6, 7, 8, 9 |
 | **Découverte et recherche** | Trouver des musiciens et des pistes | rien : elle **lit** Profil et Portfolio | 10, 11, 12 |
-| **Interactions** | Réagir à une piste | Like, Commentaire | 14, 15 |
+| **Publications** | Ce qu'un membre publie sans morceau | Publication | 17 |
+| **Interactions** | Réagir à une piste ou à une publication | Like, Commentaire | 14, 15, 17 |
 | **Messagerie** | Conversations entre membres | Conversation, Message, Blocage | 16 |
 | **Confiance** | Alerter sur un contenu (piste, commentaire, message) | Signalement | 13 |
 
@@ -26,6 +27,9 @@ flowchart LR
     PR -- "profils (lecture)" --> DR[Découverte et recherche]
     PF -- "pistes « membres » (lecture)" --> DR
     PF -- "piste visible ? (lecture)" --> IN[Interactions]
+    ID -- "identifiant du membre" --> PB[Publications]
+    PB -- "publication visible ? (lecture)" --> IN
+    PB -- "publications (lecture)" --> DR
     ID -- "identifiant du membre" --> IN
     ID -- "identifiant du membre" --> MS[Messagerie]
     PF -- "piste signalée (référence)" --> CO
@@ -35,7 +39,7 @@ flowchart LR
 
 - **Identité** est en amont de tout : les autres domaines ne connaissent d'un membre que son **identifiant**, jamais son mot de passe ni sa session.
 - **Découverte et recherche** est en lecture seule et ne voit **que** des pistes de visibilité *membres*. C'est Portfolio qui applique ce filtre, pas l'appelant.
-- **Interactions** demande à Portfolio si le membre peut voir la piste ; elle n'applique pas elle-même les règles de visibilité. Le compteur de likes et de commentaires est rangé dans la piste, mais seul Portfolio l'écrit, à la demande d'Interactions (ADR 0014).
+- **Interactions** demande à Portfolio si le membre peut voir la piste ; elle n'applique pas elle-même les règles de visibilité. Le compteur de likes et de commentaires est rangé dans la piste, mais seul Portfolio l'écrit, à la demande d'Interactions (ADR 0014). Même règle pour une publication, avec le module Publications : un like ou un commentaire désigne sa cible par `{ type, id }` (ADR 0016).
 - **Confiance** ne fait que référencer une piste, un commentaire ou un message ; elle ne les modifie ni ne les supprime.
 
 ## Glossaire
@@ -52,10 +56,11 @@ flowchart LR
 | **Piste** | Un morceau déposé : titre, fichier audio, crédits, légende, visibilité. Appartient à un seul membre. |
 | **Fichier audio** | Le contenu sonore d'une piste. N'existe pas sans sa piste. |
 | **Crédit** | Ce que le propriétaire a joué sur la piste (rôle ou instrument), plus un texte libre pour les autres musiciens. |
-| **Légende** | Ce que le musicien dit en partageant la piste (« enregistré en live, je cherche un batteur »), 280 caractères au plus. Facultative. Les vraies publications, avec texte seul, viendront au palier 2 (#97). |
+| **Légende** | Ce que le musicien dit en partageant la piste (« enregistré en live, je cherche un batteur »), 280 caractères au plus. Facultative. Une publication de texte est un autre genre d'élément du fil (ADR 0016). |
 | **Visibilité** | *Privée* : propriétaire seulement. *Membres* : tous les membres. |
 | **Attestation** | Déclaration, faite à chaque dépôt, que le déposant détient les droits ou une autorisation. Enregistrée et conservée. |
-| **Like** | Un membre aime une piste qu'il peut voir. Au plus un par membre et par piste. |
+| **Publication** | Texte d'un membre, sans morceau (1 000 caractères au plus), visible de tous les membres. Modifiable par son auteur (« modifiée »), supprimable. |
+| **Like** | Un membre aime une piste ou une publication qu'il peut voir. Au plus un par membre et par contenu. |
 | **Commentaire** | Texte d'un membre sous une piste qu'il peut voir (1 000 caractères au plus). Supprimable par son auteur et par le propriétaire de la piste. |
 | **Conversation** | Échange de messages entre deux membres. À l'état *demande* tant que le destinataire ne l'a pas acceptée. |
 | **Demande de message** | Conversation ouverte par un membre et pas encore acceptée : son auteur n'y envoie qu'un message, sa destinataire l'accepte avant de répondre. Ignorée, elle reste récupérable. |
@@ -81,3 +86,5 @@ Règles toujours vraies, à vérifier par des tests :
 11. Deux membres ont **au plus une conversation** à deux.
 12. Tant qu'une demande de message n'est pas acceptée, l'expéditeur n'y a envoyé **qu'un message**.
 13. Un membre bloqué ne peut **ni écrire ni ouvrir** de conversation avec celui qui l'a bloqué.
+14. Une publication appartient à **un et un seul** membre, pour toute sa vie.
+15. Supprimer une publication supprime ses **likes et commentaires**.
