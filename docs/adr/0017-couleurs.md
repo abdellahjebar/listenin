@@ -83,3 +83,7 @@ B ressemble aux outils SaaS et se rapproche du bleu de LinkedIn et du violet de 
 ## Mise à jour du 30 novembre 2026 : couleur du logo
 
 Le logo (symbole « Li », généré avec Recraft d'après le prompt « question-réponse », puis nettoyé) est dessiné dans un **sarcelle profond**, plus foncé que la marque. Il est gardé tel quel, **réservé au logo** : jeton `--logo`, `oklch(0.318 0.052 207)` (`#053a40`, au plus près du `#073840` d'origine), 12,7:1 sur blanc ; en thème sombre, le sarcelle clair de la marque (`#42cbcb`). La note du i reste l'ambre `--highlight`. Les boutons, liens et états gardent le sarcelle `#007176`.
+
+## Mise à jour du 30 novembre 2026 : le logo prend la couleur de marque
+
+Le sarcelle profond réservé au logo est abandonné : le symbole prend la **couleur de marque** `#007176` (5,76:1 sur blanc), comme les boutons et les liens, pour une seule couleur d'identité. Le jeton `--logo` est gardé et vaut `var(--primary)` en clair comme en sombre (en sombre, le sarcelle clair `#42cbcb`, inchangé) : les composants n'ont pas à changer si le logo reprend un jour une teinte à lui. Les fichiers d'icône (`favicon.svg`, `favicon.ico`, `brand/listenin-symbol.svg`, icônes PNG du manifeste et d'Apple) sont régénérés dans cette couleur ; la note du i reste l'ambre `--highlight`.
