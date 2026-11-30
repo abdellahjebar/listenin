@@ -13,6 +13,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Règles et fichiers exclus : .markdownlint-cli2.jsonc (aussi utilisé en local).
+      - name: Vérifier le Markdown (markdownlint)
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: '**/*.md'
+      # Hors ligne : seulement les liens vers des fichiers du dépôt ; aucun site extérieur appelé.
+      - name: Vérifier les liens relatifs (lychee)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --offline --no-progress
+            --exclude-path node_modules --exclude-path frontend/libs
+            --exclude-path CHANGELOG.md
+            './**/*.md'
+          fail: true
+
   backend:
     name: Backend
     runs-on: ubuntu-latest
