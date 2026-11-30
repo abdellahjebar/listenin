@@ -146,6 +146,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/profiles/me/photo': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Changer sa photo de profil
+     * @description Remplace sa photo (A42, ADR 0020) ; l'ancienne est effacée. Le fichier est vérifié par
+     *     son **contenu** : JPEG, PNG ou WebP seulement, au plus 8 Mo, de 128 × 128 pixels à
+     *     40 mégapixels. Il est ré-encodé en carré (96, 256 et 512 px, WebP), sans aucune
+     *     métadonnée (position GPS comprise) ; le fichier reçu n'est jamais conservé. Au plus
+     *     20 changements par jour et par membre.
+     *
+     *     Le corps est lu par la route, hors du validateur du contrat : ses règles y sont
+     *     appliquées, avec les mêmes réponses.
+     */
+    put: operations['setProfilePhoto'];
+    post?: never;
+    /**
+     * Retirer sa photo de profil
+     * @description Efface sa photo (A42) ; les initiales la remplacent. Sans photo, ne fait rien.
+     */
+    delete: operations['removeProfilePhoto'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/profiles/{memberId}/photo/{photoVersion}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Voir la photo d'un membre
+     * @description Mêmes droits qu'un profil (A6) : réservé aux membres. L'adresse contient la version :
+     *     la réponse peut être gardée en cache un an. Une version périmée répond 404.
+     */
+    get: operations['getProfilePhoto'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/tracks': {
     parameters: {
       query?: never;
@@ -985,6 +1037,7 @@ export interface components {
     Musician: {
       memberId: components['schemas']['MemberId'];
       name: string;
+      photoVersion: components['schemas']['PhotoVersion'];
       city: string;
       instruments: components['schemas']['Instrument'][];
       genres: components['schemas']['Genre'][];
@@ -1089,6 +1142,7 @@ export interface components {
         memberId: components['schemas']['MemberId'];
         /** @description Nom du profil ; chaîne vide si le profil n'existe plus. */
         name: string;
+        photoVersion: components['schemas']['PhotoVersion'];
       };
       body: string;
       /** Format: date-time */
@@ -1112,6 +1166,15 @@ export interface components {
       memberId: components['schemas']['MemberId'];
       /** @description Nom du profil ; chaîne vide si le profil n'existe plus. */
       name: string;
+      photoVersion: components['schemas']['PhotoVersion'];
+    };
+    /**
+     * @description Version de la photo de profil (ADR 0020), ou null sans photo : l'image est à
+     *     `/api/profiles/{memberId}/photo/{photoVersion}`. Elle change à chaque nouvelle photo.
+     */
+    PhotoVersion: string | null;
+    PhotoUpdated: {
+      photoVersion: string;
     };
     /** @description Une conversation à deux, vue par l'un de ses participants (ADR 0015). */
     Conversation: {
@@ -1318,6 +1381,7 @@ export interface components {
     Profile: {
       memberId: components['schemas']['MemberId'];
       name: string;
+      photoVersion: components['schemas']['PhotoVersion'];
       instruments: components['schemas']['Instrument'][];
       genres: components['schemas']['Genre'][];
       city: string;
@@ -1364,6 +1428,7 @@ export interface components {
     Account: {
       id: string;
       name: string;
+      photoVersion: components['schemas']['PhotoVersion'];
       /**
        * Format: email
        * @description Enregistrée en minuscules.
@@ -1725,6 +1790,141 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Profile'];
+        };
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  setProfilePhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /** Format: binary */
+          photo: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Photo enregistrée ; sa nouvelle version. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PhotoUpdated'];
+        };
+      };
+      /** @description Champ manquant ou inattendu (code `ValidationError`), corps illisible (code `BadRequest`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      /** @description Profil à compléter (code `ProfileMissing`). */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      /** @description Fichier de plus de 8 Mo (code `PhotoTooLarge`). */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      /**
+       * @description Corps qui n'est pas en `multipart/form-data` (code `UnsupportedMediaType`), ou fichier
+       *     qui n'est ni JPEG, ni PNG, ni WebP (code `UnsupportedImageFormat`).
+       */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      /**
+       * @description Image illisible ou tronquée (code `UnreadableImage`), trop petite (code
+       *     `ImageTooSmall`, moins de 128 × 128) ou trop grande (code `ImageTooLarge`, plus de
+       *     40 mégapixels).
+       */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  removeProfilePhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Photo retirée. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  getProfilePhoto: {
+    parameters: {
+      query?: {
+        /** @description Côté du carré, en pixels. */
+        size?: 96 | 256 | 512;
+      };
+      header?: never;
+      path: {
+        memberId: components['schemas']['MemberId'];
+        photoVersion: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description La photo, en WebP. */
+      200: {
+        headers: {
+          'Cache-Control'?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          'image/webp': string;
         };
       };
       400: components['responses']['ValidationError'];
