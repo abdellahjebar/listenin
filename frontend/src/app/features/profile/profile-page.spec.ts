@@ -126,6 +126,20 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
     expect(result.violations).toEqual([]);
   });
 
+  it('photo (story 19) : un bouton nommé sur l’avatar ouvre la Dialog « Photo de profil »', async () => {
+    const { root } = await open('/profil', (req) => req.flush(PROFILE));
+
+    const camera = root.querySelector<HTMLButtonElement>(
+      'button[aria-label="Ajouter une photo de profil"]',
+    )!;
+    expect(camera).not.toBeNull();
+    camera.click();
+    await settle();
+
+    expect(dialog()?.querySelector('h2')?.textContent).toBe('Photo de profil');
+    expect(dialog()?.querySelector('app-photo-editor')).not.toBeNull();
+  });
+
   it('profil absent (404) : invitation à le compléter, nom de la session prérempli', async () => {
     const { root } = await open('/profil', (req) =>
       req.flush(
