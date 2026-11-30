@@ -26,8 +26,8 @@ describe('jeu de démonstration (npm run seed:demo)', () => {
 
   it('rend jouable le scénario de démonstration : une bassiste trouve un guitariste blues à Nice', async () => {
     const counts = await seedDemo(createLogger({ NODE_ENV: 'test', LOG_LEVEL: 'info' }));
-    expect(counts.musicians).toBe(11);
-    expect(counts.tracks).toBeGreaterThan(15);
+    expect(counts.musicians).toBe(20);
+    expect(counts.tracks).toBeGreaterThan(25);
 
     const app = createTestApp();
     const login = async (email: string, password: string) =>
