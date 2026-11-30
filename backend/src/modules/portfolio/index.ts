@@ -67,3 +67,17 @@ export async function resetCounts(
 export function useTrackReactions(reactions: TrackReactions): void {
   trackReactions.current = reactions;
 }
+
+/**
+ * Les pistes *membres* d'un musicien et leurs likes, pour les chiffres de son profil. Jamais les
+ * privées ni leur nombre (F1).
+ */
+export async function memberTrackStats(
+  memberId: mongoose.Types.ObjectId,
+): Promise<{ count: number; likes: number }> {
+  const [stats] = await TrackModel.aggregate<{ count: number; likes: number }>([
+    { $match: { ownerId: memberId, visibility: 'members' } },
+    { $group: { _id: null, count: { $sum: 1 }, likes: { $sum: '$likeCount' } } },
+  ]);
+  return { count: stats?.count ?? 0, likes: stats?.likes ?? 0 };
+}

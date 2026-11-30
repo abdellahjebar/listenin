@@ -15,6 +15,8 @@ export interface ProfileDocument {
   bio: string;
   /** Lien https ou adresse e-mail, visible des membres seulement (A7) ; null si aucun. */
   contact: string | null;
+  /** Posée par Mongoose (timestamps) : « Membre depuis … ». */
+  createdAt: Date;
 }
 
 const MAX_TAGS = 10;
