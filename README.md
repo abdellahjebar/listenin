@@ -86,6 +86,8 @@ cd backend
 npm run seed:demo
 ```
 
+**Sons de la démonstration** : sans rien d'autre, chaque piste répète un petit MP3 de test. Posez vos MP3 dans `sounds/`, à la racine du dépôt (dossier jamais versionné, absent des images Docker ; un autre dossier avec `DEMO_SOUNDS_DIR`) : `seed:demo` les répartit sur les pistes, avec leur vraie durée et leur vraie onde. Sur une base déjà remplie, `npm run seed:demo-audio` remplace seulement le son des pistes de démonstration, sans toucher aux likes, commentaires, publications ni messages. N'y mettez que des sons que vous avez le droit d'utiliser.
+
 **Recomptage** : chaque piste garde son nombre de likes et de commentaires ; si une panne les a faussés, `npm run counts:recount` (dans `backend/`, avec `MONGODB_URI`) les remet au nombre réel. En production : `node dist/tools/recount-counts-cli.js`.
 
 Compte de test : `test@listenin.dev` / `listenin-test-2026` ; les autres comptes (`jimi.leclerc@example.com`, `ada.lovelace@example.com`…) ont pour mot de passe `une phrase de passe assez longue`.

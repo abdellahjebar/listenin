@@ -33,3 +33,6 @@ npm-debug.log*
 
 # Cache de l outil Spartan (Nx)
 .nx/
+
+# Sons de démonstration locaux (npm run seed:demo), jamais versionnés
+/sounds/

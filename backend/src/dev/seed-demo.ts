@@ -3,11 +3,13 @@ import { Readable } from 'node:stream';
 import type { Logger } from 'pino';
 import { contractEnum } from '../api/contract.js';
 import { mongoose } from '../database.js';
+import { AccountModel } from '../modules/identity/account.model.js';
 import { registerAccount } from '../modules/identity/accounts.service.js';
 import { AttestationModel } from '../modules/portfolio/attestation.model.js';
 import { audioStorage } from '../modules/portfolio/audio-storage.js';
 import { TrackModel } from '../modules/portfolio/track.model.js';
 import { saveOwnProfile, type ProfileUpdate } from '../modules/profile/profiles.service.js';
+import type { DemoSound } from './demo-sounds.js';
 
 /**
  * Jeu de démonstration (dev seulement) : une dizaine de musiciens de la Côte d'Azur, leurs
@@ -287,7 +289,34 @@ function assertCodes(): void {
 }
 
 /** Vide la base puis la remplit. Renvoie le nombre de musiciens et de pistes créés. */
-export async function seedDemo(logger: Logger): Promise<{ musicians: number; tracks: number }> {
+/** Le son d'une piste de démonstration : un vrai son en rotation, sinon le petit fichier répété. */
+function demoAudio(
+  sounds: readonly DemoSound[],
+  frames: Buffer,
+  trackNumber: number,
+): { content: Buffer; durationSeconds: number; peaks: number[] | null } {
+  const sound = sounds[trackNumber % Math.max(1, sounds.length)];
+  if (sound) {
+    return { content: sound.content, durationSeconds: sound.durationSeconds, peaks: sound.peaks };
+  }
+  // Des durées variées (entre 30 s et 1 min 30 environ) avec le même petit fichier répété.
+  const repeats = 14 + ((trackNumber * 7) % 28);
+  return {
+    content: Buffer.concat(Array<Buffer>(repeats).fill(frames)),
+    durationSeconds: Math.round(repeats * FRAME_SECONDS * 100) / 100,
+    peaks: null,
+  };
+}
+
+/**
+ * Vide la base locale et la remplit avec le jeu de démonstration. `sounds` : de vrais MP3 (dossier
+ * `sounds/`, voir `loadDemoSounds`), répartis en rotation sur les pistes ; sans eux, le petit
+ * fichier de test répété et une onde inventée.
+ */
+export async function seedDemo(
+  logger: Logger,
+  sounds: readonly DemoSound[] = [],
+): Promise<{ musicians: number; tracks: number }> {
   assertCodes();
   const db = mongoose.connection.db;
   if (!db) {
@@ -300,7 +329,7 @@ export async function seedDemo(logger: Logger): Promise<{ musicians: number; tra
   const now = Date.now();
   let tracks = 0;
 
-  for (const [index, musician] of DEMO_MUSICIANS.entries()) {
+  for (const musician of DEMO_MUSICIANS) {
     const account = await registerAccount(
       {
         name: musician.profile.name,
@@ -312,11 +341,9 @@ export async function seedDemo(logger: Logger): Promise<{ musicians: number; tra
     const accountId = new mongoose.Types.ObjectId(account.id);
     await saveOwnProfile(accountId, musician.profile);
 
-    for (const [trackIndex, track] of musician.tracks.entries()) {
-      // Des durées variées (entre 30 s et 1 min 30 environ) avec le même petit fichier répété.
-      const repeats = 14 + ((index * 7 + trackIndex * 5) % 28);
-      const content = Buffer.concat(Array<Buffer>(repeats).fill(frames));
-      const stored = await audioStorage.current.save(Readable.from([content]), 'audio/mpeg');
+    for (const track of musician.tracks) {
+      const audio = demoAudio(sounds, frames, tracks);
+      const stored = await audioStorage.current.save(Readable.from([audio.content]), 'audio/mpeg');
       const createdAt = new Date(now - track.hoursAgo * 3600 * 1000);
       const [created] = await TrackModel.create(
         [
@@ -331,9 +358,9 @@ export async function seedDemo(logger: Logger): Promise<{ musicians: number; tra
               fileId: stored.id,
               contentType: 'audio/mpeg',
               size: stored.size,
-              durationSeconds: Math.round(repeats * FRAME_SECONDS * 100) / 100,
+              durationSeconds: audio.durationSeconds,
             },
-            peaks: peaksFor(track.title),
+            peaks: audio.peaks ?? peaksFor(track.title),
             createdAt,
             updatedAt: createdAt,
           },
@@ -350,4 +377,44 @@ export async function seedDemo(logger: Logger): Promise<{ musicians: number; tra
     }
   }
   return { musicians: DEMO_MUSICIANS.length, tracks };
+}
+
+/**
+ * Remplace le son des pistes de démonstration d'une base déjà remplie, sans rien effacer d'autre
+ * (likes, commentaires, publications, messages) : `npm run seed:demo-audio`. Les pistes déposées
+ * à la main ne sont pas touchées. Rend le nombre de pistes changées.
+ */
+export async function replaceDemoAudio(sounds: readonly DemoSound[]): Promise<number> {
+  if (sounds.length === 0) {
+    return 0;
+  }
+  let replaced = 0;
+  let trackNumber = 0;
+  for (const musician of DEMO_MUSICIANS) {
+    const account = await AccountModel.findOne({ email: musician.email }, { _id: 1 }).lean<{
+      _id: mongoose.Types.ObjectId;
+    }>();
+    for (const demo of musician.tracks) {
+      const sound = sounds[trackNumber++ % sounds.length]!;
+      const track = account
+        ? await TrackModel.findOne({ ownerId: account._id, title: demo.title })
+        : null;
+      if (!track) {
+        continue;
+      }
+      const previous = track.audio.fileId;
+      const stored = await audioStorage.current.save(Readable.from([sound.content]), 'audio/mpeg');
+      track.audio = {
+        fileId: new mongoose.Types.ObjectId(stored.id),
+        contentType: 'audio/mpeg',
+        size: stored.size,
+        durationSeconds: sound.durationSeconds,
+      };
+      track.peaks = sound.peaks;
+      await track.save({ timestamps: false });
+      await audioStorage.current.remove(previous.toString());
+      replaced++;
+    }
+  }
+  return replaced;
 }
