@@ -62,6 +62,9 @@ V = visiteur, M = membre (pas propriétaire), P = propriétaire. Pour un comment
 | A36 | Lire les publications (fil, profil d'un membre) | ❌ (401) | ✅ | ✅ | 17 |
 | A37 | Modifier ou supprimer une publication (P : son auteur) | ❌ (401) | ❌ (404) | ✅ | 17 |
 | A38 | Aimer et commenter une publication ; en supprimer un commentaire (P : l'auteur du commentaire ou de la publication) | ❌ (401) | ✅ (supprimer : ❌ 404) | ✅ | 17 |
+| A39 | Lire ses notifications, leur nombre non vu | ❌ (401) | – | ✅ | 18 |
+| A40 | Marquer ses notifications vues, une notification lue, ou toutes lues | ❌ (401) | – | ✅ | 18 |
+| A41 | Lire ou marquer la notification d'un autre membre | ❌ (401) | ❌ (404) | – | 18 |
 
 ## Règles de filtrage
 
@@ -75,10 +78,11 @@ Au-delà des droits sur une action, ce que **contiennent** les réponses :
 - **F6.** `likedByMe` ne concerne que le membre qui demande ; aucune réponse ne dit qui a aimé une piste.
 - **F7.** Le flux d'événements d'un membre ne contient que les conversations dont il est participant.
 - **F8.** L'expéditeur d'une demande ignorée, ou un membre bloqué, ne voit **aucune différence** dans les réponses qu'il reçoit.
+- **F9.** Les notifications d'un membre, et l'événement `notification` du flux, ne concernent que lui.
 
 ## Tests à écrire
 
-Pour chaque ligne A1 à A38 : un test par cas ✅ et un test par cas ❌, plus un test par règle F1 à F8. Les lignes A21 à A38 s'écrivent avec leur tranche. Les tests nomment la ligne qu'ils couvrent (par exemple `A14 : un membre ne peut pas écouter la piste privée d'un autre (404)`), pour que la matrice reste la table de couverture.
+Pour chaque ligne A1 à A41 : un test par cas ✅ et un test par cas ❌, plus un test par règle F1 à F9. Les lignes A21 à A41 s'écrivent avec leur tranche. Les tests nomment la ligne qu'ils couvrent (par exemple `A14 : un membre ne peut pas écouter la piste privée d'un autre (404)`), pour que la matrice reste la table de couverture.
 
 ## Points tranchés ailleurs
 

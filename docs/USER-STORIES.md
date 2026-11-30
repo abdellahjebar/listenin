@@ -150,3 +150,15 @@ Obligatoire pour tout hébergeur de contenus (DSA, article 16, ADR 0014). La pis
 - Étant donné une publication, alors les membres peuvent l'aimer et la commenter comme une piste ; son auteur peut supprimer les commentaires.
 - Étant donné une publication supprimée, alors ses likes et ses commentaires disparaissent.
 - Étant donné plus de 10 publications dans la journée, alors la suivante est refusée avec un message neutre.
+
+## Notifications (palier 2, ADR 0019)
+
+### 18. Être prévenu de ce qui me concerne
+*En tant que membre, je veux savoir quand on aime ou commente mes morceaux et mes publications, ou quand on m'écrit, afin de répondre sans avoir à tout surveiller.*
+- Étant donné un like, un commentaire, une demande de message ou ma demande acceptée, alors une notification m'arrive sans recharger la page, et le badge de la cloche le compte.
+- Étant donné plusieurs likes sur un même contenu, alors une seule notification les regroupe : « Max Roach et 3 autres ont aimé votre morceau ».
+- Étant donné le panneau ouvert, alors le badge se vide ; chaque notification garde son point jusqu'à ce que je clique dessus ou que je marque tout comme lu.
+- Étant donné une notification, quand je clique dessus, alors j'arrive sur le contenu ou la conversation concernés.
+- Étant donné une demande de message dans mes notifications, alors je peux l'accepter ou l'ignorer depuis la liste.
+- Étant donné mes propres actions ou celles d'un membre que j'ai bloqué, alors aucune notification.
+- Étant donné une notification de plus de 90 jours, alors elle disparaît.

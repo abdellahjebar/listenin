@@ -49,8 +49,9 @@ Deux personas fictifs guident les choix :
 | Interactions | 14. Aimer une piste · 15. Commenter une piste |
 | Messagerie | 16. Écrire à un musicien |
 | Publications | 17. Publier un texte (ADR 0016) |
+| Notifications | 18. Être prévenu de ce qui me concerne (ADR 0019) |
 
-Ordre de réalisation : 14, 15, 16, puis 17. Le signalement (**13**) est reporté, mais reste **obligatoire avant toute ouverture** (voir plus bas) : il couvrira alors les pistes, les commentaires et les messages.
+Ordre de réalisation : 14, 15, 16, 17, puis 18. Le signalement (**13**) est reporté, mais reste **obligatoire avant toute ouverture** (voir plus bas) : il couvrira alors les pistes, les commentaires et les messages.
 
 ## Hors périmètre du palier 1
 | Exclu | Prévu pour |
@@ -61,7 +62,6 @@ Ordre de réalisation : 14, 15, 16, puis 17. Le signalement (**13**) est report�
 | Vérification des crédits, tarifs, disponibilités | Extension vers les professionnels |
 | Interface d'administration et de modération | Les signalements se traitent à la main |
 | Photo de profil (des initiales la remplacent) | Plus tard |
-| Notifications | Plus tard, sur le canal d'événements de la messagerie (ADR 0015) |
 | Conversations de groupe | Après les demandes de contact (ADR 0015) |
 | Application mobile, paiement | Non prévus |
 
