@@ -119,7 +119,7 @@ const ROWS: ShowcaseCard[][] = [
           <p class="text-primary text-sm font-semibold tracking-wide uppercase">
             Le réseau professionnel des musiciens
           </p>
-          <h1 class="font-display text-5xl leading-[1.05] font-bold text-balance sm:text-6xl">
+          <h1 class="font-display text-[2.6rem] leading-[1.05] font-bold text-balance sm:text-6xl">
             <span class="block">Écoutez d’abord.&#32;</span>
             <span class="block">Jouez ensemble.</span>
           </h1>
