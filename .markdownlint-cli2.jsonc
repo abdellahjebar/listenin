@@ -13,6 +13,8 @@
     "MD029": { "style": "ordered" },
     // Les schémas Mermaid et les arbres de dossiers n'ont pas tous un langage.
     "MD040": false,
+    // Tableaux en style compact (|---|) partout : la règle récente MD060 voudrait les réécrire.
+    "MD060": false,
     // Même titre permis dans des sections différentes.
     "MD024": { "siblings_only": true }
   },

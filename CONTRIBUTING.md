@@ -54,9 +54,12 @@ npm run api:lint
 
 # frontend/ seulement
 npm run theme:check
+
+# à la racine : la documentation (même version que la CI)
+npx markdownlint-cli2@0.24.2 "**/*.md"
 ```
 
-La CI lance aussi la vérification de la documentation (markdownlint, liens relatifs), la construction et le démarrage des images Docker, et CodeQL.
+La CI lance aussi la vérification des liens relatifs de la documentation (lychee), la construction et le démarrage des images Docker, et CodeQL.
 
 ## Les versions
 
