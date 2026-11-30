@@ -14,6 +14,9 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucidePencil } from '@ng-icons/lucide';
 import { toApiFailure } from '../../core/api/api-failure';
 import { type Profile, type ProfileUpdate, ProfilesApi } from '../../core/api/profiles-api';
 import { SessionStore } from '../../core/session/session-store';
@@ -36,11 +39,14 @@ type State =
     HlmButtonImports,
     HlmDialogImports,
     HlmSkeletonImports,
+    HlmTabsImports,
+    NgIcon,
     MemberPosts,
     MemberTracks,
     ProfileCard,
     ProfileForm,
   ],
+  providers: [provideIcons({ lucidePencil })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (state().kind) {
@@ -60,56 +66,57 @@ type State =
         </p>
       }
       @default {
-        <div class="flex flex-col gap-6">
+        <div class="flex flex-col gap-8">
           @if (loadedProfile(); as profile) {
-            <app-profile-card [profile]="profile" />
-          } @else {
-            <div>
-              <h1 class="text-2xl font-display font-bold">Mon profil</h1>
-              <p class="text-muted-foreground">
-                Votre profil est vide : complétez-le pour que les musiciens vous trouvent.
-              </p>
-            </div>
-          }
-          <div>
-            <button hlmBtn type="button" (click)="openEditor()">
-              {{ loadedProfile() ? 'Modifier mon profil' : 'Compléter mon profil' }}
-            </button>
-          </div>
+            <app-profile-card [profile]="profile">
+              <button hlmBtn variant="outline" type="button" profileActions (click)="openEditor()">
+                <ng-icon name="lucidePencil" aria-hidden="true" />
+                Modifier mon profil
+              </button>
+            </app-profile-card>
 
-          @if (loadedProfile(); as profile) {
             <!-- Ce que voient les autres membres : jamais mes pistes privées (F1). -->
-            <section aria-labelledby="my-tracks-title" class="flex flex-col gap-3">
-              <div class="flex items-end justify-between gap-4">
-                <div>
-                  <h2 id="my-tracks-title" class="text-lg font-semibold">Morceaux</h2>
+            <hlm-tabs tab="morceaux">
+              <hlm-tabs-list aria-label="Ce que je partage">
+                <button hlmTabsTrigger="morceaux">Morceaux</button>
+                <button hlmTabsTrigger="publications">Mes publications</button>
+              </hlm-tabs-list>
+              <div hlmTabsContent="morceaux" class="mt-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-4">
                   <p class="text-muted-foreground text-sm">
                     Ce que les autres membres entendent de vous.
                   </p>
+                  @if (sharedCount() > 0) {
+                    <a hlmBtn variant="outline" size="sm" routerLink="/mes-pistes">
+                      Gérer mes pistes
+                    </a>
+                  }
                 </div>
-                @if (sharedCount() > 0) {
-                  <a hlmBtn variant="outline" size="sm" routerLink="/mes-pistes">
-                    Gérer mes pistes
-                  </a>
-                }
+                <app-member-tracks
+                  emptyTitle="Aucun morceau ouvert aux membres"
+                  emptyDescription="Les autres membres ne voient pas encore vos morceaux."
+                  [memberId]="profile.memberId"
+                  [artist]="profile.name"
+                  [emptyAction]="manageTracks"
+                  (loaded)="sharedCount.set($event)"
+                />
               </div>
-              <app-member-tracks
-                emptyTitle="Aucun morceau ouvert aux membres"
-                emptyDescription="Les autres membres ne voient pas encore vos morceaux."
-                [memberId]="profile.memberId"
-                [artist]="profile.name"
-                [emptyAction]="manageTracks"
-                (loaded)="sharedCount.set($event)"
-              />
-            </section>
-            <section aria-labelledby="my-posts-title" class="flex flex-col gap-3">
-              <h2 id="my-posts-title" class="text-lg font-semibold">Mes publications</h2>
-              <app-member-posts
-                emptyText="Vous n’avez rien publié. Publiez depuis « Découvrir »."
-                [memberId]="profile.memberId"
-                [name]="profile.name"
-              />
-            </section>
+              <div hlmTabsContent="publications" class="mt-4">
+                <app-member-posts
+                  emptyText="Vous n’avez rien publié. Publiez depuis « Découvrir »."
+                  [memberId]="profile.memberId"
+                  [name]="profile.name"
+                />
+              </div>
+            </hlm-tabs>
+          } @else {
+            <div class="flex flex-col items-start gap-3">
+              <h1 class="font-display text-2xl font-bold">Mon profil</h1>
+              <p class="text-muted-foreground">
+                Votre profil est vide : complétez-le pour que les musiciens vous trouvent.
+              </p>
+              <button hlmBtn type="button" (click)="openEditor()">Compléter mon profil</button>
+            </div>
           }
         </div>
       }

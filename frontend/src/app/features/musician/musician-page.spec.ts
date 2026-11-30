@@ -23,6 +23,7 @@ const NINA = {
   city: 'Nice',
   bio: 'Pianiste de jazz.',
   contact: 'nina@example.com',
+  joinedAt: '2026-11-02T10:00:00.000Z',
 };
 const OTHER = { ...NINA, memberId: '76543210fedcba9876543210', name: 'Miles Davis' };
 const EMPTY_PAGE = { items: [], page: 1, pageSize: 50, total: 0 };
@@ -51,6 +52,12 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
   let harness: RouterTestingHarness;
 
   beforeEach(async () => {
+    // Les onglets de Spartan mesurent leur liste : jsdom n'a pas ResizeObserver.
+    globalThis.ResizeObserver ??= class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    } as unknown as typeof ResizeObserver;
     await TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -76,6 +83,8 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
   afterEach(() => {
     // Les actions du profil (« Écrire », bloquer, story 16) lisent la liste des blocages.
     for (const req of http.match('/api/blocks')) req.flush({ items: [] });
+    for (const req of http.match((r) => r.url.endsWith('/stats')))
+      req.flush({ tracks: 0, posts: 0, likesReceived: 0 });
     for (const req of http.match((r) => r.url.endsWith('/posts')))
       req.flush({ items: [], nextCursor: null });
     http.verify();
@@ -101,7 +110,9 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
       tracks(req);
     }
     for (const req of http.match('/api/blocks')) req.flush({ items: [] });
-    // Ses publications (story 17).
+    // Ses publications (story 17) et ses chiffres (#137).
+    for (const req of http.match((r) => r.url.endsWith('/stats')))
+      req.flush({ tracks: 0, posts: 0, likesReceived: 0 });
     for (const req of http.match((r) => r.url.endsWith('/posts')))
       req.flush({ items: [], nextCursor: null });
     await settle();
@@ -120,7 +131,9 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
       expect(root.querySelector('a[href="mailto:nina@example.com"]')).not.toBeNull();
       // Aucune modification possible : seules les actions de messagerie (story 16).
       expect(
-        Array.from(root.querySelectorAll('app-profile-card button')).map((b) => b.textContent),
+        Array.from(root.querySelectorAll('app-profile-card button'))
+          .filter((b) => !b.closest('app-musician-actions'))
+          .map((b) => b.textContent),
       ).toEqual([]);
       expect(root.querySelector('app-musician-actions')?.textContent).toContain('Écrire');
       expect(TestBed.inject(Title).getTitle()).toBe('Nina Simone · ListenIn');
@@ -129,7 +142,7 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
     it('F1 : section Morceaux vide, sans bouton ni compte de pistes', async () => {
       const { root } = await open(NINA.memberId, (req) => req.flush(NINA));
 
-      const tracks = root.querySelector('section[aria-labelledby="tracks-title"]')!;
+      const tracks = root.querySelector('[hlmTabsContent="morceaux"]')!;
       expect(tracks.textContent).toContain('Aucun morceau partagé');
       expect(tracks.querySelector('a, button')).toBeNull();
       const result = await axe.run(root, { rules: { 'color-contrast': { enabled: false } } });
@@ -157,7 +170,9 @@ describe('MusicianPage (« Profil d’un musicien », story 5)', () => {
       );
 
       expect(root.querySelector('h1')?.textContent).toBe('Nina Simone');
-      expect(root.querySelector('section [role="alert"]')?.textContent).toContain('Les morceaux n');
+      expect(
+        root.querySelector('[hlmTabsContent="morceaux"] [role="alert"]')?.textContent,
+      ).toContain('Les morceaux n');
     });
 
     it('404 : « introuvable » et retour vers Découvrir', async () => {

@@ -7,6 +7,7 @@ import { lucideUserX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { map } from 'rxjs';
 import { toApiFailure } from '../../core/api/api-failure';
 import { type Profile, ProfilesApi } from '../../core/api/profiles-api';
@@ -30,6 +31,7 @@ type State =
     HlmButtonImports,
     HlmEmptyImports,
     HlmSkeletonImports,
+    HlmTabsImports,
     MemberPosts,
     MemberTracks,
     MusicianActions,
@@ -74,19 +76,26 @@ type State =
       @case ('loaded') {
         @if (loadedProfile(); as profile) {
           <div class="flex flex-col gap-8">
-            <div class="flex flex-col gap-4">
-              <app-profile-card [profile]="profile" />
-              <app-musician-actions [memberId]="profile.memberId" [name]="profile.name" />
-            </div>
-            <section aria-labelledby="tracks-title" class="flex flex-col gap-3">
-              <h2 id="tracks-title" class="text-lg font-semibold">Morceaux</h2>
+            <app-profile-card [profile]="profile">
+              <app-musician-actions
+                profileActions
+                [memberId]="profile.memberId"
+                [name]="profile.name"
+              />
+            </app-profile-card>
+            <hlm-tabs tab="morceaux">
+              <hlm-tabs-list [attr.aria-label]="'Ce que partage ' + profile.name">
+                <button hlmTabsTrigger="morceaux">Morceaux</button>
+                <button hlmTabsTrigger="publications">Publications</button>
+              </hlm-tabs-list>
               <!-- Seulement ses pistes « membres » : rien ne révèle les privées (F1). -->
-              <app-member-tracks [memberId]="profile.memberId" [artist]="profile.name" />
-            </section>
-            <section aria-labelledby="posts-title" class="flex flex-col gap-3">
-              <h2 id="posts-title" class="text-lg font-semibold">Publications</h2>
-              <app-member-posts [memberId]="profile.memberId" [name]="profile.name" />
-            </section>
+              <div hlmTabsContent="morceaux" class="mt-4">
+                <app-member-tracks [memberId]="profile.memberId" [artist]="profile.name" />
+              </div>
+              <div hlmTabsContent="publications" class="mt-4">
+                <app-member-posts [memberId]="profile.memberId" [name]="profile.name" />
+              </div>
+            </hlm-tabs>
           </div>
         }
       }

@@ -19,6 +19,7 @@ const PROFILE = {
   city: 'Nice',
   bio: 'Guitariste blues.',
   contact: null,
+  joinedAt: '2026-11-02T10:00:00.000Z',
 };
 
 const EMPTY_PAGE = { items: [], page: 1, pageSize: 50, total: 0 };
@@ -40,6 +41,12 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
   let harness: RouterTestingHarness;
 
   beforeEach(async () => {
+    // Les onglets de Spartan mesurent leur liste : jsdom n'a pas ResizeObserver.
+    globalThis.ResizeObserver ??= class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    } as unknown as typeof ResizeObserver;
     await TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -61,6 +68,8 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
 
   afterEach(() => {
     document.body.querySelectorAll('hlm-dialog-content').forEach((el) => el.remove());
+    for (const req of http.match((r) => r.url.endsWith('/stats')))
+      req.flush({ tracks: 0, posts: 0, likesReceived: 0 });
     for (const req of http.match((r) => r.url.endsWith('/posts')))
       req.flush({ items: [], nextCursor: null });
     http.verify();
@@ -91,7 +100,9 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
     for (const req of http.match((r) => r.url === `/api/profiles/${PROFILE.memberId}/tracks`)) {
       tracks(req);
     }
-    // Mes publications (story 17).
+    // Mes publications (story 17) et mes chiffres (#137).
+    for (const req of http.match((r) => r.url.endsWith('/stats')))
+      req.flush({ tracks: 0, posts: 0, likesReceived: 0 });
     for (const req of http.match((r) => r.url.endsWith('/posts')))
       req.flush({ items: [], nextCursor: null });
     await settle();
@@ -168,7 +179,7 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
 
   describe('#90 : mes morceaux, tels que les voient les autres', () => {
     const section = (root: HTMLElement) =>
-      root.querySelector<HTMLElement>('section[aria-labelledby="my-tracks-title"]');
+      root.querySelector<HTMLElement>('[hlmTabsContent="morceaux"]');
 
     it('mes pistes membres dans le lecteur, avec « Gérer mes pistes »', async () => {
       const { root } = await open(
