@@ -6,6 +6,7 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { OPENAPI_SPEC_PATH } from './api/contract.js';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { useEventLogger } from './events.js';
 import { createEventsRouter } from './live/http.js';
 import { requireSameOrigin } from './middleware/origin.js';
 import { createAccountsRouter, createSessionsRouter } from './modules/identity/index.js';
@@ -23,6 +24,8 @@ import {
   createTracksRouter,
   TRACK_UPLOAD_PATH,
 } from './modules/portfolio/http.js';
+import { createNotificationsRouter } from './modules/notifications/http.js';
+import { wireNotifications } from './modules/notifications/index.js';
 import { createMemberPostsRouter, createPostsRouter } from './modules/posts/http.js';
 import { createProfilesRouter } from './modules/profile/http.js';
 import { healthRouter } from './routes/health.js';
@@ -43,7 +46,9 @@ export interface AppOptions {
 /** Construit l'application sans ouvrir de port : le serveur réel et les tests l'utilisent tous deux. */
 export function createApp(logger: Logger, options: AppOptions): Express {
   const app = express();
+  useEventLogger(logger);
   wireInteractions();
+  wireNotifications();
   // Derrière nginx, req.ip devient l'adresse du visiteur, lue dans X-Forwarded-For.
   app.set('trust proxy', options.trustProxy ?? 0);
 
@@ -90,6 +95,7 @@ export function createApp(logger: Logger, options: AppOptions): Express {
   app.use('/api/posts', createPostsRouter());
   app.use('/api/conversations', createConversationsRouter());
   app.use('/api/blocks', createBlocksRouter());
+  app.use('/api/notifications', createNotificationsRouter());
 
   app.use(notFound);
   app.use(errorHandler);

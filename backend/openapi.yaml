@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.12.0
+  version: 0.13.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -27,6 +27,8 @@ tags:
     description: Textes publiés par les membres dans le fil (ADR 0016).
   - name: Messagerie
     description: Conversations à deux, demandes de message et blocage (ADR 0015).
+  - name: Notifications
+    description: Ce qui prévient un membre de ce qui le concerne (ADR 0019).
   - name: Temps réel
     description: Flux d'événements de la messagerie et, plus tard, des notifications (ADR 0015).
   - name: Exploitation
@@ -825,7 +827,7 @@ paths:
 
         Chaque événement porte un nom (`event:`) et des données JSON (`data:`), décrites par les
         schémas `LiveEvent…` : `ready` → `LiveEventReady`, `message` → `LiveEventMessage`,
-        `conversation` → `LiveEventConversation`. Le membre ne reçoit que ses propres
+        `conversation` → `LiveEventConversation`, `notification` → `LiveEventNotification`. Le membre ne reçoit que ses propres
         événements (A34, F7). Pas de rejeu des événements manqués : l'application relit ses
         données à chaque reconnexion.
 
@@ -856,6 +858,8 @@ paths:
                   $ref: '#/components/schemas/LiveEventMessage'
                 conversation:
                   $ref: '#/components/schemas/LiveEventConversation'
+                notification:
+                  $ref: '#/components/schemas/LiveEventNotification'
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '429':
@@ -1613,6 +1617,138 @@ paths:
           $ref: '#/components/responses/ForbiddenOrigin'
         '500':
           $ref: '#/components/responses/InternalError'
+  /notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      summary: Mes notifications
+      description: |
+        La plus récente d'abord, par curseur (ADR 0013) ; `filter=unread` pour les non lues.
+        Seulement les miennes (A39, F9). Les likes d'un même contenu forment une seule
+        notification (ADR 0019).
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [all, unread]
+            default: all
+        - name: before
+          in: query
+          required: false
+          description: Le `nextCursor` de la réponse précédente.
+          schema:
+            $ref: '#/components/schemas/DiscoverCursor'
+        - name: limit
+          in: query
+          required: false
+          description: Nombre de notifications, 50 au plus (PERF-1).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Une portion de la liste.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+        '400':
+          description: Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /notifications/unseen:
+    get:
+      tags: [Notifications]
+      operationId: countUnseenNotifications
+      summary: Nombre de notifications non vues
+      description: Pour le badge de la cloche (A39).
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Le nombre.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnseenCount'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /notifications/seen:
+    post:
+      tags: [Notifications]
+      operationId: markNotificationsSeen
+      summary: Tout marquer comme vu
+      description: 'Ouverture du panneau : le badge se vide ; les notifications gardent leur point (A40, ADR 0019).'
+      security:
+        - sessionCookie: []
+      responses:
+        '204':
+          description: Notifications vues.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /notifications/read-all:
+    post:
+      tags: [Notifications]
+      operationId: markAllNotificationsRead
+      summary: Tout marquer comme lu
+      description: Toutes mes notifications deviennent lues et vues (A40).
+      security:
+        - sessionCookie: []
+      responses:
+        '204':
+          description: Notifications lues.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /notifications/{notificationId}/read:
+    post:
+      tags: [Notifications]
+      operationId: markNotificationRead
+      summary: Marquer une notification comme lue
+      description: "Une des miennes (A40) ; celle d'un autre membre : 404 (A41)."
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[0-9a-f]{24}$'
+      responses:
+        '204':
+          description: Notification lue.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /health:
     get:
       tags: [Exploitation]
@@ -2251,6 +2387,86 @@ components:
         status:
           type: string
           enum: [request, accepted]
+    Notification:
+      description: |
+        Une notification, ou un groupe (les likes d'un même contenu), vue par son destinataire
+        (ADR 0019).
+      type: object
+      additionalProperties: false
+      required: [id, type, target, targetTitle, actors, actorCount, excerpt, updatedAt, seen, read]
+      properties:
+        id:
+          type: string
+          pattern: '^[0-9a-f]{24}$'
+        type:
+          type: string
+          enum: [like, comment, message_request, request_accepted]
+        target:
+          type: object
+          additionalProperties: false
+          required: [type, id]
+          properties:
+            type:
+              type: string
+              enum: [track, post, conversation]
+            id:
+              type: string
+              pattern: '^[0-9a-f]{24}$'
+        targetTitle:
+          description: Titre de la piste ou début de la publication ; null pour une conversation.
+          oneOf:
+            - type: string
+            - type: 'null'
+        actors:
+          description: Les derniers membres, le plus récent d'abord (5 au plus).
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/MemberSummary'
+        actorCount:
+          type: integer
+          minimum: 1
+        excerpt:
+          description: Extrait d'un commentaire ou d'une demande ; chaîne vide sinon.
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        seen:
+          type: boolean
+        read:
+          type: boolean
+    NotificationPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/Notification'
+        nextCursor:
+          oneOf:
+            - $ref: '#/components/schemas/DiscoverCursor'
+            - type: 'null'
+    UnseenCount:
+      type: object
+      additionalProperties: false
+      required: [count]
+      properties:
+        count:
+          type: integer
+          minimum: 0
+    LiveEventNotification:
+      description: 'Événement `notification` : le nouveau nombre de notifications non vues.'
+      type: object
+      additionalProperties: false
+      required: [unseen]
+      properties:
+        unseen:
+          type: integer
+          minimum: 0
     LiveEventReady:
       description: |
         Événement `ready`, le premier du flux : la connexion est établie. Après une reconnexion,
