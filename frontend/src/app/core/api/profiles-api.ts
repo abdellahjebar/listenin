@@ -6,6 +6,7 @@ import type { components } from './schema';
 export type Profile = components['schemas']['Profile'];
 export type ProfileUpdate = components['schemas']['ProfileUpdate'];
 export type Musician = components['schemas']['Musician'];
+export type ProfileStats = components['schemas']['ProfileStats'];
 export type MusicianPage = components['schemas']['MusicianPage'];
 
 /** Critères de recherche de musiciens ; au moins un (story 11). */
@@ -41,5 +42,10 @@ export class ProfilesApi {
 
   get(memberId: string): Promise<Profile> {
     return firstValueFrom(this.http.get<Profile>(`/api/profiles/${memberId}`));
+  }
+
+  /** Ses chiffres, tels que les voient les autres membres (F1 : sans les pistes privées). */
+  stats(memberId: string): Promise<ProfileStats> {
+    return firstValueFrom(this.http.get<ProfileStats>(`/api/profiles/${memberId}/stats`));
   }
 }
