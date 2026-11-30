@@ -10,7 +10,12 @@ import { LoginForm } from './login-form';
 @Component({ template: '' })
 class Blank {}
 
-const MEMBER = { id: '0123456789abcdef01234567', name: 'Ada Lovelace', email: 'ada@example.com' };
+const MEMBER = {
+  id: '0123456789abcdef01234567',
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  photoVersion: null,
+};
 const PASSWORD = 'une phrase de passe assez longue';
 
 describe('LoginForm (story 2, écran)', () => {

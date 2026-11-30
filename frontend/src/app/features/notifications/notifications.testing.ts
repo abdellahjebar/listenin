@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import type { AppNotification } from '../../core/api/notifications-api';
 
-export const ADA = { memberId: 'a'.repeat(24), name: 'Ada Lovelace' };
+export const ADA = { memberId: 'a'.repeat(24), name: 'Ada Lovelace', photoVersion: null };
 
 export const NOTIFICATION = (n: number, extra: Partial<AppNotification> = {}): AppNotification => ({
   id: String(n).padStart(24, 'e'),

@@ -53,6 +53,7 @@ export async function withMusicians(
       musician: {
         memberId,
         name: musician?.name ?? '',
+        photoVersion: musician?.photoVersion ?? null,
         city: musician?.city ?? '',
         instruments: (musician?.instruments ?? []) as Item['musician']['instruments'],
         genres: (musician?.genres ?? []) as Item['musician']['genres'],

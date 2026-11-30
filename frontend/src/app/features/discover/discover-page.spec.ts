@@ -23,6 +23,7 @@ const item = (n: number, caption = ''): DiscoverItem => ({
   musician: {
     memberId: '76543210fedcba9876543210',
     name: 'Nina Simone',
+    photoVersion: null,
     city: 'Nice',
     instruments: ['piano'],
     genres: [],
@@ -140,6 +141,7 @@ describe('DiscoverPage (« Découvrir », story 10)', () => {
       musician: {
         memberId: '76543210fedcba9876543210',
         name: 'Max Roach',
+        photoVersion: null,
         city: '',
         instruments: [],
         genres: [],

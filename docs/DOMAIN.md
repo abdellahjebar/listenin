@@ -52,7 +52,7 @@ flowchart LR
 | **Propriétaire** | Le membre qui a déposé une piste ou à qui appartient un profil. |
 | **Exploitant** | Personne qui opère ListenIn (traitement manuel des signalements). Aucun écran pour l'instant. |
 | **Compte** | Identité de connexion : adresse e-mail et mot de passe. Un compte a exactement un profil. |
-| **Profil** | Ce que le musicien publie sur lui : nom, instruments, genres, ville, présentation, contact. Visible de tous les membres. |
+| **Profil** | Ce que le musicien publie sur lui : nom, photo, instruments, genres, ville, présentation, contact. Visible de tous les membres. |
 | **Contact** | Lien ou adresse e-mail optionnels, choisis par le musicien, visibles des membres seulement. |
 | **Piste** | Un morceau déposé : titre, fichier audio, crédits, légende, visibilité. Appartient à un seul membre. |
 | **Fichier audio** | Le contenu sonore d'une piste. N'existe pas sans sa piste. |
@@ -92,3 +92,4 @@ Règles toujours vraies, à vérifier par des tests :
 15. Supprimer une publication supprime ses **likes et commentaires**.
 16. Un membre n'est **jamais notifié** de ses propres actions, ni de celles d'un membre qu'il a bloqué.
 17. Les likes d'un même contenu forment **une seule** notification pour son propriétaire.
+18. Un membre a **au plus une** photo de profil ; une nouvelle **remplace** l'ancienne, qui est effacée, et elle ne garde **aucune métadonnée** du fichier reçu.

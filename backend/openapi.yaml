@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.13.0
+  version: 0.14.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -284,6 +284,153 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /profiles/me/photo:
+    put:
+      tags: [Profil]
+      operationId: setProfilePhoto
+      summary: Changer sa photo de profil
+      description: |
+        Remplace sa photo (A42, ADR 0020) ; l'ancienne est effacée. Le fichier est vérifié par
+        son **contenu** : JPEG, PNG ou WebP seulement, au plus 8 Mo, de 128 × 128 pixels à
+        40 mégapixels. Il est ré-encodé en carré (96, 256 et 512 px, WebP), sans aucune
+        métadonnée (position GPS comprise) ; le fichier reçu n'est jamais conservé. Au plus
+        20 changements par jour et par membre.
+
+        Le corps est lu par la route, hors du validateur du contrat : ses règles y sont
+        appliquées, avec les mêmes réponses.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [photo]
+              properties:
+                photo:
+                  type: string
+                  format: binary
+            encoding:
+              photo:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        '200':
+          description: Photo enregistrée ; sa nouvelle version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoUpdated'
+        '400':
+          description: Champ manquant ou inattendu (code `ValidationError`), corps illisible (code `BadRequest`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '404':
+          description: Profil à compléter (code `ProfileMissing`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Fichier de plus de 8 Mo (code `PhotoTooLarge`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: |
+            Corps qui n'est pas en `multipart/form-data` (code `UnsupportedMediaType`), ou fichier
+            qui n'est ni JPEG, ni PNG, ni WebP (code `UnsupportedImageFormat`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: |
+            Image illisible ou tronquée (code `UnreadableImage`), trop petite (code
+            `ImageTooSmall`, moins de 128 × 128) ou trop grande (code `ImageTooLarge`, plus de
+            40 mégapixels).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Profil]
+      operationId: removeProfilePhoto
+      summary: Retirer sa photo de profil
+      description: Efface sa photo (A42) ; les initiales la remplacent. Sans photo, ne fait rien.
+      security:
+        - sessionCookie: []
+      responses:
+        '204':
+          description: Photo retirée.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/ForbiddenOrigin'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /profiles/{memberId}/photo/{photoVersion}:
+    get:
+      tags: [Profil]
+      operationId: getProfilePhoto
+      summary: Voir la photo d'un membre
+      description: |
+        Mêmes droits qu'un profil (A6) : réservé aux membres. L'adresse contient la version :
+        la réponse peut être gardée en cache un an. Une version périmée répond 404.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MemberId'
+        - name: photoVersion
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9_-]{16}$'
+        - name: size
+          in: query
+          required: false
+          description: Côté du carré, en pixels.
+          schema:
+            type: integer
+            enum: [96, 256, 512]
+            default: 96
+      responses:
+        '200':
+          description: La photo, en WebP.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -1919,12 +2066,14 @@ components:
       description: Ce que le fil montre d'un musicien, pour sa carte et l'aperçu de son profil.
       type: object
       additionalProperties: false
-      required: [memberId, name, city, instruments, genres]
+      required: [memberId, name, photoVersion, city, instruments, genres]
       properties:
         memberId:
           $ref: '#/components/schemas/MemberId'
         name:
           type: string
+        photoVersion:
+          $ref: '#/components/schemas/PhotoVersion'
         city:
           type: string
         instruments:
@@ -2177,13 +2326,15 @@ components:
         author:
           type: object
           additionalProperties: false
-          required: [memberId, name]
+          required: [memberId, name, photoVersion]
           properties:
             memberId:
               $ref: '#/components/schemas/MemberId'
             name:
               description: Nom du profil ; chaîne vide si le profil n'existe plus.
               type: string
+            photoVersion:
+              $ref: '#/components/schemas/PhotoVersion'
         body:
           type: string
         createdAt:
@@ -2225,13 +2376,31 @@ components:
     MemberSummary:
       type: object
       additionalProperties: false
-      required: [memberId, name]
+      required: [memberId, name, photoVersion]
       properties:
         memberId:
           $ref: '#/components/schemas/MemberId'
         name:
           description: Nom du profil ; chaîne vide si le profil n'existe plus.
           type: string
+        photoVersion:
+          $ref: '#/components/schemas/PhotoVersion'
+    PhotoVersion:
+      description: |
+        Version de la photo de profil (ADR 0020), ou null sans photo : l'image est à
+        `/api/profiles/{memberId}/photo/{photoVersion}`. Elle change à chaque nouvelle photo.
+      oneOf:
+        - type: string
+          pattern: '^[A-Za-z0-9_-]{16}$'
+        - type: 'null'
+    PhotoUpdated:
+      type: object
+      additionalProperties: false
+      required: [photoVersion]
+      properties:
+        photoVersion:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{16}$'
     Conversation:
       description: Une conversation à deux, vue par l'un de ses participants (ADR 0015).
       type: object
@@ -2606,12 +2775,14 @@ components:
     Profile:
       type: object
       additionalProperties: false
-      required: [memberId, name, instruments, genres, city, bio, contact, joinedAt]
+      required: [memberId, name, photoVersion, instruments, genres, city, bio, contact, joinedAt]
       properties:
         memberId:
           $ref: '#/components/schemas/MemberId'
         name:
           type: string
+        photoVersion:
+          $ref: '#/components/schemas/PhotoVersion'
         instruments:
           type: array
           items:
@@ -2695,13 +2866,15 @@ components:
     Account:
       type: object
       additionalProperties: false
-      required: [id, name, email]
+      required: [id, name, email, photoVersion]
       properties:
         id:
           type: string
           pattern: ^[0-9a-f]{24}$
         name:
           type: string
+        photoVersion:
+          $ref: '#/components/schemas/PhotoVersion'
         email:
           description: Enregistrée en minuscules.
           type: string

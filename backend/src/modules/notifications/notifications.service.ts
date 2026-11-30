@@ -133,6 +133,7 @@ async function toViews(notifications: NotificationDocument[]): Promise<Notificat
       actors: n.actors.map((actor) => ({
         memberId: actor.toString(),
         name: musicians.get(actor.toString())?.name ?? '',
+        photoVersion: musicians.get(actor.toString())?.photoVersion ?? null,
       })),
       actorCount: n.actorCount,
       excerpt: n.excerpt,

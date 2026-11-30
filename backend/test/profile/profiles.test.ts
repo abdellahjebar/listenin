@@ -67,6 +67,7 @@ describe('A4 : remplir son profil (story 3)', () => {
     expect(read.body).toEqual({
       memberId: await memberIdOf(cookie),
       ...COMPLETE,
+      photoVersion: null,
       joinedAt: expect.any(String) as unknown,
     });
   });

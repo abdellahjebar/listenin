@@ -41,6 +41,7 @@ describe('WelcomePage (« Complétez votre profil », après l’inscription)', 
       id: PROFILE.memberId,
       name: 'Ada Lovelace',
       email: 'ada@example.com',
+      photoVersion: null,
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(WelcomePage);

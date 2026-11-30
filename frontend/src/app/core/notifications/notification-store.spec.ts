@@ -6,7 +6,12 @@ import { LiveEvents } from '../live/live-events';
 import { SessionStore } from '../session/session-store';
 import { NotificationStore } from './notification-store';
 
-const MEMBER = { id: '0123456789abcdef01234567', name: 'Ada Lovelace', email: 'ada@example.com' };
+const MEMBER = {
+  id: '0123456789abcdef01234567',
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  photoVersion: null,
+};
 
 describe('NotificationStore (badge des notifications, ADR 0019)', () => {
   let live: FakeLiveEvents;

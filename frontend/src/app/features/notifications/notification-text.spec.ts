@@ -1,8 +1,8 @@
 import type { AppNotification } from '../../core/api/notifications-api';
 import { notificationLink, notificationSentence } from './notification-text';
 
-const ADA = { memberId: 'a'.repeat(24), name: 'Ada Lovelace' };
-const MALIK = { memberId: 'b'.repeat(24), name: 'Malik Diop' };
+const ADA = { memberId: 'a'.repeat(24), name: 'Ada Lovelace', photoVersion: null };
+const MALIK = { memberId: 'b'.repeat(24), name: 'Malik Diop', photoVersion: null };
 
 const NOTIFICATION = (extra: Partial<AppNotification> = {}): AppNotification => ({
   id: 'n'.repeat(24),

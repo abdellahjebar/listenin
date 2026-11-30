@@ -61,6 +61,7 @@ describe('ProfilePage (« Mon profil », story 3)', () => {
       id: PROFILE.memberId,
       name: 'Ada Lovelace',
       email: 'ada@example.com',
+      photoVersion: null,
     });
     http = TestBed.inject(HttpTestingController);
     harness = await RouterTestingHarness.create();

@@ -16,6 +16,7 @@ const ITEM: TrackItem = {
   musician: {
     memberId: '76543210fedcba9876543210',
     name: 'Nina Simone',
+    photoVersion: null,
     city: 'Nice',
     instruments: ['piano', 'lead-vocals'],
     genres: ['jazz'],

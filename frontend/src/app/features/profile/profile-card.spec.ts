@@ -8,6 +8,7 @@ import { ProfileCard } from './profile-card';
 const PROFILE: Profile = {
   memberId: '0123456789abcdef01234567',
   name: 'Ada Lovelace',
+  photoVersion: null,
   instruments: ['electric-guitar', 'bass-guitar'],
   genres: ['blues'],
   city: 'Nice',

@@ -144,6 +144,7 @@ export async function feedPosts(
       musician: {
         memberId: post.memberId,
         name: musician?.name ?? '',
+        photoVersion: musician?.photoVersion ?? null,
         city: musician?.city ?? '',
         instruments: (musician?.instruments ?? []) as Musician['instruments'],
         genres: (musician?.genres ?? []) as Musician['genres'],

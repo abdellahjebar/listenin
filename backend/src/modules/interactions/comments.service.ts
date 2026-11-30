@@ -3,7 +3,7 @@ import { mongoose } from '../../database.js';
 import { publish } from '../../events.js';
 import { ApiError } from '../../middleware/errors.js';
 import { afterCursor, pageOfFound } from '../../pagination.js';
-import { findMusicians } from '../profile/index.js';
+import { findMusicians, type MusicianSummary } from '../profile/index.js';
 import { type CommentDocument, CommentModel } from './comment.model.js';
 import {
   adjustTargetCount,
@@ -22,7 +22,7 @@ export type CommentPage = components['schemas']['CommentPage'];
  */
 function toView(
   comment: CommentDocument,
-  names: Map<string, string>,
+  authors: Map<string, MusicianSummary>,
   viewerId: mongoose.Types.ObjectId,
   targetOwnerId: mongoose.Types.ObjectId,
 ): CommentView {
@@ -30,18 +30,21 @@ function toView(
   return {
     id: comment._id.toString(),
     target: { type: comment.targetType, id: comment.targetId.toString() },
-    author: { memberId: authorId, name: names.get(authorId) ?? '' },
+    author: {
+      memberId: authorId,
+      name: authors.get(authorId)?.name ?? '',
+      photoVersion: authors.get(authorId)?.photoVersion ?? null,
+    },
     body: comment.body,
     createdAt: comment.createdAt.toISOString(),
     canDelete: comment.authorId.equals(viewerId) || targetOwnerId.equals(viewerId),
   };
 }
 
-/** Les noms des auteurs, en une seule requête par l'interface du Profil (MAI-3). */
-async function authorNames(comments: CommentDocument[]): Promise<Map<string, string>> {
+/** Les auteurs (nom, photo), en une seule requête par l'interface du Profil (MAI-3). */
+async function authorNames(comments: CommentDocument[]): Promise<Map<string, MusicianSummary>> {
   const ids = [...new Set(comments.map((comment) => comment.authorId.toString()))];
-  const musicians = await findMusicians(ids.map((id) => new mongoose.Types.ObjectId(id)));
-  return new Map([...musicians].map(([id, musician]) => [id, musician.name]));
+  return findMusicians(ids.map((id) => new mongoose.Types.ObjectId(id)));
 }
 
 /** Les commentaires d'un contenu visible (A23, A25, A38), les plus récents d'abord. */

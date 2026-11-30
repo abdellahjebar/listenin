@@ -87,7 +87,7 @@ describe('PostCard (une publication, story 17)', () => {
   });
 
   it('son auteur la modifie sur place', async () => {
-    await render(POST({ memberId: ME.id }), { memberId: ME.id, name: ME.name });
+    await render(POST({ memberId: ME.id }), { memberId: ME.id, name: ME.name, photoVersion: null });
 
     root.querySelector<HTMLButtonElement>('[aria-label="Actions pour votre publication"]')!.click();
     await settle();
@@ -116,7 +116,7 @@ describe('PostCard (une publication, story 17)', () => {
   });
 
   it('son auteur la supprime après confirmation ; la liste est prévenue', async () => {
-    await render(POST({ memberId: ME.id }), { memberId: ME.id, name: ME.name });
+    await render(POST({ memberId: ME.id }), { memberId: ME.id, name: ME.name, photoVersion: null });
 
     root.querySelector<HTMLButtonElement>('[aria-label="Actions pour votre publication"]')!.click();
     await settle();

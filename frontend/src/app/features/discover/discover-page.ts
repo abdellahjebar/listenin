@@ -207,6 +207,7 @@ export default class DiscoverPage {
       musician: {
         memberId: post.memberId,
         name: member?.name ?? '',
+        photoVersion: member?.photoVersion ?? null,
         city: '',
         instruments: [],
         genres: [],

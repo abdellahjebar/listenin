@@ -39,6 +39,7 @@ describe('A1 : s’inscrire (story 1)', () => {
       id: expect.stringMatching(/^[0-9a-f]{24}$/) as string,
       name: 'Ada Lovelace',
       email: 'ada@example.com',
+      photoVersion: null,
     });
 
     const account = await AccountModel.findById((response.body as { id: string }).id);

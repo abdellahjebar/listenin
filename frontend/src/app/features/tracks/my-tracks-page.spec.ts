@@ -40,6 +40,7 @@ describe('MyTracksPage (« Mes pistes », story 7)', () => {
       id: TRACK.memberId,
       name: 'Max Roach',
       email: 'max@example.com',
+      photoVersion: null,
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(MyTracksPage);

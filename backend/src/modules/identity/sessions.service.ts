@@ -2,7 +2,7 @@ import type { Logger } from 'pino';
 import type { mongoose } from '../../database.js';
 import { publish } from '../../events.js';
 import { ApiError } from '../../middleware/errors.js';
-import { findProfileName } from '../profile/index.js';
+import { findProfileIdentity } from '../profile/index.js';
 import { AccountModel } from './account.model.js';
 import { hashPassword, verifyPassword } from './password.js';
 import { createSession, deleteSession } from './sessions.js';
@@ -11,6 +11,8 @@ export interface MemberView {
   id: string;
   name: string;
   email: string;
+  /** Version de sa photo de profil (ADR 0020), ou null. */
+  photoVersion: string | null;
 }
 
 /** Une seule erreur pour une adresse inconnue et un mauvais mot de passe (F4). */
@@ -51,7 +53,7 @@ export async function logIn(
   return { member, sessionToken };
 }
 
-/** Le membre tel que l'application web le voit : identifiant, nom, adresse. */
+/** Le membre tel que l'application web le voit : identifiant, nom, adresse, photo. */
 export async function describeMember(
   accountId: mongoose.Types.ObjectId,
   logger: Logger,
@@ -60,13 +62,18 @@ export async function describeMember(
   if (!account) {
     throw new Error('Session rattachée à un compte inexistant');
   }
-  const name = await findProfileName(accountId);
-  if (name === null) {
+  const identity = await findProfileIdentity(accountId);
+  if (identity === null) {
     // Possible si le serveur s'est arrêté entre la création du compte et celle du profil.
     // La story 3 recréera le profil ; en attendant, le membre reste utilisable.
     logger.warn({ accountId: accountId.toString() }, 'Compte sans profil');
   }
-  return { id: accountId.toString(), name: name ?? '', email: account.email };
+  return {
+    id: accountId.toString(),
+    name: identity?.name ?? '',
+    email: account.email,
+    photoVersion: identity?.photoVersion ?? null,
+  };
 }
 
 export async function logOut(token: string | undefined, logger: Logger): Promise<void> {
