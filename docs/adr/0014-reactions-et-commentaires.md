@@ -25,9 +25,9 @@ L'**article 16 du DSA** impose à **tout hébergeur** de contenus d'utilisateurs
 
 ### Options
 
-* **A. Sur les pistes**
-* **B. Attendre les publications** (palier 2)
-* **C. Une référence générique** (`{ type, id }`) dès maintenant
+- **A. Sur les pistes**
+- **B. Attendre les publications** (palier 2)
+- **C. Une référence générique** (`{ type, id }`) dès maintenant
 
 ### Étude comparative (notes sur 5)
 
@@ -49,8 +49,8 @@ A et C sont proches. A l'emporte : on ne construit pas aujourd'hui pour un besoi
 
 ### Options
 
-* **A. Une liste de likes**, le total compté à chaque lecture
-* **B. Une liste de likes et un compteur dans la piste** (modèle « Computed » de MongoDB)
+- **A. Une liste de likes**, le total compté à chaque lecture
+- **B. Une liste de likes et un compteur dans la piste** (modèle « Computed » de MongoDB)
 
 Un tableau de membres dans la piste est écarté d'emblée : MongoDB le classe parmi les anti-modèles (tableau sans limite).
 
@@ -82,9 +82,9 @@ Avec A, chaque page du fil recompte les likes de 20 morceaux, et un morceau trè
 
 ### Options
 
-* **A. L'auteur seul** supprime son commentaire
-* **B. L'auteur et le propriétaire de la piste**
-* **C. L'auteur, le propriétaire, et le signalement** (story 13 étendue)
+- **A. L'auteur seul** supprime son commentaire
+- **B. L'auteur et le propriétaire de la piste**
+- **C. L'auteur, le propriétaire, et le signalement** (story 13 étendue)
 
 ### Étude comparative (notes sur 5)
 
@@ -118,11 +118,11 @@ A et B ne permettent pas de signaler un commentaire illégal, ce que l'article 1
 
 ## Conséquences
 
-* Bon : la fonction arrive vite, sur les règles d'accès déjà testées des pistes.
-* Bon : le fil reste rapide (un compteur lu avec la piste, une requête de plus par page).
-* Bon : le signalement couvre tout contenu laissé par un membre, comme le demande le DSA.
-* Mauvais : un compteur peut s'écarter de la réalité jusqu'au prochain recomptage.
-* Mauvais : une migration de la référence le jour des publications.
+- Bon : la fonction arrive vite, sur les règles d'accès déjà testées des pistes.
+- Bon : le fil reste rapide (un compteur lu avec la piste, une requête de plus par page).
+- Bon : le signalement couvre tout contenu laissé par un membre, comme le demande le DSA.
+- Mauvais : un compteur peut s'écarter de la réalité jusqu'au prochain recomptage.
+- Mauvais : une migration de la référence le jour des publications.
 
 ## Déclencheurs de révision
 

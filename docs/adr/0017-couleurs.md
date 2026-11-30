@@ -26,9 +26,9 @@ Spotify vert, SoundCloud orange (`#FF5500`), Deezer violet, Apple Music, YouTube
 
 Neutres froids communs (teinte 250, chroma faible), seule la marque change. Contrastes calculés (WCAG 2.2) et couleurs vérifiées dans l'espace sRGB.
 
-* **A. Sarcelle** : `#007176` en clair (texte blanc dessus : 5,76:1), `#42cbcb` en sombre (9,81:1 sur le fond)
-* **B. Indigo** : `#484dd2` (6,43:1), `#94a4f9` (8,24:1)
-* **C. Ambre** : `#aa5910` (5,07:1), `#f5ae39` (10,17:1)
+- **A. Sarcelle** : `#007176` en clair (texte blanc dessus : 5,76:1), `#42cbcb` en sombre (9,81:1 sur le fond)
+- **B. Indigo** : `#484dd2` (6,43:1), `#94a4f9` (8,24:1)
+- **C. Ambre** : `#aa5910` (5,07:1), `#f5ae39` (10,17:1)
 
 ## Étude comparative (notes sur 5)
 
@@ -69,10 +69,10 @@ B ressemble aux outils SaaS et se rapproche du bleu de LinkedIn et du violet de 
 
 ## Conséquences
 
-* Bon : une identité qu'aucune grande plateforme musicale n'occupe, sans confusion avec LinkedIn.
-* Bon : tous les textes au-dessus de 4,5:1, contrôlés automatiquement.
-* Mauvais : des contours de champ plus marqués que la base Spartan.
-* Mauvais : un vert de succès proche de la marque, à toujours accompagner d'une icône.
+- Bon : une identité qu'aucune grande plateforme musicale n'occupe, sans confusion avec LinkedIn.
+- Bon : tous les textes au-dessus de 4,5:1, contrôlés automatiquement.
+- Mauvais : des contours de champ plus marqués que la base Spartan.
+- Mauvais : un vert de succès proche de la marque, à toujours accompagner d'une icône.
 
 ## Déclencheurs de révision
 

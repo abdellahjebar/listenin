@@ -3,6 +3,7 @@
 > **Statut : référence.** Résultat de la phase de recherche. La sélection retenue est consignée dans l'[ADR 0002](adr/0002-methodologie-documentaire.md) et, pour l'API, dans l'[ADR 0003](adr/0003-contrat-api-openapi.md).
 
 ## Comment lire ce catalogue
+
 Chaque méthode reçoit un verdict pour **ListenIn** (un produit construit par une personne, destiné à être déployé plus tard) :
 
 - **Maintenant** : utile dès le départ, coût faible.
@@ -10,6 +11,7 @@ Chaque méthode reçoit un verdict pour **ListenIn** (un produit construit par u
 - **Ignorer** : disproportionné pour ce projet.
 
 ## Fiabilité des sources
+
 - Les résultats de recherche sont des **synthèses**, pas les pages complètes. Les détails sont à confirmer sur les sites officiels listés en fin de document.
 - **Sources officielles retrouvées** : Microsoft Learn (ADR, analyse de domaine, piliers Well-Architected), playbook d'ingénierie de Microsoft, site de arc42, Google AIP, Google Cloud (ADR).
 - **Sources secondaires** (blogs, résumés) pour : C4, Diátaxis, documents de conception de Google, mémos d'Amazon, INVEST et Gherkin, docs-as-code. Leur contenu est cohérent entre elles, mais le texte original n'a pas été lu.
@@ -74,6 +76,7 @@ Chaque méthode reçoit un verdict pour **ListenIn** (un produit construit par u
 **Ignorer :** mémo de six pages, C4 niveau 4, arc42 complet, l'ensemble des règles d'API de Microsoft.
 
 ## Règles de proportion
+
 1. Aucun document sans lecteur ni décision à porter.
 2. Deux pages au plus par document.
 3. La documentation évolue **dans la même pull request que le code**.
@@ -81,15 +84,18 @@ Chaque méthode reçoit un verdict pour **ListenIn** (un produit construit par u
 5. On n'écrit un document de conception que lorsque la solution n'est pas évidente.
 
 ## Décisions prises
+
 - **Format des ADR :** MADR « minimal », avec les champs « Confiance » et « Réversibilité » (ADR 0002).
 - **Schémas :** Mermaid, dans les fichiers Markdown (ADR 0002).
 - **Contrat d'API :** OpenAPI dès la première route (ADR 0003).
 - **Sélection des méthodes :** consignée dans l'ADR 0002.
 
 ## Pas encore étudié
+
 OpenAPI (étude prévue avant la première route, voir l'ADR 0003), Event Storming, modélisation des menaces (STRIDE), Microsoft Security Development Lifecycle, métriques DORA, pratiques de revue de code de Google, guides de style de rédaction (Microsoft, Google).
 
 ## Sources
+
 - Microsoft Learn : [Architecture decision record](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record)
 - Microsoft Learn : [Domain analysis](https://learn.microsoft.com/en-us/azure/architecture/microservices/domain-analysis) et [Tactical DDD](https://learn.microsoft.com/azure/architecture/microservices/model/tactical-ddd)
 - Microsoft Learn : [Piliers du Well-Architected Framework](https://learn.microsoft.com/en-us/training/modules/azure-well-architected-introduction/2-pillars)

@@ -90,12 +90,12 @@ Le module **Profils** possède la collection `profilePhotos` et le traitement (u
 
 ## Conséquences
 
-* Bon : un fichier reçu n'est jamais servi ; position GPS et autres métadonnées disparaissent.
-* Bon : aucune infrastructure nouvelle ; la photo suit la sauvegarde de la base.
-* Bon : un seul composant d'avatar ; les membres sans photo gardent leurs initiales.
-* Mauvais : une dépendance native de plus côté serveur (sharp), à suivre pour ses failles (libvips).
-* Mauvais : les images passent par l'API et la base ; à grande échelle, un CDN serait plus efficace.
-* Mauvais : pas de HEIC, sauf si Safari convertit.
+- Bon : un fichier reçu n'est jamais servi ; position GPS et autres métadonnées disparaissent.
+- Bon : aucune infrastructure nouvelle ; la photo suit la sauvegarde de la base.
+- Bon : un seul composant d'avatar ; les membres sans photo gardent leurs initiales.
+- Mauvais : une dépendance native de plus côté serveur (sharp), à suivre pour ses failles (libvips).
+- Mauvais : les images passent par l'API et la base ; à grande échelle, un CDN serait plus efficace.
+- Mauvais : pas de HEIC, sauf si Safari convertit.
 
 ## Déclencheurs de révision
 

@@ -13,9 +13,9 @@ Six points sont à trancher : le mécanisme de session, le hachage, la politique
 
 ## Options envisagées (mécanisme)
 
-* **A. Session côté serveur** : numéro de session aléatoire dans un cookie `HttpOnly`, session enregistrée dans MongoDB
-* **B. JWT dans un cookie `HttpOnly`** : rien n'est stocké côté serveur
-* **C. JWT gardé par l'application** (`localStorage`) et envoyé dans l'en-tête `Authorization`, comme dans le cours
+- **A. Session côté serveur** : numéro de session aléatoire dans un cookie `HttpOnly`, session enregistrée dans MongoDB
+- **B. JWT dans un cookie `HttpOnly`** : rien n'est stocké côté serveur
+- **C. JWT gardé par l'application** (`localStorage`) et envoyé dans l'en-tête `Authorization`, comme dans le cours
 
 ## Étude comparative
 
@@ -35,6 +35,7 @@ C contredit SEC-4 : une seule faille XSS suffit à voler le jeton. B ne permet p
 Option retenue : **A, session côté serveur**, parce qu'elle seule satisfait à la fois SEC-4 et une vraie déconnexion, sans système de plus (MongoDB stocke déjà les données, ADR 0005).
 
 **Session**
+
 - Cookie `HttpOnly`, `Secure`, `SameSite=Strict`, contenant seulement un numéro aléatoire.
 - Nouveau numéro à chaque connexion (contre la fixation de session).
 - Expiration après **7 jours sans activité**, **30 jours** au maximum. La déconnexion détruit la session côté serveur.
@@ -45,11 +46,13 @@ Option retenue : **A, session côté serveur**, parce qu'elle seule satisfait à
 **Hachage** : **Argon2id**, au minimum 19 Mio de mémoire, 2 itérations, 1 fil (recommandation de l'OWASP). Le choix entre `crypto.argon2()` de Node (disponible depuis la version 24.7) et la bibliothèque `argon2` se fait à la première tranche, selon la stabilité de la version de Node.
 
 **Politique de mot de passe** (NIST SP 800-63B-4, mot de passe seul facteur)
+
 - **15 caractères minimum**, **128 au maximum** (la norme exige d'en accepter au moins 64 ; le plafond borne le coût du hachage), aucune règle de composition.
 - ~~Refus des mots de passe courants (liste locale).~~ Retiré le 2026-11-22, voir « Modifications ».
 - Aucun changement imposé à intervalle régulier.
 
 **Limitation des tentatives**
+
 - Connexion : 5 échecs en 15 minutes par couple adresse IP et adresse e-mail ; 100 tentatives en 15 minutes par adresse IP.
 - Inscription : 10 par heure par adresse IP.
 - Au-delà : **429** avec un message neutre. Compteurs en mémoire tant qu'il n'y a qu'une instance de l'API.
@@ -58,12 +61,12 @@ Option retenue : **A, session côté serveur**, parce qu'elle seule satisfait à
 
 ### Conséquences
 
-* Bon : la session ne peut pas être lue par un script, et la déconnexion est réelle.
-* Bon : aucun nouveau système ; toutes les instances de l'API partagent les sessions via MongoDB.
-* Bon : le frontend ne gère aucun jeton : le navigateur envoie le cookie seul.
-* Mauvais : une lecture en base par requête authentifiée.
-* Mauvais : ça s'écarte du cours, qui montre un jeton géré par l'application.
-* Mauvais : 15 caractères minimum peut surprendre des utilisateurs habitués à moins.
+- Bon : la session ne peut pas être lue par un script, et la déconnexion est réelle.
+- Bon : aucun nouveau système ; toutes les instances de l'API partagent les sessions via MongoDB.
+- Bon : le frontend ne gère aucun jeton : le navigateur envoie le cookie seul.
+- Mauvais : une lecture en base par requête authentifiée.
+- Mauvais : ça s'écarte du cours, qui montre un jeton géré par l'application.
+- Mauvais : 15 caractères minimum peut surprendre des utilisateurs habitués à moins.
 
 ### Modifications
 

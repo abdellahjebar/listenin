@@ -19,9 +19,9 @@ Sources consultées le 29 novembre 2026 : MDN (Server-Sent Events, WebSocket), a
 
 ### Options
 
-* **A. Interrogation régulière** : le navigateur redemande les nouveaux messages toutes les quelques secondes
-* **B. Server-Sent Events (SSE)** pour recevoir, une route REST pour envoyer
-* **C. WebSocket** dans les deux sens
+- **A. Interrogation régulière** : le navigateur redemande les nouveaux messages toutes les quelques secondes
+- **B. Server-Sent Events (SSE)** pour recevoir, une route REST pour envoyer
+- **C. WebSocket** dans les deux sens
 
 ### Étude comparative (notes sur 5)
 
@@ -55,9 +55,9 @@ Sources consultées le 29 novembre 2026 : MDN (Server-Sent Events, WebSocket), a
 
 ### Options
 
-* **A. Tout membre** écrit à tout membre
-* **B. Seulement après une demande de contact acceptée**
-* **C. Des demandes de message** : le premier message d'un inconnu attend que le destinataire l'accepte
+- **A. Tout membre** écrit à tout membre
+- **B. Seulement après une demande de contact acceptée**
+- **C. Des demandes de message** : le premier message d'un inconnu attend que le destinataire l'accepte
 
 ### Étude comparative (notes sur 5)
 
@@ -89,8 +89,8 @@ B oblige à se connecter avant de pouvoir dire pourquoi, ce qui freine le cas ce
 
 ### Options
 
-* **A. À deux** pour commencer
-* **B. À deux et en groupe**
+- **A. À deux** pour commencer
+- **B. À deux et en groupe**
 
 ### Étude comparative (notes sur 5)
 
@@ -131,12 +131,12 @@ Décision : **le destinataire accepte avant de répondre** (sinon 409). Comme su
 
 ## Conséquences
 
-* Bon : temps réel sans nouvelle surface de sécurité ; l'envoi passe par le contrat et les contrôles existants.
-* Bon : un inconnu peut écrire, le destinataire garde la main.
-* Bon : un canal d'événements prêt pour les notifications.
-* Mauvais : une connexion ouverte par onglet, à prévoir dans l'hébergement (HTTP/2, délais du proxy).
-* Mauvais : une seule instance de l'API tant qu'il n'y a pas de replica set.
-* Mauvais : pas de groupes au départ.
+- Bon : temps réel sans nouvelle surface de sécurité ; l'envoi passe par le contrat et les contrôles existants.
+- Bon : un inconnu peut écrire, le destinataire garde la main.
+- Bon : un canal d'événements prêt pour les notifications.
+- Mauvais : une connexion ouverte par onglet, à prévoir dans l'hébergement (HTTP/2, délais du proxy).
+- Mauvais : une seule instance de l'API tant qu'il n'y a pas de replica set.
+- Mauvais : pas de groupes au départ.
 
 ## Déclencheurs de révision
 

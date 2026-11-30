@@ -11,8 +11,8 @@ L'ADR 0003 fait de `openapi.yaml` la source de vérité du contrat d'API, écrit
 
 ## Options envisagées (source de la description)
 
-* **A. Contrat d'abord** : `openapi.yaml` écrit à la main ; l'API valide requêtes et réponses par rapport à lui ; les types en sont générés
-* **B. Code d'abord** : schémas zod dans le backend ; `openapi.yaml` en est généré (remplacerait le principe de l'ADR 0003)
+- **A. Contrat d'abord** : `openapi.yaml` écrit à la main ; l'API valide requêtes et réponses par rapport à lui ; les types en sont générés
+- **B. Code d'abord** : schémas zod dans le backend ; `openapi.yaml` en est généré (remplacerait le principe de l'ADR 0003)
 
 ## Étude comparative
 
@@ -34,6 +34,7 @@ Option retenue : **A, contrat d'abord**, qui confirme l'ADR 0003.
 **Emplacement** : `backend/openapi.yaml` (l'image Docker du backend ne voit que son dossier).
 
 **Validation (backend)** : `express-openapi-validator` (Express 5 depuis la version 5.5, OpenAPI 3.1 depuis la 5.4).
+
 - Requêtes validées en toutes circonstances : une requête hors contrat reçoit 400 (SEC-3).
 - Réponses validées pendant les **tests** : une réponse hors contrat fait échouer le test. C'est la détection d'écart.
 - zod reste pour la configuration (`src/config.ts`) et les règles métier que le contrat ne peut pas exprimer.
@@ -49,6 +50,7 @@ Option retenue : **A, contrat d'abord**, qui confirme l'ADR 0003.
 **Vérification et documentation** : Redocly CLI, pour vérifier les règles du contrat (`redocly lint`), générer une page de documentation statique et la prévisualiser en local. La documentation n'est pas servie par l'API en production.
 
 **Contrôles en CI**
+
 1. `redocly lint` sur le contrat.
 2. Tests de l'API avec validation des réponses.
 3. Types Angular régénérés puis comparés au dépôt : un écart fait échouer la CI.
@@ -57,12 +59,12 @@ L'outillage s'installe avec la **première route** (tranche « identité ») ; l
 
 ### Conséquences
 
-* Bon : une seule description de l'API, relue avant le code, qui alimente validation, types et documentation.
-* Bon : un écart entre contrat et code est détecté par les tests, sans effort de plus.
-* Bon : aucune bibliothèque ajoutée à l'application Angular.
-* Mauvais : le YAML écrit à la main est verbeux.
-* Mauvais : les gestionnaires de routes du backend sont typés à partir des types générés, moins finement qu'avec zod.
-* Mauvais : `express-openapi-validator` repose sur peu de mainteneurs.
+- Bon : une seule description de l'API, relue avant le code, qui alimente validation, types et documentation.
+- Bon : un écart entre contrat et code est détecté par les tests, sans effort de plus.
+- Bon : aucune bibliothèque ajoutée à l'application Angular.
+- Mauvais : le YAML écrit à la main est verbeux.
+- Mauvais : les gestionnaires de routes du backend sont typés à partir des types générés, moins finement qu'avec zod.
+- Mauvais : `express-openapi-validator` repose sur peu de mainteneurs.
 
 ### Déclencheurs de révision
 

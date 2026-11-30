@@ -19,10 +19,10 @@ Sources vérifiées le 29 novembre 2026 : guides MDN des codecs et des conteneur
 
 ### Options
 
-* **A. MP3 seul**
-* **B. MP3 et AAC** (fichier `.m4a`)
-* **C. MP3, AAC, WAV, FLAC et Ogg**
-* **D. Tout format, converti par le serveur**
+- **A. MP3 seul**
+- **B. MP3 et AAC** (fichier `.m4a`)
+- **C. MP3, AAC, WAV, FLAC et Ogg**
+- **D. Tout format, converti par le serveur**
 
 ### Étude comparative (notes sur 5)
 
@@ -45,9 +45,9 @@ MP3 et AAC dans un conteneur MP4 sont lus par tous les navigateurs (MDN). Le Ogg
 
 ### Options
 
-* **A. 20 Mo et 10 minutes**
-* **B. 50 Mo et 15 minutes**
-* **C. 100 Mo et 20 minutes**
+- **A. 20 Mo et 10 minutes**
+- **B. 50 Mo et 15 minutes**
+- **C. 100 Mo et 20 minutes**
 
 ### Étude comparative (notes sur 5)
 
@@ -69,10 +69,10 @@ A est incohérente : 10 minutes à 320 kbit/s font 24 Mo, au-dessus de 20 Mo. Av
 
 ### Options
 
-* **A. Calculée par le navigateur à chaque écoute** : tout le fichier est téléchargé et décodé
-* **B. Calculée par le navigateur au dépôt** : les pics sont envoyés avec la piste, l'écoute reste en flux
-* **C. Calculée par le serveur au dépôt** (ffmpeg, audiowaveform ou décodeurs WASM)
-* **D. Aucune forme d'onde** : une barre de progression
+- **A. Calculée par le navigateur à chaque écoute** : tout le fichier est téléchargé et décodé
+- **B. Calculée par le navigateur au dépôt** : les pics sont envoyés avec la piste, l'écoute reste en flux
+- **C. Calculée par le serveur au dépôt** (ffmpeg, audiowaveform ou décodeurs WASM)
+- **D. Aucune forme d'onde** : une barre de progression
 
 ### Étude comparative (notes sur 5)
 
@@ -108,15 +108,15 @@ C a été écartée pour le palier 1 : audiowaveform (BBC) est sous GPL 3, natif
 
 ### Bon
 
-* Lecture immédiate partout, sans conversion ni outil natif sur le serveur.
-* Vérification par le contenu avec deux bibliothèques MIT en JavaScript pur.
-* Forme d'onde sans coût serveur, avec un repli simple.
+- Lecture immédiate partout, sans conversion ni outil natif sur le serveur.
+- Vérification par le contenu avec deux bibliothèques MIT en JavaScript pur.
+- Forme d'onde sans coût serveur, avec un repli simple.
 
 ### Mauvais
 
-* Pas de format sans perte : un musicien qui n'a qu'un WAV doit le convertir avant de déposer.
-* Les pics dépendent de l'appareil qui dépose ; un appareil faible peut ne pas les produire.
-* Un morceau de plus de 15 minutes est refusé.
+- Pas de format sans perte : un musicien qui n'a qu'un WAV doit le convertir avant de déposer.
+- Les pics dépendent de l'appareil qui dépose ; un appareil faible peut ne pas les produire.
+- Un morceau de plus de 15 minutes est refusé.
 
 ## Mise à jour du 29 novembre 2026 : dessin de l'onde
 

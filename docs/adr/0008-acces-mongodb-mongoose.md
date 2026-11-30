@@ -11,8 +11,8 @@ L'ADR 0005 retient MongoDB et renvoie à la première tranche le choix de la bib
 
 ## Options envisagées
 
-* **A. Mongoose** : schémas par modèle, contrôles à chaque écriture, valeurs par défaut, `populate`
-* **B. Pilote officiel `mongodb`** : collections typées par TypeScript, plus un validateur `$jsonSchema` dans la base
+- **A. Mongoose** : schémas par modèle, contrôles à chaque écriture, valeurs par défaut, `populate`
+- **B. Pilote officiel `mongodb`** : collections typées par TypeScript, plus un validateur `$jsonSchema` dans la base
 
 ## Étude comparative
 
@@ -42,6 +42,7 @@ Option retenue : **A, Mongoose**. Il contrôle chaque écriture, suit le cours e
 | `autoIndex: false` | Les index sont créés au démarrage par `ensureIndexes()` ; un échec (doublon sur un index unique) empêche l'API de démarrer |
 
 **Règles d'usage**
+
 - Chaque module définit ses modèles et en est le seul utilisateur (MAI-3). Les modules importent `mongoose` depuis `src/database.ts`.
 - Une interface TypeScript par document, passée au schéma (`Schema<T>`).
 - Les règles métier restent dans les services des modules, pas dans des middlewares Mongoose : le hachage d'un mot de passe, par exemple, est un appel explicite dans le service d'inscription.
@@ -50,12 +51,12 @@ Option retenue : **A, Mongoose**. Il contrôle chaque écriture, suit le cours e
 
 ### Conséquences
 
-* Bon : chaque écriture est contrôlée, même par un code ou un script qui ne passe pas par l'API.
-* Bon : la syntaxe est celle du cours, avec moins de code à écrire.
-* Bon : l'injection d'opérateurs et les champs mal nommés sont bloqués par configuration, et testés.
-* Mauvais : les documents sont décrits à deux endroits (contrat et schémas), à garder d'accord par les tests.
-* Mauvais : les types de Mongoose sont moins précis que ceux du pilote.
-* Mauvais : une couche de plus entre le code et MongoDB.
+- Bon : chaque écriture est contrôlée, même par un code ou un script qui ne passe pas par l'API.
+- Bon : la syntaxe est celle du cours, avec moins de code à écrire.
+- Bon : l'injection d'opérateurs et les champs mal nommés sont bloqués par configuration, et testés.
+- Mauvais : les documents sont décrits à deux endroits (contrat et schémas), à garder d'accord par les tests.
+- Mauvais : les types de Mongoose sont moins précis que ceux du pilote.
+- Mauvais : une couche de plus entre le code et MongoDB.
 
 ### Déclencheurs de révision
 

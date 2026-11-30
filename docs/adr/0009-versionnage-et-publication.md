@@ -13,14 +13,16 @@ Le dépôt n'a publié aucune version (un seul tag, `v0.0.0`), n'a pas de journa
 ## Options envisagées
 
 **Méthode de fusion**
-* **A. Squash** : un commit par PR sur `main`, les commits de la branche ne restent que sur la page de la PR
-* **B. Rebase** : tous les commits gardés en ligne droite, mais recopiés (nouvelles empreintes) et sans lien avec leur PR
-* **C. Merge commit** : tous les commits gardés tels quels, plus un commit de fusion qui regroupe la PR
+
+- **A. Squash** : un commit par PR sur `main`, les commits de la branche ne restent que sur la page de la PR
+- **B. Rebase** : tous les commits gardés en ligne droite, mais recopiés (nouvelles empreintes) et sans lien avec leur PR
+- **C. Merge commit** : tous les commits gardés tels quels, plus un commit de fusion qui regroupe la PR
 
 **Publication des versions**
-* **semantic-release** : publie seul à chaque fusion, sans étape de validation
-* **Changesets** : une fiche à écrire par PR, pensé pour plusieurs paquets npm publiés
-* **release-please** (Google) : lit les commits et tient à jour une « PR de version » ; la fusionner publie
+
+- **semantic-release** : publie seul à chaque fusion, sans étape de validation
+- **Changesets** : une fiche à écrire par PR, pensé pour plusieurs paquets npm publiés
+- **release-please** (Google) : lit les commits et tient à jour une « PR de version » ; la fusionner publie
 
 ## Décision
 
@@ -29,17 +31,20 @@ Le dépôt n'a publié aucune version (un seul tag, `v0.0.0`), n'a pas de journa
 **Messages : Conventional Commits, vérifiés en CI** (`.github/workflows/conventions.yml`, `scripts/check-conventional-commits.sh`). Le titre de chaque PR et chacun de ses commits doivent suivre `type(zone): résumé` ; types admis : `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `ci`, `build`, `chore`, `revert` ; `!` avant `:` signale un changement cassant. Chaque commit entrant dans l'histoire officielle, aucun commit « wip » ou « fix typo » : un commit par étape, propre et en français.
 
 **Versions : SemVer avec release-please** (`.github/workflows/release.yml`, `release-please-config.json`, `.release-please-manifest.json`).
+
 - Une seule version pour le produit (`version.txt`, reportée dans `backend/package.json` et `frontend/package.json`).
 - `feat` augmente la version mineure, `fix` le correctif ; tant que la version est en `0.x`, un changement cassant augmente la mineure. `1.0.0` marquera le premier lancement.
 - release-please ouvre une PR « chore(main): release X.Y.Z » avec `CHANGELOG.md` (sections en français). **La fusionner** crée le tag `vX.Y.Z` et la GitHub Release : rien n'est publié sans cette décision.
 - Première version : `v0.1.0` (socle, documentation, tranche « identité » de l'API).
 
 **Version du contrat d'API** (`info.version` de `backend/openapi.yaml`), tenue à part, à la main, dans la PR qui change le contrat :
+
 - **majeure** : retirer ou renommer une route ou un champ, ajouter un champ obligatoire, changer un type ou un comportement attendu, accompagnée d'un ADR ;
 - **mineure** : ajouter une route ou un champ facultatif ;
 - **correctif** : description, exemple, sans effet sur les clients.
 
 **Chaîne d'intégration**
+
 - Actions GitHub **figées par empreinte SHA**, avec la version en commentaire ; Dependabot les met à jour.
 - Droits des workflows en lecture seule par défaut ; seul le job de publication peut écrire.
 
@@ -47,13 +52,13 @@ Le dépôt n'a publié aucune version (un seul tag, `v0.0.0`), n'a pas de journa
 
 ### Conséquences
 
-* Bon : aucun commit n'est perdu ni réécrit ; chaque commit remonte à sa PR, puis à son issue.
-* Bon : versions et journal des changements produits sans effort, à partir des messages déjà écrits.
-* Bon : une action tierce compromise ne peut pas s'introduire par un tag déplacé.
-* Mauvais : chaque commit doit être propre ; une branche brouillonne pollue l'historique de façon définitive.
-* Mauvais : l'historique de `main` n'est plus linéaire ; il se lit avec `--first-parent`.
-* Mauvais : une PR ouverte par le jeton par défaut des workflows ne déclenche pas la CI. Une fois `main` protégée, la PR de version aura besoin d'un jeton dédié (jeton personnel à droits fins, en secret) pour que ses contrôles s'exécutent.
-* Mauvais : la version racine des `package-lock.json` n'est pas mise à jour par release-please (sans effet sur `npm ci`).
+- Bon : aucun commit n'est perdu ni réécrit ; chaque commit remonte à sa PR, puis à son issue.
+- Bon : versions et journal des changements produits sans effort, à partir des messages déjà écrits.
+- Bon : une action tierce compromise ne peut pas s'introduire par un tag déplacé.
+- Mauvais : chaque commit doit être propre ; une branche brouillonne pollue l'historique de façon définitive.
+- Mauvais : l'historique de `main` n'est plus linéaire ; il se lit avec `--first-parent`.
+- Mauvais : une PR ouverte par le jeton par défaut des workflows ne déclenche pas la CI. Une fois `main` protégée, la PR de version aura besoin d'un jeton dédié (jeton personnel à droits fins, en secret) pour que ses contrôles s'exécutent.
+- Mauvais : la version racine des `package-lock.json` n'est pas mise à jour par release-please (sans effet sur `npm ci`).
 
 ### Déclencheurs de révision
 

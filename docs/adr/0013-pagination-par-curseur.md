@@ -13,9 +13,9 @@ Les listes actuelles (« Mes pistes », pistes d'un profil) sont paginées par n
 
 ## Options envisagées
 
-* **A. Numéros de page** (`?page=2&pageSize=20`), comme les autres listes
-* **B. Curseur** (`?before=<curseur>&limit=20`) : « les 20 pistes publiées avant celle-ci », le curseur étant la date et l'identifiant de la dernière piste reçue
-* **C. Tout charger** puis paginer dans le navigateur
+- **A. Numéros de page** (`?page=2&pageSize=20`), comme les autres listes
+- **B. Curseur** (`?before=<curseur>&limit=20`) : « les 20 pistes publiées avant celle-ci », le curseur étant la date et l'identifiant de la dernière piste reçue
+- **C. Tout charger** puis paginer dans le navigateur
 
 ## Étude comparative
 
@@ -44,10 +44,10 @@ Option retenue : **B, curseur**, pour les **fils** (« Découvrir », plus tard 
 
 ### Conséquences
 
-* Bon : un fil exact, quoi qu'il arrive pendant la lecture.
-* Bon : un coût constant, quelle que soit la profondeur de lecture.
-* Mauvais : deux styles de pagination dans l'API, à documenter dans le contrat.
-* Mauvais : pas de « page 7 », sans usage dans un fil.
+- Bon : un fil exact, quoi qu'il arrive pendant la lecture.
+- Bon : un coût constant, quelle que soit la profondeur de lecture.
+- Mauvais : deux styles de pagination dans l'API, à documenter dans le contrat.
+- Mauvais : pas de « page 7 », sans usage dans un fil.
 
 ### Déclencheurs de révision
 
