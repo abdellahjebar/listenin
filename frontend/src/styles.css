@@ -56,8 +56,8 @@
   --accent-foreground: oklch(0.21 0.01 250);
   --ring: oklch(0.5 0.085 200);
 
-  /* Logo : sarcelle profond, réservé au symbole (12,7:1 sur blanc). */
-  --logo: oklch(0.318 0.052 207);
+  /* Logo : la couleur de marque (5,76:1 sur blanc), jeton gardé pour pouvoir l'en séparer. */
+  --logo: var(--primary);
 
   /* Accent ambre, décoratif : jamais pour du texte. */
   --highlight: oklch(0.8 0.15 75);
@@ -107,7 +107,7 @@
   --accent-foreground: oklch(0.967 0.004 250);
   --ring: oklch(0.77 0.115 195);
 
-  --logo: oklch(0.77 0.115 195);
+  --logo: var(--primary);
   --highlight: oklch(0.8 0.15 75);
   --highlight-foreground: oklch(0.16 0.008 250);
 
