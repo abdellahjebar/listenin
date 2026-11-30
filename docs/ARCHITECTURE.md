@@ -61,7 +61,7 @@ flowchart TB
 
 ## À l'intérieur de l'API : un monolithe modulaire
 
-L'API est **un seul** déployable, découpé en modules qui suivent les domaines de [DOMAIN.md](DOMAIN.md) : Identité, Profil, Portfolio, Découverte et recherche, Publications, Interactions, Messagerie, Confiance. Chaque module possède ses routes, sa logique et ses données, et n'expose aux autres qu'une interface (MAI-3). Le découpage se fait **au fil des tranches**, sans refonte préalable.
+L'API est **un seul** déployable, découpé en modules qui suivent les domaines de [DOMAIN.md](DOMAIN.md) : Identité, Profil, Portfolio, Découverte et recherche, Publications, Interactions, Messagerie, Notifications, Confiance. Chaque module possède ses routes, sa logique et ses données, et n'expose aux autres qu'une interface (MAI-3). Le découpage se fait **au fil des tranches**, sans refonte préalable.
 
 Un schéma de niveau 3 (composants) ne sera dessiné que pour un module devenu complexe.
 

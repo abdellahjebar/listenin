@@ -11,6 +11,7 @@ Les domaines du palier 1 et des échanges (palier 2, ADR 0014 et 0015), leurs fr
 | **Portfolio** | Les morceaux d'un musicien et qui peut les entendre | Piste, Fichier audio, Crédit, Attestation | 6, 7, 8, 9 |
 | **Découverte et recherche** | Trouver des musiciens et des pistes | rien : elle **lit** Profil et Portfolio | 10, 11, 12 |
 | **Publications** | Ce qu'un membre publie sans morceau | Publication | 17 |
+| **Notifications** | Prévenir un membre de ce qui le concerne | Notification | 18 |
 | **Interactions** | Réagir à une piste ou à une publication | Like, Commentaire | 14, 15, 17 |
 | **Messagerie** | Conversations entre membres | Conversation, Message, Blocage | 16 |
 | **Confiance** | Alerter sur un contenu (piste, commentaire, message) | Signalement | 13 |
@@ -60,6 +61,7 @@ flowchart LR
 | **Visibilité** | *Privée* : propriétaire seulement. *Membres* : tous les membres. |
 | **Attestation** | Déclaration, faite à chaque dépôt, que le déposant détient les droits ou une autorisation. Enregistrée et conservée. |
 | **Publication** | Texte d'un membre, sans morceau (1 000 caractères au plus), visible de tous les membres. Modifiable par son auteur (« modifiée »), supprimable. |
+| **Notification** | Ce qui prévient un membre : like (regroupés par contenu), commentaire, demande de message, demande acceptée. « Vue » à l'ouverture du panneau, « lue » au clic ; gardée 90 jours. |
 | **Like** | Un membre aime une piste ou une publication qu'il peut voir. Au plus un par membre et par contenu. |
 | **Commentaire** | Texte d'un membre sous une piste qu'il peut voir (1 000 caractères au plus). Supprimable par son auteur et par le propriétaire de la piste. |
 | **Conversation** | Échange de messages entre deux membres. À l'état *demande* tant que le destinataire ne l'a pas acceptée. |
@@ -88,3 +90,5 @@ Règles toujours vraies, à vérifier par des tests :
 13. Un membre bloqué ne peut **ni écrire ni ouvrir** de conversation avec celui qui l'a bloqué.
 14. Une publication appartient à **un et un seul** membre, pour toute sa vie.
 15. Supprimer une publication supprime ses **likes et commentaires**.
+16. Un membre n'est **jamais notifié** de ses propres actions, ni de celles d'un membre qu'il a bloqué.
+17. Les likes d'un même contenu forment **une seule** notification pour son propriétaire.
