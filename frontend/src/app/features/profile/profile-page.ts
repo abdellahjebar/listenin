@@ -16,13 +16,14 @@ import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePencil } from '@ng-icons/lucide';
+import { lucideCamera, lucidePencil } from '@ng-icons/lucide';
 import { toApiFailure } from '../../core/api/api-failure';
 import { type Profile, type ProfileUpdate, ProfilesApi } from '../../core/api/profiles-api';
 import { SessionStore } from '../../core/session/session-store';
 import { MemberTracks } from '../../shared/audio/member-tracks';
 import { MemberPosts } from '../posts/member-posts';
 import { ProfileCard } from './profile-card';
+import { PhotoEditor } from './photo-editor';
 import { ProfileForm } from './profile-form';
 
 type State =
@@ -43,10 +44,11 @@ type State =
     NgIcon,
     MemberPosts,
     MemberTracks,
+    PhotoEditor,
     ProfileCard,
     ProfileForm,
   ],
-  providers: [provideIcons({ lucidePencil })],
+  providers: [provideIcons({ lucideCamera, lucidePencil })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (state().kind) {
@@ -69,6 +71,19 @@ type State =
         <div class="flex flex-col gap-8">
           @if (loadedProfile(); as profile) {
             <app-profile-card [profile]="profile">
+              <button
+                avatarAction
+                type="button"
+                class="bg-background text-foreground hover:bg-accent focus-visible:ring-ring/50 absolute right-0 bottom-0 flex size-9 cursor-pointer items-center justify-center rounded-full border shadow-sm outline-none focus-visible:ring-3 sm:right-1 sm:bottom-1"
+                [attr.aria-label]="
+                  profile.photoVersion
+                    ? 'Changer ma photo de profil'
+                    : 'Ajouter une photo de profil'
+                "
+                (click)="photoDialog.open()"
+              >
+                <ng-icon name="lucideCamera" aria-hidden="true" />
+              </button>
               <button hlmBtn variant="outline" type="button" profileActions (click)="openEditor()">
                 <ng-icon name="lucidePencil" aria-hidden="true" />
                 Modifier mon profil
@@ -106,6 +121,7 @@ type State =
                   emptyText="Vous n’avez rien publié. Publiez depuis « Découvrir »."
                   [memberId]="profile.memberId"
                   [name]="profile.name"
+                  [photoVersion]="profile.photoVersion"
                   [highlightId]="highlightPost()"
                 />
               </div>
@@ -126,6 +142,25 @@ type State =
     <ng-template #manageTracks>
       <a hlmBtn routerLink="/mes-pistes">Gérer mes pistes</a>
     </ng-template>
+
+    <!-- Le recadrage (ngx-image-cropper) n'est chargé qu'avec « Mon profil », jamais au démarrage (#103). -->
+    <hlm-dialog #photoDialog>
+      <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-lg">
+        <hlm-dialog-header>
+          <h2 hlmDialogTitle>Photo de profil</h2>
+          <p hlmDialogDescription>Elle remplace vos initiales partout où votre nom apparaît.</p>
+        </hlm-dialog-header>
+        @if (loadedProfile(); as profile) {
+          <app-photo-editor
+            [memberId]="profile.memberId"
+            [name]="profile.name"
+            [photoVersion]="profile.photoVersion"
+            (saved)="onPhotoSaved($event)"
+            (cancelled)="ctx.close()"
+          />
+        }
+      </hlm-dialog-content>
+    </hlm-dialog>
 
     <hlm-dialog #editor>
       <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-2xl">
@@ -148,6 +183,7 @@ export default class ProfilePage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly editor = viewChild.required<HlmDialog>('editor');
+  private readonly photoDialog = viewChild.required<HlmDialog>('photoDialog');
 
   protected readonly state = signal<State>({ kind: 'loading' });
   /** Nombre de mes morceaux ouverts aux membres, une fois chargés. */
@@ -197,6 +233,17 @@ export default class ProfilePage {
 
   protected openEditor(): void {
     this.editor().open();
+  }
+
+  /** Photo enregistrée ou retirée : la fiche et la barre changent aussitôt. */
+  protected onPhotoSaved(photoVersion: string | null): void {
+    const profile = this.loadedProfile();
+    if (profile) {
+      this.state.set({ kind: 'loaded', profile: { ...profile, photoVersion } });
+    }
+    this.session.photoChanged(photoVersion);
+    this.photoDialog().close();
+    toast(photoVersion ? 'Photo enregistrée' : 'Photo retirée');
   }
 
   protected onSaved(profile: Profile): void {

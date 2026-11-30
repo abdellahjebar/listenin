@@ -15,7 +15,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTrash2 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
@@ -26,8 +25,8 @@ import {
   type TargetType,
   type TrackComment,
 } from '../../core/api/interactions-api';
-import { initials } from '../initials';
 import { exactDate, timeAgo } from '../relative-time';
+import { MemberAvatar } from '../member-avatar';
 
 export const COMMENT_MAX = 1000;
 
@@ -43,10 +42,10 @@ type Status = 'loading' | 'ready' | 'error';
 @Component({
   selector: 'app-comment-thread',
   imports: [
+    MemberAvatar,
     NgIcon,
     RouterLink,
     HlmAlertDialogImports,
-    HlmAvatarImports,
     HlmButtonImports,
     HlmSkeletonImports,
     HlmSpinnerImports,
@@ -120,9 +119,15 @@ type Status = 'loading' | 'ready' | 'error';
           >
             @for (comment of comments(); track comment.id) {
               <li class="flex gap-2">
-                <hlm-avatar size="sm" class="mt-0.5" aria-hidden="true">
-                  <span hlmAvatarFallback class="text-[0.6rem]">{{ initialsOf(comment) }}</span>
-                </hlm-avatar>
+                <app-member-avatar
+                  size="sm"
+                  class="mt-0.5"
+                  aria-hidden="true"
+                  fallbackClass="text-[0.6rem]"
+                  [memberId]="comment.author.memberId"
+                  [name]="comment.author.name || 'Membre ListenIn'"
+                  [photoVersion]="comment.author.photoVersion"
+                />
                 <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                   <p class="text-sm">
                     <a
@@ -314,9 +319,6 @@ export class CommentThread implements OnInit {
 
   protected nameOf(comment: TrackComment): string {
     return comment.author.name || 'Membre ListenIn';
-  }
-  protected initialsOf(comment: TrackComment): string {
-    return initials(this.nameOf(comment));
   }
   protected ago(comment: TrackComment): string {
     return timeAgo(comment.createdAt);

@@ -14,7 +14,6 @@ import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMessageCircle } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card';
 import type { TrackItem } from '../../core/api/tracks-api';
@@ -22,8 +21,8 @@ import { INSTRUMENT_LABELS } from '../../core/catalog/catalog';
 import { TrackPlayer } from '../../shared/audio/track-player';
 import { CommentThread } from '../../shared/reactions/comment-thread';
 import { LikeButton } from '../../shared/reactions/like-button';
-import { initials } from '../../shared/initials';
 import { exactDate, timeAgo } from '../../shared/relative-time';
+import { MemberAvatar } from '../../shared/member-avatar';
 
 /**
  * Une piste présentée comme une publication (story 10) : le musicien, sa légende, le morceau à
@@ -32,9 +31,9 @@ import { exactDate, timeAgo } from '../../shared/relative-time';
 @Component({
   selector: 'app-track-post',
   imports: [
+    MemberAvatar,
     NgIcon,
     RouterLink,
-    HlmAvatarImports,
     HlmBadgeImports,
     HlmButtonImports,
     HlmHoverCardImports,
@@ -57,9 +56,11 @@ import { exactDate, timeAgo } from '../../shared/relative-time';
   template: `
     <!-- L'avatar mène aussi au profil, mais le nom suffit au clavier : un seul arrêt. -->
     <a class="shrink-0" tabindex="-1" aria-hidden="true" [routerLink]="profileLink()">
-      <hlm-avatar>
-        <span hlmAvatarFallback>{{ musicianInitials() }}</span>
-      </hlm-avatar>
+      <app-member-avatar
+        [memberId]="item().musician.memberId"
+        [name]="musicianName()"
+        [photoVersion]="item().musician.photoVersion"
+      />
     </a>
     <div class="flex min-w-0 flex-1 flex-col gap-2">
       <p class="text-sm">
@@ -69,9 +70,11 @@ import { exactDate, timeAgo } from '../../shared/relative-time';
           }}</a>
           <hlm-hover-card-content *hlmHoverCardPortal class="w-72">
             <div class="flex gap-3">
-              <hlm-avatar>
-                <span hlmAvatarFallback>{{ musicianInitials() }}</span>
-              </hlm-avatar>
+              <app-member-avatar
+                [memberId]="item().musician.memberId"
+                [name]="musicianName()"
+                [photoVersion]="item().musician.photoVersion"
+              />
               <div class="flex min-w-0 flex-col gap-1">
                 <p class="font-medium">{{ musicianName() }}</p>
                 @if (item().musician.city) {
@@ -141,7 +144,6 @@ export class TrackPost {
   protected readonly captionId = computed(() => `post-caption-${this.item().track.id}`);
   protected readonly profileLink = computed(() => ['/musiciens', this.item().musician.memberId]);
   protected readonly musicianName = computed(() => this.item().musician.name || 'Membre ListenIn');
-  protected readonly musicianInitials = computed(() => initials(this.musicianName()));
   protected readonly role = computed(() => INSTRUMENT_LABELS[this.item().track.role]);
   protected readonly instruments = computed(() =>
     this.item().musician.instruments.map((code) => INSTRUMENT_LABELS[code]),

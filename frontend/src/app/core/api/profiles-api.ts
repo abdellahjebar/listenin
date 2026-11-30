@@ -25,6 +25,19 @@ export class ProfilesApi {
     return firstValueFrom(this.http.get<Profile>('/api/profiles/me'));
   }
 
+  /** Ma photo (ADR 0020) : le serveur la vérifie et la ré-encode ; renvoie sa nouvelle version. */
+  setPhoto(photo: Blob, fileName: string): Promise<string> {
+    const body = new FormData();
+    body.append('photo', photo, fileName);
+    return firstValueFrom(
+      this.http.put<{ photoVersion: string }>('/api/profiles/me/photo', body),
+    ).then((result) => result.photoVersion);
+  }
+
+  removePhoto(): Promise<void> {
+    return firstValueFrom(this.http.delete<void>('/api/profiles/me/photo'));
+  }
+
   saveMine(update: ProfileUpdate): Promise<Profile> {
     return firstValueFrom(this.http.put<Profile>('/api/profiles/me', update));
   }

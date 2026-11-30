@@ -1,16 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmItemImports } from '@spartan-ng/helm/item';
 import type { Musician } from '../../core/api/profiles-api';
 import { GENRE_LABELS, INSTRUMENT_LABELS } from '../../core/catalog/catalog';
-import { initials } from '../../shared/initials';
+import { MemberAvatar } from '../../shared/member-avatar';
 
 /** Un musicien trouvé (story 11) : toute la carte mène à son profil. */
 @Component({
   selector: 'app-musician-card',
-  imports: [RouterLink, HlmAvatarImports, HlmBadgeImports, HlmItemImports],
+  imports: [MemberAvatar, RouterLink, HlmBadgeImports, HlmItemImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -18,9 +17,13 @@ import { initials } from '../../shared/initials';
       variant="outline"
       class="hover:bg-muted/50 has-[a:focus-visible]:ring-ring/50 relative h-full items-start has-[a:focus-visible]:ring-[3px]"
     >
-      <hlm-avatar hlmItemMedia>
-        <span hlmAvatarFallback>{{ avatarInitials() }}</span>
-      </hlm-avatar>
+      <div hlmItemMedia>
+        <app-member-avatar
+          [memberId]="musician().memberId"
+          [name]="musician().name"
+          [photoVersion]="musician().photoVersion"
+        />
+      </div>
       <div hlmItemContent class="min-w-0">
         <a
           hlmItemTitle
@@ -46,7 +49,6 @@ import { initials } from '../../shared/initials';
 export class MusicianCard {
   readonly musician = input.required<Musician>();
 
-  protected readonly avatarInitials = computed(() => initials(this.musician().name));
   protected readonly instruments = computed(() =>
     this.musician().instruments.map((code) => INSTRUMENT_LABELS[code]),
   );
