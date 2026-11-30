@@ -21,6 +21,7 @@
     "api:docs": "redocly build-docs openapi.yaml --config redocly.lint.yaml --output dist/api-docs.html",
     "api:types": "openapi-typescript openapi.yaml --output src/api/schema.d.ts && prettier --write src/api/schema.d.ts",
     "seed:demo": "tsx --env-file-if-exists=.env src/dev/seed-demo-cli.ts",
+    "seed:demo-audio": "tsx --env-file-if-exists=.env src/dev/seed-demo-audio-cli.ts",
     "counts:recount": "tsx --env-file-if-exists=.env src/tools/recount-counts-cli.ts"
   },
   "dependencies": {
@@ -49,6 +50,7 @@
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
     "mongodb-memory-server": "^11.4.0",
+    "mpg123-decoder": "^1.0.3",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.1",
     "supertest": "^7.3.2",

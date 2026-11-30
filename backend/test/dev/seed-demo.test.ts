@@ -1,6 +1,15 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { assertLocal, DEMO_PASSWORD, seedDemo, TEST_ACCOUNT } from '../../src/dev/seed-demo.js';
+import type { DemoSound } from '../../src/dev/demo-sounds.js';
+import {
+  assertLocal,
+  DEMO_PASSWORD,
+  replaceDemoAudio,
+  seedDemo,
+  TEST_ACCOUNT,
+} from '../../src/dev/seed-demo.js';
+import { LikeModel } from '../../src/modules/interactions/like.model.js';
+import { TrackModel } from '../../src/modules/portfolio/track.model.js';
 import { createLogger } from '../../src/logger.js';
 import { createTestApp, TEST_ORIGIN } from '../helpers/app.js';
 import { useTestDatabase } from '../helpers/database.js';
@@ -48,5 +57,36 @@ describe('jeu de démonstration (npm run seed:demo)', () => {
     expect((feed.body as { items: { track: { title: string } }[] }).items[0]?.track.title).toBe(
       'Nuit sur la Promenade',
     );
+  }, 120_000);
+
+  it('de vrais sons : en rotation sur les pistes, avec leur durée et leurs pics ; remplacés sans rien effacer', async () => {
+    const logger = createLogger({ NODE_ENV: 'test', LOG_LEVEL: 'info' });
+    const sound = (name: string, seconds: number, peak: number): DemoSound => ({
+      name,
+      content: Buffer.from(`ID3${name}`),
+      durationSeconds: seconds,
+      peaks: Array<number>(1000).fill(peak),
+    });
+    await seedDemo(logger, [sound('a.mp3', 180, 0.5), sound('b.mp3', 200, 0.7)]);
+
+    const tracks = await TrackModel.find().sort({ _id: 1 });
+    expect(tracks.slice(0, 3).map((t) => t.audio.durationSeconds)).toEqual([180, 200, 180]);
+    expect(tracks[1]!.peaks![0]).toBe(0.7);
+
+    // Une base déjà vivante : un like sur une piste de démo survit au changement de son.
+    const liked = tracks[0]!;
+    await LikeModel.create({
+      memberId: tracks[1]!.ownerId,
+      targetType: 'track',
+      targetId: liked._id,
+    });
+    const replaced = await replaceDemoAudio([sound('c.mp3', 240, 0.9)]);
+
+    expect(replaced).toBe(tracks.length);
+    const after = await TrackModel.findById(liked._id);
+    expect(after!.audio.durationSeconds).toBe(240);
+    expect(after!.audio.fileId.toString()).not.toBe(liked.audio.fileId.toString());
+    expect(after!.peaks![0]).toBe(0.9);
+    expect(await LikeModel.countDocuments({ targetId: liked._id })).toBe(1);
   }, 120_000);
 });
