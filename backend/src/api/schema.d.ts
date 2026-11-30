@@ -613,6 +613,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/profiles/{memberId}/stats': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Les chiffres d'un profil
+     * @description Morceaux, publications et j'aime reçus, tels que les voient les autres membres (F1 : les
+     *     pistes privées ne comptent pas, même pour leur propriétaire). Membre inconnu : 404.
+     */
+    get: operations['getProfileStats'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/profiles/{memberId}/conversation': {
     parameters: {
       query?: never;
@@ -1164,6 +1185,21 @@ export interface components {
       city: string;
       bio: string;
       contact: components['schemas']['Contact'] | null;
+      /**
+       * Format: date-time
+       * @description Date de création du profil, affichée « Membre depuis … ».
+       */
+      joinedAt: string;
+    };
+    /**
+     * @description Les chiffres d'un profil : ce que voient les autres membres. Seules les pistes *membres*
+     *     comptent (F1) ; les j'aime reçus additionnent ceux de ses pistes *membres* et de ses
+     *     publications.
+     */
+    ProfileStats: {
+      tracks: number;
+      posts: number;
+      likesReceived: number;
     };
     Credentials: {
       email: string;
@@ -2437,6 +2473,32 @@ export interface operations {
           'application/json': components['schemas']['Error'];
         };
       };
+      401: components['responses']['Unauthenticated'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  getProfileStats: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        memberId: components['schemas']['MemberId'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Les chiffres. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProfileStats'];
+        };
+      };
+      400: components['responses']['ValidationError'];
       401: components['responses']['Unauthenticated'];
       404: components['responses']['NotFound'];
       500: components['responses']['InternalError'];

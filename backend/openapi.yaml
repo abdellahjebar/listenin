@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ListenIn
-  version: 0.11.0
+  version: 0.12.0
   summary: Réseau professionnel pour musiciens.
   description: |
     Contrat de l'API de ListenIn, écrit avant le code (ADR 0003 et 0007).
@@ -1297,6 +1297,37 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+  /profiles/{memberId}/stats:
+    get:
+      tags: [Profil]
+      operationId: getProfileStats
+      summary: Les chiffres d'un profil
+      description: |
+        Morceaux, publications et j'aime reçus, tels que les voient les autres membres (F1 : les
+        pistes privées ne comptent pas, même pour leur propriétaire). Membre inconnu : 404.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/MemberId'
+      responses:
+        '200':
+          description: Les chiffres.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileStats'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /profiles/{memberId}/conversation:
     get:
       tags: [Messagerie]
@@ -2359,7 +2390,7 @@ components:
     Profile:
       type: object
       additionalProperties: false
-      required: [memberId, name, instruments, genres, city, bio, contact]
+      required: [memberId, name, instruments, genres, city, bio, contact, joinedAt]
       properties:
         memberId:
           $ref: '#/components/schemas/MemberId'
@@ -2381,6 +2412,28 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Contact'
             - type: 'null'
+        joinedAt:
+          description: Date de création du profil, affichée « Membre depuis … ».
+          type: string
+          format: date-time
+    ProfileStats:
+      description: |
+        Les chiffres d'un profil : ce que voient les autres membres. Seules les pistes *membres*
+        comptent (F1) ; les j'aime reçus additionnent ceux de ses pistes *membres* et de ses
+        publications.
+      type: object
+      additionalProperties: false
+      required: [tracks, posts, likesReceived]
+      properties:
+        tracks:
+          type: integer
+          minimum: 0
+        posts:
+          type: integer
+          minimum: 0
+        likesReceived:
+          type: integer
+          minimum: 0
     Credentials:
       type: object
       additionalProperties: false

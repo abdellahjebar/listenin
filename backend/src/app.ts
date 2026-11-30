@@ -10,6 +10,7 @@ import { createEventsRouter } from './live/http.js';
 import { requireSameOrigin } from './middleware/origin.js';
 import { createAccountsRouter, createSessionsRouter } from './modules/identity/index.js';
 import { createDiscoverRouter } from './modules/discovery/feed.js';
+import { createProfileStatsRouter } from './modules/discovery/profile-stats.js';
 import { createCommentsRouters, createLikeRouter } from './modules/interactions/http.js';
 import { wireInteractions } from './modules/interactions/index.js';
 import {
@@ -76,6 +77,7 @@ export function createApp(logger: Logger, options: AppOptions): Express {
   app.use('/api/profiles/:memberId/tracks', createMemberTracksRouter());
   app.use('/api/profiles/:memberId/conversation', createMemberConversationRouter());
   app.use('/api/profiles/:memberId/posts', createMemberPostsRouter());
+  app.use('/api/profiles/:memberId/stats', createProfileStatsRouter());
   app.use('/api/profiles', createProfilesRouter());
   const comments = createCommentsRouters();
   // Avant le routeur des pistes, qui prendrait « discover » pour un identifiant.

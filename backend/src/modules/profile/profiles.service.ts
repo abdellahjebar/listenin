@@ -17,6 +17,7 @@ function toView(profile: ProfileDocument): ProfileView {
     city: profile.city,
     bio: profile.bio,
     contact: profile.contact,
+    joinedAt: profile.createdAt.toISOString(),
   };
 }
 

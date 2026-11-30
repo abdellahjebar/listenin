@@ -11,6 +11,7 @@ const PROFILE: Profile = {
   city: 'Nice',
   bio: 'Guitariste blues.',
   contact: 'https://instagram.com/ada.guitar',
+  joinedAt: '2026-11-02T10:00:00.000Z',
 };
 
 async function render(profile: Profile): Promise<HTMLElement> {

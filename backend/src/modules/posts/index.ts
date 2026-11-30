@@ -56,3 +56,14 @@ export async function resetPostCounts(
 export function usePostReactions(reactions: PostReactions): void {
   postReactions.current = reactions;
 }
+
+/** Les publications d'un membre et leurs likes, pour les chiffres de son profil. */
+export async function memberPostStats(
+  memberId: mongoose.Types.ObjectId,
+): Promise<{ count: number; likes: number }> {
+  const [stats] = await PostModel.aggregate<{ count: number; likes: number }>([
+    { $match: { authorId: memberId } },
+    { $group: { _id: null, count: { $sum: 1 }, likes: { $sum: '$likeCount' } } },
+  ]);
+  return { count: stats?.count ?? 0, likes: stats?.likes ?? 0 };
+}

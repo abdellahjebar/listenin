@@ -64,7 +64,11 @@ describe('A4 : remplir son profil (story 3)', () => {
     const read = await getMine(cookie);
 
     expect(saved.status).toBe(200);
-    expect(read.body).toEqual({ memberId: await memberIdOf(cookie), ...COMPLETE });
+    expect(read.body).toEqual({
+      memberId: await memberIdOf(cookie),
+      ...COMPLETE,
+      joinedAt: expect.any(String) as unknown,
+    });
   });
 
   it('A4 : un visiteur ne peut pas modifier un profil (401)', async () => {
