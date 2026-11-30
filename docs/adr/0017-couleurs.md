@@ -87,3 +87,5 @@ Le logo (symbole « Li », généré avec Recraft d'après le prompt « question
 ## Mise à jour du 30 novembre 2026 : le logo prend la couleur de marque
 
 Le sarcelle profond réservé au logo est abandonné : le symbole prend la **couleur de marque** `#007176` (5,76:1 sur blanc), comme les boutons et les liens, pour une seule couleur d'identité. Le jeton `--logo` est gardé et vaut `var(--primary)` en clair comme en sombre (en sombre, le sarcelle clair `#42cbcb`, inchangé) : les composants n'ont pas à changer si le logo reprend un jour une teinte à lui. Les fichiers d'icône (`favicon.svg`, `favicon.ico`, `brand/listenin-symbol.svg`, icônes PNG du manifeste et d'Apple) sont régénérés dans cette couleur ; la note du i reste l'ambre `--highlight`.
+
+Le favicon garde aussi `#007176` dans un onglet sombre (plus de variante claire) : la marque reste la même partout, et le symbole, épais, reste lisible sur un onglet foncé.

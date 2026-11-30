@@ -36,3 +36,6 @@ npm-debug.log*
 
 # Sons de démonstration locaux (npm run seed:demo), jamais versionnés
 /sounds/
+
+# Photos de profil de démonstration (npm run seed:demo), jamais versionnées
+/demo-photos/
