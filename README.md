@@ -1,11 +1,4 @@
-## Démo
 
-▶️
->[Regarder la démo complète (3 min)]((https://drive.google.com/file/d/1SDzAvTlKrGJVTna0SeLGddcWS2rEOLeE/view?usp=drive_link))
-
-> La démo présente le profil musicien, le lecteur audio, la page Découvrir,
-> la recherche et la messagerie sur une base peuplée avec les onze musiciens
-> de démonstration (`npm run seed:demo`).
 # ListenIn
 
 Réseau professionnel pour musiciens : un **portfolio audio**, des **crédits**, des **contacts**.
@@ -14,6 +7,14 @@ Un musicien y présente ce qu'il a joué, et on l'**écoute** avant de l'engager
 
 > **Statut : likes, commentaires, messagerie et publications faits.** L'API permet de s'inscrire, de se connecter, de gérer son profil de musicien, de déposer des pistes, de les gérer, de choisir qui les entend et de les écouter en flux, de parcourir le fil Découvrir, de chercher des musiciens et des morceaux, d'aimer une piste (bouton « J'aime » sur les publications et dans le lecteur), de la commenter, d'écrire aux autres membres, de publier un texte (`/api/accounts`, `/api/sessions`, `/api/profiles`, `/api/tracks`) ; l'application propose l'inscription, la connexion et le profil (`/inscription`, `/connexion`, `/profil`, `/bienvenue`, `/musiciens/:id`, `/mes-pistes`, `/decouvrir`, `/recherche`). La qualité est automatisée (lint, tests, contrat OpenAPI, CI, images Docker). Les fonctionnalités arrivent par tranches, voir [la feuille de route](#feuille-de-route). Le produit n'est volontairement **pas déployé** pour l'instant.
 
+## Démo
+
+▶️
+>[Regarder la démo complète (3 min)]((https://drive.google.com/file/d/1SDzAvTlKrGJVTna0SeLGddcWS2rEOLeE/view?usp=drive_link))
+
+> La démo présente le profil musicien, le lecteur audio, la page Découvrir,
+> la recherche et la messagerie sur une base peuplée avec les onze musiciens
+> de démonstration (`npm run seed:demo`).
 ## Sommaire
 
 1. [Architecture](#architecture)
