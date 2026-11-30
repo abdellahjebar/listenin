@@ -10,14 +10,13 @@ import {
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCalendar, lucideLink, lucideMail, lucideMapPin } from '@ng-icons/lucide';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { type Profile, ProfilesApi, type ProfileStats } from '../../core/api/profiles-api';
 import { GENRE_LABELS, INSTRUMENT_LABELS } from '../../core/catalog/catalog';
-import { initials } from '../../shared/initials';
 import { ProfileBanner } from './profile-banner';
+import { MemberAvatar } from '../../shared/member-avatar';
 
 /**
  * Fiche d'un profil, pour « Mon profil » et le profil d'un musicien (#67, #137). Organisation
@@ -28,8 +27,8 @@ import { ProfileBanner } from './profile-banner';
 @Component({
   selector: 'app-profile-card',
   imports: [
+    MemberAvatar,
     NgIcon,
-    HlmAvatarImports,
     HlmBadgeImports,
     HlmCardImports,
     HlmSeparatorImports,
@@ -42,11 +41,17 @@ import { ProfileBanner } from './profile-banner';
       <app-profile-banner class="h-28 sm:h-40" [seed]="profile().memberId" />
       <div class="flex flex-col gap-5 px-5 pb-6 sm:px-8">
         <div class="flex flex-wrap items-end justify-between gap-3">
-          <hlm-avatar class="ring-card -mt-12 size-24 ring-4 sm:-mt-16 sm:size-32">
-            <span hlmAvatarFallback class="font-display text-3xl font-bold sm:text-4xl">{{
-              avatarInitials()
-            }}</span>
-          </hlm-avatar>
+          <div class="relative -mt-12 sm:-mt-16">
+            <app-member-avatar
+              class="ring-card size-24 ring-4 sm:size-32"
+              fallbackClass="font-display text-3xl font-bold sm:text-4xl"
+              [photoSize]="256"
+              [memberId]="profile().memberId"
+              [name]="profile().name"
+              [photoVersion]="profile().photoVersion"
+            />
+            <ng-content select="[avatarAction]" />
+          </div>
           <div class="flex items-center gap-2 pt-3">
             <ng-content select="[profileActions]" />
           </div>
@@ -146,7 +151,6 @@ export class ProfileCard {
 
   readonly profile = input.required<Profile>();
 
-  protected readonly avatarInitials = computed(() => initials(this.profile().name));
   protected readonly instruments = computed(() =>
     this.profile().instruments.map((code) => INSTRUMENT_LABELS[code]),
   );

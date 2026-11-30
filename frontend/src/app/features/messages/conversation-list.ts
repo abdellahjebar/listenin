@@ -11,15 +11,14 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { type Box, type Conversation, MessagingApi } from '../../core/api/messaging-api';
 import { LiveEvents } from '../../core/live/live-events';
 import { UnreadStore } from '../../core/messaging/unread-store';
-import { initials } from '../../shared/initials';
 import { exactDate, timeAgo } from '../../shared/relative-time';
+import { MemberAvatar } from '../../shared/member-avatar';
 
 /** Les boîtes, telles qu'écrites dans l'adresse (`?boite=demandes`). */
 const BOXES: Record<string, Box> = {
@@ -37,7 +36,7 @@ type Status = 'loading' | 'ready' | 'error';
  */
 @Component({
   selector: 'app-conversation-list',
-  imports: [RouterLink, HlmAvatarImports, HlmBadgeImports, HlmButtonImports, HlmSkeletonImports],
+  imports: [MemberAvatar, RouterLink, HlmBadgeImports, HlmButtonImports, HlmSkeletonImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col' },
   template: `
@@ -107,9 +106,12 @@ type Status = 'loading' | 'ready' | 'error';
                     [queryParams]="boxParams()"
                     [attr.aria-current]="conversation.id === selectedId() ? 'page' : null"
                   >
-                    <hlm-avatar aria-hidden="true">
-                      <span hlmAvatarFallback>{{ initialsOf(conversation) }}</span>
-                    </hlm-avatar>
+                    <app-member-avatar
+                      aria-hidden="true"
+                      [memberId]="conversation.other.memberId"
+                      [name]="nameOf(conversation)"
+                      [photoVersion]="conversation.other.photoVersion"
+                    />
                     <span class="flex min-w-0 flex-1 flex-col">
                       <span class="flex items-baseline justify-between gap-2">
                         <span class="truncate text-sm" [class.font-semibold]="conversation.unread">
@@ -262,9 +264,6 @@ export class ConversationList {
 
   protected nameOf(conversation: Conversation): string {
     return conversation.other.name || 'Membre ListenIn';
-  }
-  protected initialsOf(conversation: Conversation): string {
-    return initials(this.nameOf(conversation));
   }
   protected ago(conversation: Conversation): string {
     return timeAgo(conversation.lastMessage.createdAt);

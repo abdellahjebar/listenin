@@ -9,7 +9,6 @@ import {
   lucideMessageCircle,
   lucideSearch,
 } from '@ng-icons/lucide';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
@@ -19,6 +18,7 @@ import { SessionStore } from '../../core/session/session-store';
 import { Logo } from '../../shared/brand/logo';
 import { initials } from '../../shared/initials';
 import { NotificationList } from '../notifications/notification-list';
+import { MemberAvatar } from '../../shared/member-avatar';
 
 interface NavItem {
   path: string;
@@ -55,12 +55,12 @@ const MOBILE_ITEMS: NavItem[] = [
 @Component({
   selector: 'app-shell',
   imports: [
+    MemberAvatar,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
     NgIcon,
     NgTemplateOutlet,
-    HlmAvatarImports,
     HlmDropdownMenuImports,
     HlmPopoverImports,
     HlmToasterImports,
@@ -145,15 +145,13 @@ const MOBILE_ITEMS: NavItem[] = [
               [attr.aria-label]="'Menu du compte de ' + member.name"
             >
               <!-- Survol, et menu ouvert : anneau sarcelle discret, fond de survol. -->
-              <hlm-avatar
+              <app-member-avatar
                 class="group-hover:ring-primary/40 group-aria-expanded:ring-primary/60 ring-0 ring-transparent transition-shadow duration-150 group-hover:ring-2 group-aria-expanded:ring-2"
-              >
-                <span
-                  hlmAvatarFallback
-                  class="group-hover:bg-accent group-hover:text-accent-foreground group-aria-expanded:bg-accent group-aria-expanded:text-accent-foreground transition-colors duration-150"
-                  >{{ memberInitials() }}</span
-                >
-              </hlm-avatar>
+                fallbackClass="group-hover:bg-accent group-hover:text-accent-foreground group-aria-expanded:bg-accent group-aria-expanded:text-accent-foreground transition-colors duration-150"
+                [memberId]="member.id"
+                [name]="member.name"
+                [photoVersion]="member.photoVersion"
+              />
             </button>
 
             <ng-template #accountMenu>
