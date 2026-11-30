@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { map } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideEllipsis,
@@ -92,6 +95,7 @@ type State = { kind: 'loading' } | { kind: 'loaded'; tracks: Track[] } | { kind:
               [tracks]="myTracks()"
               [artist]="myName()"
               [rowActions]="trackActions"
+              [initialId]="highlightId()"
             />
           } @else {
             <hlm-empty class="border">
@@ -220,6 +224,11 @@ export default class MyTracksPage {
   private readonly tracks = inject(TracksApi);
   private readonly session = inject(SessionStore);
   private readonly playback = inject(Playback);
+  /** /mes-pistes?piste=… (une notification) : la piste mise en évidence. */
+  protected readonly highlightId = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('piste'))),
+    { initialValue: null },
+  );
   protected readonly uploader = viewChild.required<HlmDialog>('uploader');
   private readonly editor = viewChild.required<HlmDialog>('editor');
   private readonly confirmDelete = viewChild.required<HlmAlertDialog>('confirmDelete');

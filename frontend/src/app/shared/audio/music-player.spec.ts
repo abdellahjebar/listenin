@@ -11,12 +11,13 @@ const THIRD: Track = { ...TRACK, id: '111111111111111111111111', title: 'Troisi�
 @Component({
   imports: [MusicPlayer],
   template: `@if (shown()) {
-    <app-music-player [tracks]="tracks" artist="Nina Simone" />
+    <app-music-player [tracks]="tracks" artist="Nina Simone" [initialId]="initialId()" />
   }`,
 })
 class Host {
   readonly tracks = [TRACK, OTHER_TRACK, THIRD];
   readonly shown = signal(true);
+  readonly initialId = signal<string | null>(null);
 }
 
 describe('MusicPlayer (lecteur et liste de lecture)', () => {
@@ -58,6 +59,20 @@ describe('MusicPlayer (lecteur et liste de lecture)', () => {
     expect(root.querySelector('ol [aria-current="true"]')?.textContent).toContain(
       'Blues du dimanche',
     );
+  });
+
+  it('une piste venue d’une notification : choisie et entourée, sans lecture, jusqu’au prochain choix', async () => {
+    fixture.componentInstance.initialId.set(THIRD.id);
+    await fixture.whenStable();
+
+    expect(nowShowing()).toBe('Troisième');
+    const row = root.querySelector(`[data-track-id="${THIRD.id}"]`)!;
+    expect(row.getAttribute('aria-current')).toBe('true');
+    expect(row.classList).toContain('ring-highlight');
+    expect(playback.status()).not.toBe('playing');
+
+    await click(root.querySelector<HTMLButtonElement>('ol li button')!);
+    expect(row.classList).not.toContain('ring-highlight');
   });
 
   it('lecture puis pause, bouton annoncé avec le titre', async () => {

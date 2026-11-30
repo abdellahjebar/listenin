@@ -42,7 +42,8 @@
       "@spartan-ng/helm/message": ["./libs/ui/message/src/index.ts"],
       "@spartan-ng/helm/bubble": ["./libs/ui/bubble/src/index.ts"],
       "@spartan-ng/helm/message-scroller": ["./libs/ui/message-scroller/src/index.ts"],
-      "@spartan-ng/helm/card": ["./libs/ui/card/src/index.ts"]
+      "@spartan-ng/helm/card": ["./libs/ui/card/src/index.ts"],
+      "@spartan-ng/helm/popover": ["./libs/ui/popover/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

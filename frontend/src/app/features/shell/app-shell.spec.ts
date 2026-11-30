@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import axe from 'axe-core';
 import { UnreadStore } from '../../core/messaging/unread-store';
+import { NotificationStore } from '../../core/notifications/notification-store';
 import { SessionStore } from '../../core/session/session-store';
 import { AppShell } from './app-shell';
 
@@ -14,6 +15,14 @@ class Blank {}
 /** Le badge des messages, sans flux ni API (jsdom n'a pas d'EventSource). */
 const counts = signal({ inbox: 0, requests: 0 });
 const FAKE_UNREAD = { counts, total: computed(() => counts().inbox + counts().requests) };
+
+/** Le badge des notifications, sans flux ni API. */
+const unseen = signal(0);
+const FAKE_NOTIFICATIONS = {
+  unseen,
+  version: signal(0),
+  markSeen: async () => unseen.set(0),
+};
 
 const MEMBER = { id: '0123456789abcdef01234567', name: 'Ada Lovelace', email: 'ada@example.com' };
 
@@ -25,6 +34,7 @@ describe('AppShell (coquille de l’application connectée)', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: UnreadStore, useValue: FAKE_UNREAD },
+        { provide: NotificationStore, useValue: FAKE_NOTIFICATIONS },
         provideRouter([
           { path: '', component: Blank },
           { path: 'decouvrir', component: Blank },
@@ -66,6 +76,7 @@ describe('AppShell (coquille de l’application connectée)', () => {
     menuButton(root).click();
     await fixture.whenStable();
 
+    expect(menuButton(root).getAttribute('aria-expanded')).toBe('true');
     const menu = document.body.querySelector('hlm-dropdown-menu')!;
     expect(menu.textContent).toContain('Ada Lovelace');
     expect(menu.textContent).toContain('ada@example.com');
@@ -82,6 +93,17 @@ describe('AppShell (coquille de l’application connectée)', () => {
 
     expect(TestBed.inject(SessionStore).isSignedIn()).toBe(false);
     expect(TestBed.inject(Router).url).toBe('/');
+  });
+
+  it('l’avatar réagit au survol et reste marqué tant que le menu est ouvert', async () => {
+    const { root } = await render();
+    const button = menuButton(root);
+    const avatar = button.querySelector('hlm-avatar')!;
+
+    expect(button.classList).toContain('group');
+    expect(button.classList).toContain('cursor-pointer');
+    expect(avatar.className).toContain('group-hover:ring-2');
+    expect(avatar.className).toContain('group-aria-expanded:ring-2');
   });
 
   it('mobile : quatre onglets en bas, Découvrir compris ; un lien vers le contenu', async () => {
@@ -121,6 +143,43 @@ describe('AppShell (coquille de l’application connectée)', () => {
     expect(link.textContent).toContain('3');
     expect(link.querySelector('.sr-only')!.textContent).toContain('3 conversations non lues');
     counts.set({ inbox: 0, requests: 0 });
+  });
+
+  it('« Notifications » : une rubrique qui ouvre le panneau, badge des non vues annoncé (story 18)', async () => {
+    unseen.set(3);
+    const { fixture, root } = await render();
+
+    const bell = root.querySelector<HTMLButtonElement>(
+      'nav[aria-label="Navigation principale"] button',
+    )!;
+    expect(bell.textContent).toContain('Notifications');
+    expect(bell.textContent).toContain('3');
+    expect(bell.getAttribute('aria-label')).toBe('Notifications, 3 non vues');
+    expect(bell.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(bell.getAttribute('aria-expanded')).toBe('false');
+
+    bell.click();
+    await fixture.whenStable();
+    expect(bell.getAttribute('aria-expanded')).toBe('true');
+    const panel = document.body.querySelector('hlm-popover-content')!;
+    expect(panel.querySelector('h2')!.textContent).toBe('Notifications');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/notifications?filter=all&limit=20').flush({ items: [], nextCursor: null });
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(unseen()).toBe(0);
+    expect(bell.getAttribute('aria-label')).toBe('Notifications');
+    expect(panel.textContent).toContain('Aucune notification');
+  });
+
+  it('mobile : la cloche en haut mène à la page des notifications', async () => {
+    unseen.set(120);
+    const { root } = await render();
+
+    const bell = root.querySelector<HTMLAnchorElement>('header a[href="/notifications"]')!;
+    expect(bell.getAttribute('aria-label')).toBe('Notifications, 120 non vues');
+    expect(bell.textContent?.trim()).toBe('99+');
+    unseen.set(0);
   });
 
   it('ACC-1 : aucune violation axe', async () => {

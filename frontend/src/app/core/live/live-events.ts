@@ -15,6 +15,7 @@ export interface LiveEventMap {
   ready: components['schemas']['LiveEventReady'];
   message: components['schemas']['LiveEventMessage'];
   conversation: components['schemas']['LiveEventConversation'];
+  notification: components['schemas']['LiveEventNotification'];
 }
 export type LiveEventName = keyof LiveEventMap;
 

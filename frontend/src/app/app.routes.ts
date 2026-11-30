@@ -65,6 +65,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/tracks/my-tracks-page'),
       },
       {
+        path: 'notifications',
+        title: 'Notifications · ListenIn',
+        loadComponent: () => import('./features/notifications/notifications-page'),
+      },
+      {
         path: 'musiciens/:id',
         title: "Profil d'un musicien · ListenIn",
         canActivate: [notSelfGuard],
