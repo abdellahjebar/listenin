@@ -1,8 +1,11 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   signal,
   untracked,
@@ -38,6 +41,9 @@ type Status = 'loading' | 'ready' | 'error';
             <app-post-card
               [post]="post"
               [musician]="{ memberId: memberId(), name: name() }"
+              [class.ring-2]="post.id === highlightId()"
+              [class.ring-highlight]="post.id === highlightId()"
+              [attr.data-post-id]="post.id"
               (deleted)="drop($event)"
             />
           }
@@ -65,12 +71,16 @@ export class MemberPosts {
   readonly memberId = input.required<string>();
   readonly name = input.required<string>();
   readonly emptyText = input('Aucune publication pour l’instant.');
+  /** La publication venue d'une notification (ADR 0019), entourée et amenée à l'écran. */
+  readonly highlightId = input<string | null>(null);
 
   protected readonly posts = signal<Post[]>([]);
   protected readonly nextCursor = signal<string | null>(null);
   protected readonly status = signal<Status>('loading');
   protected readonly loadingMore = signal(false);
   private requested = '';
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   constructor() {
     effect(() => {
@@ -88,6 +98,7 @@ export class MemberPosts {
         this.posts.set(page.items);
         this.nextCursor.set(page.nextCursor);
         this.status.set('ready');
+        this.revealHighlight();
       }
     } catch {
       if (this.requested === memberId) {
@@ -108,6 +119,19 @@ export class MemberPosts {
       this.nextCursor.set(page.nextCursor);
     } finally {
       this.loadingMore.set(false);
+    }
+  }
+
+  private revealHighlight(): void {
+    const id = this.highlightId();
+    if (id) {
+      afterNextRender(
+        () =>
+          this.host.nativeElement
+            .querySelector(`[data-post-id="${CSS.escape(id)}"]`)
+            ?.scrollIntoView?.({ block: 'center' }),
+        { injector: this.injector },
+      );
     }
   }
 

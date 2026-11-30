@@ -76,7 +76,7 @@ type State =
             </app-profile-card>
 
             <!-- Ce que voient les autres membres : jamais mes pistes privées (F1). -->
-            <hlm-tabs tab="morceaux">
+            <hlm-tabs [tab]="highlightPost() ? 'publications' : 'morceaux'">
               <hlm-tabs-list aria-label="Ce que je partage">
                 <button hlmTabsTrigger="morceaux">Morceaux</button>
                 <button hlmTabsTrigger="publications">Mes publications</button>
@@ -106,6 +106,7 @@ type State =
                   emptyText="Vous n’avez rien publié. Publiez depuis « Découvrir »."
                   [memberId]="profile.memberId"
                   [name]="profile.name"
+                  [highlightId]="highlightPost()"
                 />
               </div>
             </hlm-tabs>
@@ -169,6 +170,8 @@ export default class ProfilePage {
 
   /** /profil?modifier=1 (menu du compte) ouvre la modification, même si la page est déjà ouverte. */
   private readonly queryParams = toSignal(this.route.queryParamMap);
+  /** /profil?publication=… (une notification) : l'onglet Publications, la publication entourée. */
+  protected readonly highlightPost = computed(() => this.queryParams()?.get('publication') ?? null);
 
   constructor() {
     void this.load();

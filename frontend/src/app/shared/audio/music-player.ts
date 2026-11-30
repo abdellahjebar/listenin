@@ -7,12 +7,15 @@
  */
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   signal,
   type TemplateRef,
@@ -200,6 +203,9 @@ const NEXT_REPEAT: Record<Repeat, Repeat> = { off: 'all', all: 'one', one: 'off'
               size="sm"
               class="hover:bg-muted/60 aria-[current=true]:bg-muted has-[button:focus-visible]:ring-ring/50 relative py-1.5 has-[button:focus-visible]:ring-[3px]"
               [attr.aria-current]="i === index() ? 'true' : null"
+              [class.ring-2]="item.id === highlighted()"
+              [class.ring-highlight]="item.id === highlighted()"
+              [attr.data-track-id]="item.id"
             >
               <span hlmItemMedia class="text-muted-foreground w-5 text-sm tabular-nums">
                 {{ i + 1 }}
@@ -238,6 +244,8 @@ export class MusicPlayer {
   readonly artist = input.required<string>();
   /** Actions propres à chaque ligne (Mes pistes) ; aucune sur le profil d'un musicien. */
   readonly rowActions = input<TemplateRef<{ $implicit: Track }> | null>(null);
+  /** La piste à mettre en évidence en arrivant (une notification, ADR 0019) : choisie, sans lecture. */
+  readonly initialId = input<string | null>(null);
 
   /** La piste choisie, par son identifiant : la liste peut changer (suppression) sans décaler. */
   private readonly selectedId = signal<string | null>(null);
@@ -247,6 +255,8 @@ export class MusicPlayer {
       this.tracks().findIndex((track) => track.id === this.selectedId()),
     ),
   );
+  /** La piste venue d'une notification, entourée jusqu'au prochain choix. */
+  protected readonly highlighted = signal<string | null>(null);
   protected readonly shuffle = signal(false);
   protected readonly repeat = signal<Repeat>('off');
 
@@ -275,7 +285,30 @@ export class MusicPlayer {
 
   protected readonly format = formatTime;
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private appliedInitialId: string | null = null;
+
   constructor() {
+    effect(() => {
+      const id = this.initialId();
+      const found = id !== null && this.tracks().some((track) => track.id === id);
+      if (!found || id === this.appliedInitialId) {
+        return;
+      }
+      untracked(() => {
+        this.appliedInitialId = id;
+        this.selectedId.set(id);
+        this.highlighted.set(id);
+        afterNextRender(
+          () =>
+            this.host.nativeElement
+              .querySelector(`[data-track-id="${CSS.escape(id)}"]`)
+              ?.scrollIntoView?.({ block: 'center' }),
+          { injector: this.injector },
+        );
+      });
+    });
     // Fin d'une de nos pistes : la même (répéter ce morceau), ou la suivante.
     effect(() => {
       if (this.playback.ended() === 0) {
@@ -356,6 +389,7 @@ export class MusicPlayer {
   }
 
   private goTo(index: number, play: boolean): void {
+    this.highlighted.set(null);
     this.selectedId.set(this.tracks()[index]?.id ?? null);
     if (play) {
       void this.playback.play(this.tracks()[index]!);

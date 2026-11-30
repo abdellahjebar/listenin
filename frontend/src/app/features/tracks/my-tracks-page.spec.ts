@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import axe from 'axe-core';
 import type { Track } from '../../core/api/tracks-api';
 import { SessionStore } from '../../core/session/session-store';
@@ -33,7 +34,7 @@ describe('MyTracksPage (« Mes pistes », story 7)', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     await TestBed.configureTestingModule({
       imports: [MyTracksPage],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
     TestBed.inject(SessionStore).signedIn({
       id: TRACK.memberId,
