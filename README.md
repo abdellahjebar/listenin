@@ -1,3 +1,10 @@
+## Démo
+
+▶️ [Regarder la démo complète (3 min)]([COLLE_ICI_TON_LIEN_GOOGLE_DRIVE](https://drive.google.com/file/d/1SDzAvTlKrGJVTna0SeLGddcWS2rEOLeE/view?usp=drive_link))
+
+> La démo présente le profil musicien, le lecteur audio, la page Découvrir,
+> la recherche et la messagerie sur une base peuplée avec les onze musiciens
+> de démonstration (`npm run seed:demo`).
 # ListenIn
 
 Réseau professionnel pour musiciens : un **portfolio audio**, des **crédits**, des **contacts**.
