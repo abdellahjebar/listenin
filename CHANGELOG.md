@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.12.0](https://github.com/abdellahjebar/listenin/compare/v0.11.0...v0.12.0) (2026-11-30)
+
+
+### Fonctionnalités
+
+* mise en évidence de la piste ou de la publication d'une notification ([5a6c83e](https://github.com/abdellahjebar/listenin/commit/5a6c83e5366a5bf63e3ad3415ea28cfd8138293a)), closes [#143](https://github.com/abdellahjebar/listenin/issues/143)
+* notifications, côté API (contrat 0.13.0) ([cc25edf](https://github.com/abdellahjebar/listenin/commit/cc25edf2df8b2fe1cbf0a7bae7e62a6d0c9567da))
+* notifications, côté écran ([b02a49b](https://github.com/abdellahjebar/listenin/commit/b02a49bcd2b4d79a9762e65d60f856ae36d1da57)), closes [#143](https://github.com/abdellahjebar/listenin/issues/143)
+* survol de l'avatar du compte ([424f035](https://github.com/abdellahjebar/listenin/commit/424f03573353c2296825019679890795fecb67c1)), closes [#143](https://github.com/abdellahjebar/listenin/issues/143)
+
+
+### Documentation
+
+* ADR 0019, notifications dans l'application ([eb5e78a](https://github.com/abdellahjebar/listenin/commit/eb5e78aeafc7b0b1360a2893ef707efcfde7756a))
+* notifications dans le registre d'interface ([d0ef93a](https://github.com/abdellahjebar/listenin/commit/d0ef93aa7609c31cf3d85d786d6c0f212b4fdbeb)), closes [#143](https://github.com/abdellahjebar/listenin/issues/143)
+
 ## [0.11.0](https://github.com/abdellahjebar/listenin/compare/v0.10.0...v0.11.0) (2026-11-30)
 
 
