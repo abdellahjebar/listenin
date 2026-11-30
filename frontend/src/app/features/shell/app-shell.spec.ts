@@ -76,6 +76,7 @@ describe('AppShell (coquille de l’application connectée)', () => {
     menuButton(root).click();
     await fixture.whenStable();
 
+    expect(menuButton(root).getAttribute('aria-expanded')).toBe('true');
     const menu = document.body.querySelector('hlm-dropdown-menu')!;
     expect(menu.textContent).toContain('Ada Lovelace');
     expect(menu.textContent).toContain('ada@example.com');
@@ -92,6 +93,17 @@ describe('AppShell (coquille de l’application connectée)', () => {
 
     expect(TestBed.inject(SessionStore).isSignedIn()).toBe(false);
     expect(TestBed.inject(Router).url).toBe('/');
+  });
+
+  it('l’avatar réagit au survol et reste marqué tant que le menu est ouvert', async () => {
+    const { root } = await render();
+    const button = menuButton(root);
+    const avatar = button.querySelector('hlm-avatar')!;
+
+    expect(button.classList).toContain('group');
+    expect(button.classList).toContain('cursor-pointer');
+    expect(avatar.className).toContain('group-hover:ring-2');
+    expect(avatar.className).toContain('group-aria-expanded:ring-2');
   });
 
   it('mobile : quatre onglets en bas, Découvrir compris ; un lien vers le contenu', async () => {

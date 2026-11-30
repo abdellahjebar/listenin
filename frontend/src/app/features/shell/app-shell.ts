@@ -139,13 +139,20 @@ const MOBILE_ITEMS: NavItem[] = [
           @if (session.currentMember(); as member) {
             <button
               type="button"
-              class="focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-3"
+              class="group focus-visible:ring-ring/50 cursor-pointer rounded-full outline-none focus-visible:ring-3"
               [hlmDropdownMenuTrigger]="accountMenu"
               align="end"
               [attr.aria-label]="'Menu du compte de ' + member.name"
             >
-              <hlm-avatar>
-                <span hlmAvatarFallback>{{ memberInitials() }}</span>
+              <!-- Survol, et menu ouvert : anneau sarcelle discret, fond de survol. -->
+              <hlm-avatar
+                class="group-hover:ring-primary/40 group-aria-expanded:ring-primary/60 ring-0 ring-transparent transition-shadow duration-150 group-hover:ring-2 group-aria-expanded:ring-2"
+              >
+                <span
+                  hlmAvatarFallback
+                  class="group-hover:bg-accent group-hover:text-accent-foreground group-aria-expanded:bg-accent group-aria-expanded:text-accent-foreground transition-colors duration-150"
+                  >{{ memberInitials() }}</span
+                >
               </hlm-avatar>
             </button>
 
