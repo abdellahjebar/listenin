@@ -1,4 +1,5 @@
 import { mongoose } from '../../database.js';
+import { publish } from '../../events.js';
 import { LikeModel } from './like.model.js';
 import {
   adjustTargetCount,
@@ -30,6 +31,12 @@ export async function like(
     throw error;
   }
   await adjustTargetCount(target, 'likeCount', 1);
+  await publish('LikeAdded', {
+    targetType: type,
+    targetId: target.id,
+    ownerId: target.ownerId,
+    actorId: memberId,
+  });
 }
 
 /** Retirer son like ; le compteur ne baisse que si un like a vraiment été retiré. */
@@ -46,6 +53,12 @@ export async function unlike(
   });
   if (deletedCount === 1) {
     await adjustTargetCount(target, 'likeCount', -1);
+    await publish('LikeRemoved', {
+      targetType: type,
+      targetId: target.id,
+      ownerId: target.ownerId,
+      actorId: memberId,
+    });
   }
 }
 

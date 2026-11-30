@@ -81,3 +81,13 @@ export async function memberTrackStats(
   ]);
   return { count: stats?.count ?? 0, likes: stats?.likes ?? 0 };
 }
+
+/** Les titres de ces pistes, pour la phrase d'une notification (« votre morceau « … » »). */
+export async function trackTitles(ids: mongoose.Types.ObjectId[]): Promise<Map<string, string>> {
+  const docs = await TrackModel.find(
+    // Opérateur écrit par le serveur : marqué sûr pour sanitizeFilter (ADR 0008).
+    { _id: mongoose.trusted({ $in: ids }) },
+    { title: 1 },
+  ).lean();
+  return new Map(docs.map((doc) => [doc._id.toString(), doc.title.slice(0, 80)]));
+}

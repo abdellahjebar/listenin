@@ -67,3 +67,13 @@ export async function memberPostStats(
   ]);
   return { count: stats?.count ?? 0, likes: stats?.likes ?? 0 };
 }
+
+/** Le début de ces publications, pour la phrase d'une notification. */
+export async function postExcerpts(ids: mongoose.Types.ObjectId[]): Promise<Map<string, string>> {
+  const docs = await PostModel.find(
+    // Opérateur écrit par le serveur : marqué sûr pour sanitizeFilter (ADR 0008).
+    { _id: mongoose.trusted({ $in: ids }) },
+    { body: 1 },
+  ).lean();
+  return new Map(docs.map((doc) => [doc._id.toString(), doc.body.slice(0, 80)]));
+}

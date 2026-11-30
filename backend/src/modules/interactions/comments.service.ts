@@ -1,5 +1,6 @@
 import type { components } from '../../api/schema.js';
 import { mongoose } from '../../database.js';
+import { publish } from '../../events.js';
 import { ApiError } from '../../middleware/errors.js';
 import { afterCursor, pageOfFound } from '../../pagination.js';
 import { findMusicians } from '../profile/index.js';
@@ -82,6 +83,14 @@ export async function addComment(
     body: body.trim(),
   });
   await adjustTargetCount(target, 'commentCount', 1);
+  await publish('CommentAdded', {
+    targetType: type,
+    targetId: target.id,
+    ownerId: target.ownerId,
+    actorId: authorId,
+    commentId: comment._id,
+    excerpt: comment.body.slice(0, 140),
+  });
   const names = await authorNames([comment]);
   return toView(comment.toObject(), names, authorId, target.ownerId);
 }
@@ -110,6 +119,7 @@ export async function deleteComment(
     throw new ApiError(404, 'NotFound', 'Ressource inconnue');
   }
   await adjustTargetCount(target, 'commentCount', -1);
+  await publish('CommentDeleted', { commentId: filter['_id'] as mongoose.Types.ObjectId });
 }
 
 /** Les commentaires d'un contenu supprimé disparaissent avec lui (invariants 10 et 15). */

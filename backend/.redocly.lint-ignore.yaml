@@ -10,3 +10,4 @@ openapi.yaml:
     - '#/components/schemas/LiveEventReady'
     - '#/components/schemas/LiveEventMessage'
     - '#/components/schemas/LiveEventConversation'
+    - '#/components/schemas/LiveEventNotification'

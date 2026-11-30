@@ -403,7 +403,7 @@ export interface paths {
      *
      *     Chaque événement porte un nom (`event:`) et des données JSON (`data:`), décrites par les
      *     schémas `LiveEvent…` : `ready` → `LiveEventReady`, `message` → `LiveEventMessage`,
-     *     `conversation` → `LiveEventConversation`. Le membre ne reçoit que ses propres
+     *     `conversation` → `LiveEventConversation`, `notification` → `LiveEventNotification`. Le membre ne reçoit que ses propres
      *     événements (A34, F7). Pas de rejeu des événements manqués : l'application relit ses
      *     données à chaque reconnexion.
      *
@@ -804,6 +804,108 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Mes notifications
+     * @description La plus récente d'abord, par curseur (ADR 0013) ; `filter=unread` pour les non lues.
+     *     Seulement les miennes (A39, F9). Les likes d'un même contenu forment une seule
+     *     notification (ADR 0019).
+     */
+    get: operations['listNotifications'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/unseen': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Nombre de notifications non vues
+     * @description Pour le badge de la cloche (A39).
+     */
+    get: operations['countUnseenNotifications'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/seen': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Tout marquer comme vu
+     * @description Ouverture du panneau : le badge se vide ; les notifications gardent leur point (A40, ADR 0019).
+     */
+    post: operations['markNotificationsSeen'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/read-all': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Tout marquer comme lu
+     * @description Toutes mes notifications deviennent lues et vues (A40).
+     */
+    post: operations['markAllNotificationsRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/{notificationId}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marquer une notification comme lue
+     * @description Une des miennes (A40) ; celle d'un autre membre : 404 (A41).
+     */
+    post: operations['markNotificationRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -1080,6 +1182,42 @@ export interface components {
       conversationId: components['schemas']['ConversationId'];
       /** @enum {string} */
       status: 'request' | 'accepted';
+    };
+    /**
+     * @description Une notification, ou un groupe (les likes d'un même contenu), vue par son destinataire
+     *     (ADR 0019).
+     */
+    Notification: {
+      id: string;
+      /** @enum {string} */
+      type: 'like' | 'comment' | 'message_request' | 'request_accepted';
+      target: {
+        /** @enum {string} */
+        type: 'track' | 'post' | 'conversation';
+        id: string;
+      };
+      /** @description Titre de la piste ou début de la publication ; null pour une conversation. */
+      targetTitle: string | null;
+      /** @description Les derniers membres, le plus récent d'abord (5 au plus). */
+      actors: components['schemas']['MemberSummary'][];
+      actorCount: number;
+      /** @description Extrait d'un commentaire ou d'une demande ; chaîne vide sinon. */
+      excerpt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      seen: boolean;
+      read: boolean;
+    };
+    NotificationPage: {
+      items: components['schemas']['Notification'][];
+      nextCursor: components['schemas']['DiscoverCursor'] | null;
+    };
+    UnseenCount: {
+      count: number;
+    };
+    /** @description Événement `notification` : le nouveau nombre de notifications non vues. */
+    LiveEventNotification: {
+      unseen: number;
     };
     /**
      * @description Événement `ready`, le premier du flux : la connexion est établie. Après une reconnexion,
@@ -2772,6 +2910,132 @@ export interface operations {
       400: components['responses']['ValidationError'];
       401: components['responses']['Unauthenticated'];
       403: components['responses']['ForbiddenOrigin'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  listNotifications: {
+    parameters: {
+      query?: {
+        filter?: 'all' | 'unread';
+        /** @description Le `nextCursor` de la réponse précédente. */
+        before?: components['schemas']['DiscoverCursor'];
+        /** @description Nombre de notifications, 50 au plus (PERF-1). */
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Une portion de la liste. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationPage'];
+        };
+      };
+      /** @description Paramètre invalide ou curseur illisible (code `ValidationError` ou `InvalidCursor`). */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Error'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  countUnseenNotifications: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Le nombre. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UnseenCount'];
+        };
+      };
+      401: components['responses']['Unauthenticated'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  markNotificationsSeen: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Notifications vues. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  markAllNotificationsRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Notifications lues. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  markNotificationRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        notificationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Notification lue. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['ValidationError'];
+      401: components['responses']['Unauthenticated'];
+      403: components['responses']['ForbiddenOrigin'];
+      404: components['responses']['NotFound'];
       500: components['responses']['InternalError'];
     };
   };

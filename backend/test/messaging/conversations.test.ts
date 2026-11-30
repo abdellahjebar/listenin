@@ -94,10 +94,9 @@ describe('Écrire à un membre (story 16, ADR 0015)', () => {
     const { ada, max } = await trio();
     const { conversation } = (await write(max, ada)).body as StartBody;
 
-    expect(sent.filter((e) => e.to === ada.id).map((e) => e.name)).toEqual([
-      'conversation',
-      'message',
-    ]);
+    expect(
+      sent.filter((e) => e.to === ada.id && e.name !== 'notification').map((e) => e.name),
+    ).toEqual(['conversation', 'message']);
     expect(sent.find((e) => e.to === ada.id && e.name === 'message')!.data).toMatchObject({
       message: { conversationId: conversation.id, fromMe: false },
     });

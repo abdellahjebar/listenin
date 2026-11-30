@@ -1,5 +1,6 @@
 import type { components } from '../../api/schema.js';
 import { mongoose } from '../../database.js';
+import { publish } from '../../events.js';
 import { liveEvents } from '../../live/events-hub.js';
 import { ApiError } from '../../middleware/errors.js';
 import { afterCursor, pageOfFound } from '../../pagination.js';
@@ -309,6 +310,12 @@ export async function writeToMember(
     conversationId: conversation._id.toString(),
     status: 'request',
   });
+  await publish('MessageRequested', {
+    conversationId: conversation._id,
+    recipientId: recipient,
+    actorId: me,
+    excerpt: text.slice(0, 140),
+  });
   announceMessage(conversation, message);
   return { conversation: await toView(conversation, me), message: messageView(message, me) };
 }
@@ -351,6 +358,12 @@ export async function acceptConversation(me: MemberId, conversationId: string): 
       status: 'accepted',
     });
   }
+  await publish('RequestResolved', { conversationId: conversation._id, recipientId: me });
+  await publish('ConversationAccepted', {
+    conversationId: conversation._id,
+    recipientId: conversation.initiatorId,
+    actorId: me,
+  });
 }
 
 /** Ignorer une demande (A31) : récupérable, et son auteur n'en sait rien (F8). */
@@ -360,6 +373,7 @@ export async function ignoreConversation(me: MemberId, conversationId: string): 
     throw conflict('Cette conversation est déjà acceptée');
   }
   await ConversationModel.updateOne({ _id: conversation._id }, { $addToSet: { ignoredBy: me } });
+  await publish('RequestResolved', { conversationId: conversation._id, recipientId: me });
 }
 
 /** Marquer comme lue ; l'autre participant n'en voit rien (pas d'accusé de lecture). */
