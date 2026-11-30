@@ -22,6 +22,7 @@ Chaque exigence a une **vérification**. Une exigence qu'on ne sait pas vérifie
 | SEC-10 | Toute requête qui modifie des données est refusée si son en-tête `Origin` n'est pas celui de ListenIn (CSRF) | test |
 | SEC-11 | Un mot de passe de moins de 15 ou de plus de 128 caractères est refusé, sans règle de composition (ADR 0006) | tests |
 | SEC-12 | Le code est analysé à chaque pull request (**CodeQL**, règles de sécurité étendues, JavaScript, TypeScript et workflows) ; une faille se signale en privé ([SECURITY.md](../SECURITY.md)) | CI : CodeQL (en place) |
+| SEC-13 | Une photo de profil est vérifiée par son **contenu** (JPEG, PNG ou WebP ; jamais SVG) ; au plus **8 Mo**, de **128 × 128** pixels à **40 mégapixels**, taille lue avant tout décodage ; au plus **20 changements par jour** (429). Elle est toujours **ré-encodée** en WebP, sans aucune métadonnée (position GPS comprise) ; le fichier reçu n'est jamais conservé ni servi. Servie avec `nosniff` et une CSP `default-src 'none'; sandbox` (ADR 0020) | tests |
 
 ## Fiabilité
 

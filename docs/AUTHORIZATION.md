@@ -65,6 +65,7 @@ V = visiteur, M = membre (pas propriétaire), P = propriétaire. Pour un comment
 | A39 | Lire ses notifications, leur nombre non vu | ❌ (401) | – | ✅ | 18 |
 | A40 | Marquer ses notifications vues, une notification lue, ou toutes lues | ❌ (401) | – | ✅ | 18 |
 | A41 | Lire ou marquer la notification d'un autre membre | ❌ (401) | ❌ (404) | – | 18 |
+| A42 | Changer ou retirer sa photo de profil (la sienne uniquement : il n'existe pas de route vers celle d'un autre) ; voir celle d'un membre suit A6 | ❌ (401) | – | ✅ | 19 |
 
 ## Règles de filtrage
 

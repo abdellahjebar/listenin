@@ -162,3 +162,13 @@ Obligatoire pour tout hébergeur de contenus (DSA, article 16, ADR 0014). La pis
 - Étant donné une demande de message dans mes notifications, alors je peux l'accepter ou l'ignorer depuis la liste.
 - Étant donné mes propres actions ou celles d'un membre que j'ai bloqué, alors aucune notification.
 - Étant donné une notification de plus de 90 jours, alors elle disparaît.
+
+## Photo de profil (palier 2, ADR 0020)
+
+### 19. Mettre une photo sur mon profil
+*En tant que membre, je veux mettre une photo sur mon profil, afin que les musiciens me reconnaissent.*
+- Étant donné une photo JPEG, PNG ou WebP de 8 Mo au plus, quand je la recadre et l'enregistre, alors elle remplace mes initiales partout où mon nom apparaît.
+- Étant donné une photo prise avec un téléphone, alors aucune de ses métadonnées (position, appareil, date) n'est conservée ni montrée.
+- Étant donné un fichier qui n'est pas une image admise, trop petit ou trop lourd, alors il est refusé avec un message clair, et ma photo actuelle reste.
+- Étant donné ma photo, alors je peux la changer ou la retirer ; retirée, mes initiales reviennent.
+- Étant donné un visiteur, alors il ne voit aucune photo de profil.
