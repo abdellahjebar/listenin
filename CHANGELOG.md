@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.0](https://github.com/abdellahjebar/listenin/compare/v0.10.0...v0.11.0) (2026-11-30)
+
+
+### Fonctionnalités
+
+* date d'arrivée et chiffres du profil, côté API (contrat 0.12.0) ([9e23008](https://github.com/abdellahjebar/listenin/commit/9e23008dda37a5999c4be6198e072fc5c2383beb))
+* **frontend:** fiche de profil façon carte, avec onglets ([cc576e4](https://github.com/abdellahjebar/listenin/commit/cc576e44d79f2239fbf41118896a8bc80ccd0bc4))
+
 ## [0.10.0](https://github.com/abdellahjebar/listenin/compare/v0.9.0...v0.10.0) (2026-11-29)
 
 
