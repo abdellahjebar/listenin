@@ -104,3 +104,7 @@ Le module **Profils** possède la collection `profilePhotos` et le traitement (u
 - **Une faille de libvips ou de sharp** : mise à jour immédiate ; au besoin, traitement dans un processus isolé.
 - **Le signalement (#108)** : retrait d'une photo par un modérateur.
 - **Une photo de couverture** : même traitement, autre format (bannière).
+
+## Mise à jour du 30 novembre 2026 : chargement du recadrage
+
+Le recadrage n'est pas chargé « à l'ouverture de la Dialog », mais avec la page « Mon profil », elle-même chargée à la demande. Mesures sur le bundle initial : un `@defer` (le premier de l'application) y ajoutait environ 19 Ko pour son mécanisme, et un import dynamique avec `createComponent` environ 9 Ko ; l'import dans « Mon profil » n'en ajoute que 7,7 Ko (environ 2 Ko transférés), du code d'Angular que la bibliothèque utilise (`NgIf`) et que le bundle initial contient déjà. Le recadrage (52 Ko, 12 Ko transférés) ne se télécharge que sur « Mon profil ».

@@ -103,7 +103,7 @@ describe('AppShell (coquille de l’application connectée)', () => {
   it('l’avatar réagit au survol et reste marqué tant que le menu est ouvert', async () => {
     const { root } = await render();
     const button = menuButton(root);
-    const avatar = button.querySelector('hlm-avatar')!;
+    const avatar = button.querySelector('app-member-avatar')!;
 
     expect(button.classList).toContain('group');
     expect(button.classList).toContain('cursor-pointer');

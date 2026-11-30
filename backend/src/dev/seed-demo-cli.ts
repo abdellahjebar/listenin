@@ -1,7 +1,8 @@
 // npm run seed:demo : vide la base locale et la remplit avec le jeu de démonstration, avec les
-// MP3 du dossier sounds/ (racine du dépôt, jamais versionné) s'il y en a.
+// MP3 du dossier sounds/ et les photos de demo-photos/ (racine du dépôt, jamais versionnés).
 import { connectDatabase, disconnectDatabase } from '../database.js';
 import { createLogger } from '../logger.js';
+import { applyDemoPhotos, DEMO_PHOTOS_DIR, loadDemoPhotos } from './demo-photos.js';
 import { DEMO_SOUNDS_DIR, loadDemoSounds } from './demo-sounds.js';
 import { assertLocal, seedDemo, TEST_ACCOUNT } from './seed-demo.js';
 
@@ -12,6 +13,7 @@ assertLocal(uri);
 await connectDatabase(uri, logger);
 const sounds = await loadDemoSounds(DEMO_SOUNDS_DIR);
 const { musicians, tracks } = await seedDemo(logger, sounds);
+const photos = await applyDemoPhotos(loadDemoPhotos(DEMO_PHOTOS_DIR));
 await disconnectDatabase();
 
 // Aucun mot de passe affiché (SEC-9) : les identifiants de démonstration sont dans le README.
@@ -22,3 +24,8 @@ console.log(
     : 'Sons : aucun MP3 dans sounds/, le petit fichier de test est répété.',
 );
 console.log(`Compte de test : ${TEST_ACCOUNT.email} (mot de passe dans le README).`);
+console.log(
+  photos.length > 0
+    ? `Photos : ${photos.join(', ')}.`
+    : 'Photos : aucune dans demo-photos/, les initiales restent.',
+);

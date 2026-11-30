@@ -16,7 +16,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmBubbleImports } from '@spartan-ng/helm/bubble';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmMessageImports } from '@spartan-ng/helm/message';
@@ -28,8 +27,8 @@ import { toApiFailure } from '../../core/api/api-failure';
 import { type ChatMessage, type Conversation, MessagingApi } from '../../core/api/messaging-api';
 import { LiveEvents } from '../../core/live/live-events';
 import { UnreadStore } from '../../core/messaging/unread-store';
-import { initials } from '../../shared/initials';
 import { exactDate, timeAgo } from '../../shared/relative-time';
+import { MemberAvatar } from '../../shared/member-avatar';
 
 export const MESSAGE_MAX = 2000;
 
@@ -44,10 +43,10 @@ type Status = 'loading' | 'ready' | 'error' | 'missing';
 @Component({
   selector: 'app-conversation-view',
   imports: [
+    MemberAvatar,
     NgIcon,
     RouterLink,
     HlmAlertDialogImports,
-    HlmAvatarImports,
     HlmBubbleImports,
     HlmButtonImports,
     HlmMessageImports,
@@ -94,9 +93,12 @@ type Status = 'loading' | 'ready' | 'error' | 'missing';
             >
               <ng-icon name="lucideArrowLeft" aria-hidden="true" />
             </a>
-            <hlm-avatar aria-hidden="true">
-              <span hlmAvatarFallback>{{ otherInitials() }}</span>
-            </hlm-avatar>
+            <app-member-avatar
+              aria-hidden="true"
+              [memberId]="conversation.other.memberId"
+              [name]="otherName()"
+              [photoVersion]="conversation.other.photoVersion"
+            />
             <h2 class="min-w-0 truncate font-semibold">
               <a
                 class="hover:underline"
@@ -287,7 +289,6 @@ export default class ConversationView {
   protected readonly otherName = computed(
     () => this.conversation()?.other.name || 'Membre ListenIn',
   );
-  protected readonly otherInitials = computed(() => initials(this.otherName()));
   protected readonly tooLong = computed(() => this.draft().length > MESSAGE_MAX);
   protected readonly canSend = computed(
     () => !this.sending() && this.draft().trim().length > 0 && !this.tooLong(),

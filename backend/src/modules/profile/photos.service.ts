@@ -79,7 +79,18 @@ export async function setOwnPhoto(
   accountId: mongoose.Types.ObjectId,
   req: Request,
 ): Promise<{ photoVersion: string }> {
-  const variants = await processPhoto(await receivePhoto(req));
+  return storePhoto(accountId, await receivePhoto(req));
+}
+
+/**
+ * Vérifie, ré-encode et enregistre une photo pour ce membre (ADR 0020) ; la route et le jeu de
+ * démonstration passent par ici, avec les mêmes règles.
+ */
+export async function storePhoto(
+  accountId: mongoose.Types.ObjectId,
+  input: Buffer,
+): Promise<{ photoVersion: string }> {
+  const variants = await processPhoto(input);
   if (!(await ProfileModel.exists({ accountId }))) {
     throw new ApiError(404, 'ProfileMissing', 'Profil à compléter');
   }

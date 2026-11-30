@@ -15,6 +15,11 @@ export class SessionStore {
   readonly currentMember = this.member.asReadonly();
   readonly isSignedIn = computed(() => this.member() !== null);
 
+  /** Ma photo vient de changer (ADR 0020) : la barre la montre aussitôt. */
+  photoChanged(photoVersion: string | null): void {
+    this.member.update((member) => (member ? { ...member, photoVersion } : member));
+  }
+
   signedIn(member: Account): void {
     this.member.set(member);
   }

@@ -22,6 +22,7 @@
     "api:types": "openapi-typescript openapi.yaml --output src/api/schema.d.ts && prettier --write src/api/schema.d.ts",
     "seed:demo": "tsx --env-file-if-exists=.env src/dev/seed-demo-cli.ts",
     "seed:demo-audio": "tsx --env-file-if-exists=.env src/dev/seed-demo-audio-cli.ts",
+    "seed:demo-photos": "tsx --env-file-if-exists=.env src/dev/seed-demo-photos-cli.ts",
     "counts:recount": "tsx --env-file-if-exists=.env src/tools/recount-counts-cli.ts"
   },
   "dependencies": {

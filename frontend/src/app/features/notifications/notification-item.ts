@@ -9,14 +9,13 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { toast } from '@spartan-ng/brain/sonner';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { MessagingApi } from '../../core/api/messaging-api';
 import { type AppNotification, NotificationsApi } from '../../core/api/notifications-api';
 import { UnreadStore } from '../../core/messaging/unread-store';
-import { initials } from '../../shared/initials';
 import { exactDate, timeAgo } from '../../shared/relative-time';
 import { notificationLink, notificationSentence } from './notification-text';
+import { MemberAvatar } from '../../shared/member-avatar';
 
 /**
  * Une notification (story 18, ADR 0019) : qui, quoi, quand, l'extrait encadré d'un commentaire
@@ -26,16 +25,20 @@ import { notificationLink, notificationSentence } from './notification-text';
  */
 @Component({
   selector: 'app-notification-item',
-  imports: [RouterLink, HlmAvatarImports, HlmButtonImports],
+  imports: [MemberAvatar, RouterLink, HlmButtonImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'hover:bg-muted/60 relative flex gap-3 rounded-md px-3 py-2.5',
     '[class.bg-accent/40]': '!notification().read',
   },
   template: `
-    <hlm-avatar class="size-9 shrink-0">
-      <span hlmAvatarFallback class="text-xs">{{ actorInitials() }}</span>
-    </hlm-avatar>
+    <app-member-avatar
+      class="size-9 shrink-0"
+      fallbackClass="text-xs"
+      [memberId]="actor()?.memberId ?? ''"
+      [name]="actor()?.name ?? ''"
+      [photoVersion]="actor()?.photoVersion"
+    />
 
     <div class="flex min-w-0 flex-1 flex-col gap-1.5">
       <a
@@ -104,9 +107,8 @@ export class NotificationItem {
   protected readonly busy = signal(false);
   protected readonly sentence = computed(() => notificationSentence(this.notification()));
   protected readonly link = computed(() => notificationLink(this.notification()));
-  protected readonly actorInitials = computed(() =>
-    initials(this.notification().actors[0]?.name ?? ''),
-  );
+  /** Le membre le plus récent : son avatar représente la notification. */
+  protected readonly actor = computed(() => this.notification().actors[0] ?? null);
   protected readonly ago = computed(() => timeAgo(this.notification().updatedAt));
   protected readonly exact = computed(() => exactDate(this.notification().updatedAt));
 

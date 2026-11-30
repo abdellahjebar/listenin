@@ -16,16 +16,15 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEllipsis, lucideMessageCircle, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type Musician, type Post, PostsApi } from '../../core/api/posts-api';
 import { SessionStore } from '../../core/session/session-store';
-import { initials } from '../../shared/initials';
 import { CommentThread } from '../../shared/reactions/comment-thread';
 import { LikeButton } from '../../shared/reactions/like-button';
 import { exactDate, timeAgo } from '../../shared/relative-time';
+import { MemberAvatar } from '../../shared/member-avatar';
 
 export const POST_MAX = 1000;
 
@@ -37,10 +36,10 @@ export const POST_MAX = 1000;
 @Component({
   selector: 'app-post-card',
   imports: [
+    MemberAvatar,
     NgIcon,
     RouterLink,
     HlmAlertDialogImports,
-    HlmAvatarImports,
     HlmButtonImports,
     HlmDropdownMenuImports,
     HlmTextareaImports,
@@ -61,9 +60,11 @@ export const POST_MAX = 1000;
   },
   template: `
     <a class="shrink-0" tabindex="-1" aria-hidden="true" [routerLink]="profileLink()">
-      <hlm-avatar>
-        <span hlmAvatarFallback>{{ authorInitials() }}</span>
-      </hlm-avatar>
+      <app-member-avatar
+        [memberId]="current().memberId"
+        [name]="authorName()"
+        [photoVersion]="musician().photoVersion"
+      />
     </a>
     <div class="flex min-w-0 flex-1 flex-col gap-2">
       <div class="flex items-start justify-between gap-2">
@@ -197,7 +198,9 @@ export class PostCard {
   private readonly thread = viewChild(CommentThread);
 
   readonly post = input.required<Post>();
-  readonly musician = input.required<Pick<Musician, 'memberId' | 'name'>>();
+  readonly musician = input.required<
+    Pick<Musician, 'memberId' | 'name'> & { photoVersion?: string | null }
+  >();
   /** Rang dans le fil, à partir de 1 (aria-posinset) ; absent hors du fil. */
   readonly position = input<number | null>(null);
   /** La publication a été supprimée : la liste qui la contient la retire. */
@@ -216,7 +219,6 @@ export class PostCard {
     () => this.session.currentMember()?.id === this.current().memberId,
   );
   protected readonly authorName = computed(() => this.musician().name || 'Membre ListenIn');
-  protected readonly authorInitials = computed(() => initials(this.authorName()));
   protected readonly profileLink = computed(() => ['/musiciens', this.current().memberId]);
   protected readonly label = computed(() => `la publication de ${this.authorName()}`);
   protected readonly likeTarget = computed(() => ({ ...this.current(), title: this.label() }));

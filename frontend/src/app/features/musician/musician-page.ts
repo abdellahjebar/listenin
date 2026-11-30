@@ -93,7 +93,11 @@ type State =
                 <app-member-tracks [memberId]="profile.memberId" [artist]="profile.name" />
               </div>
               <div hlmTabsContent="publications" class="mt-4">
-                <app-member-posts [memberId]="profile.memberId" [name]="profile.name" />
+                <app-member-posts
+                  [memberId]="profile.memberId"
+                  [name]="profile.name"
+                  [photoVersion]="profile.photoVersion"
+                />
               </div>
             </hlm-tabs>
           </div>
