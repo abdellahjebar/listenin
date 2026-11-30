@@ -1,6 +1,6 @@
 # ADR 0020 : photo de profil
 
-- Statut : proposée
+- Statut : acceptée
 - Date : 2026-11-30
 - Confiance : élevée pour le traitement et l'accès, moyenne pour le recadrage (accessibilité de la bibliothèque à vérifier) et pour les photos d'iPhone (HEIC)
 - Réversibilité : modérée (une collection et deux routes ; l'avatar commun cache le reste de l'application)
