@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.13.0](https://github.com/abdellahjebar/listenin/compare/v0.12.0...v0.13.0) (2026-11-30)
+
+
+### Fonctionnalités
+
+* avatar commun, photo ou initiales ([6b06e6b](https://github.com/abdellahjebar/listenin/commit/6b06e6bb7fcdc5bdad6f9b952ef5a8c53588275f)), closes [#157](https://github.com/abdellahjebar/listenin/issues/157)
+* choisir, recadrer et retirer sa photo de profil ([de0b395](https://github.com/abdellahjebar/listenin/commit/de0b395eb75375eda99cbf25c8c57be3ec21a00d)), closes [#157](https://github.com/abdellahjebar/listenin/issues/157)
+* contrat 0.14.0, photo de profil ([ba25ff8](https://github.com/abdellahjebar/listenin/commit/ba25ff8fae3d51ec98052393c9c552b80b56ea14)), closes [#156](https://github.com/abdellahjebar/listenin/issues/156)
+* nouvelle page d'accueil des visiteurs ([05b19bf](https://github.com/abdellahjebar/listenin/commit/05b19bf2a234bbf7f9d88cdec213b46d97e03879)), closes [#162](https://github.com/abdellahjebar/listenin/issues/162)
+* photo de profil, côté API ([1f54606](https://github.com/abdellahjebar/listenin/commit/1f54606dc300eeec35a334c604cd7793bf7192b8)), closes [#156](https://github.com/abdellahjebar/listenin/issues/156)
+
+
+### Corrections
+
+* Dialog de la photo, hauteur bornée et boutons sur deux rangées ([2e01760](https://github.com/abdellahjebar/listenin/commit/2e0176023ba7b83ba4956c6031045f90eeb450c4)), closes [#157](https://github.com/abdellahjebar/listenin/issues/157)
+* titre de l'accueil sur deux lignes sur mobile ([97b9987](https://github.com/abdellahjebar/listenin/commit/97b998766a51264fdf6feb5aa27da72d2ae83445)), closes [#162](https://github.com/abdellahjebar/listenin/issues/162)
+
+
+### Documentation
+
+* ADR 0020 acceptée ([9daaffd](https://github.com/abdellahjebar/listenin/commit/9daaffd9bb691af09326e5dcbde3c07d25340416)), closes [#153](https://github.com/abdellahjebar/listenin/issues/153)
+* ADR 0020, photo de profil (proposée) ([0b460a9](https://github.com/abdellahjebar/listenin/commit/0b460a903885c121b7bc942028a12d416c355b1d)), closes [#153](https://github.com/abdellahjebar/listenin/issues/153)
+* photo de profil (A42, SEC-13, invariant 18, story 19) ([aec3488](https://github.com/abdellahjebar/listenin/commit/aec3488cc52ae529431b9b82cde3be81948e8526)), closes [#156](https://github.com/abdellahjebar/listenin/issues/156)
+* photo de profil dans le registre d'interface, chargement du recadrage (ADR 0020) ([2c1b6c1](https://github.com/abdellahjebar/listenin/commit/2c1b6c1a7043f07a860b2605c61108fb3bb55efa)), closes [#157](https://github.com/abdellahjebar/listenin/issues/157)
+
 ## [0.12.0](https://github.com/abdellahjebar/listenin/compare/v0.11.0...v0.12.0) (2026-11-30)
 
 
