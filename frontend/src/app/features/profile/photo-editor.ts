@@ -59,9 +59,10 @@ const SERVER_MESSAGES: Record<string, string> = {
     />
 
     @if (file(); as file) {
+      <!-- Hauteur bornée : les boutons restent visibles, même sur un petit écran. -->
       <div class="bg-muted/60 mx-auto w-full max-w-sm overflow-hidden rounded-lg">
         <image-cropper
-          class="max-h-[50svh]"
+          class="mx-auto h-[min(40svh,18rem)]"
           format="jpeg"
           output="blob"
           backgroundColor="#ffffff"
@@ -165,43 +166,36 @@ const SERVER_MESSAGES: Record<string, string> = {
       </div>
     }
 
-    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex gap-2">
-        <button hlmBtn variant="outline" type="button" [disabled]="busy()" (click)="picker.click()">
-          <ng-icon name="lucideImageUp" aria-hidden="true" />
-          {{ file() ? 'Choisir une autre photo' : 'Choisir une photo' }}
-        </button>
-        @if (photoVersion() && !file() && !confirmingRemoval()) {
-          <button
-            hlmBtn
-            variant="ghost"
-            type="button"
-            class="text-destructive"
-            [disabled]="busy()"
-            (click)="confirmingRemoval.set(true)"
-          >
-            <ng-icon name="lucideTrash2" aria-hidden="true" />
-            Retirer la photo
-          </button>
-        }
-      </div>
-      <div class="flex justify-end gap-2">
+    <!-- Choisir ou retirer, sous la photo ; Annuler et Enregistrer en pied, à droite. -->
+    <div class="flex flex-wrap justify-center gap-2">
+      <button hlmBtn variant="outline" type="button" [disabled]="busy()" (click)="picker.click()">
+        <ng-icon name="lucideImageUp" aria-hidden="true" />
+        {{ file() ? 'Choisir une autre photo' : 'Choisir une photo' }}
+      </button>
+      @if (photoVersion() && !file() && !confirmingRemoval()) {
         <button
           hlmBtn
-          variant="outline"
+          variant="ghost"
           type="button"
+          class="text-destructive"
           [disabled]="busy()"
-          (click)="cancelled.emit()"
+          (click)="confirmingRemoval.set(true)"
         >
-          Annuler
+          <ng-icon name="lucideTrash2" aria-hidden="true" />
+          Retirer la photo
         </button>
-        <button hlmBtn type="button" [disabled]="!canSave()" (click)="save()">
-          @if (busy()) {
-            <hlm-spinner class="size-4" aria-hidden="true" />
-          }
-          Enregistrer
-        </button>
-      </div>
+      }
+    </div>
+    <div class="flex justify-end gap-2 border-t pt-4">
+      <button hlmBtn variant="outline" type="button" [disabled]="busy()" (click)="cancelled.emit()">
+        Annuler
+      </button>
+      <button hlmBtn type="button" [disabled]="!canSave()" (click)="save()">
+        @if (busy()) {
+          <hlm-spinner class="size-4" aria-hidden="true" />
+        }
+        Enregistrer
+      </button>
     </div>
   `,
 })
