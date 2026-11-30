@@ -27,7 +27,7 @@ import {
 import { createNotificationsRouter } from './modules/notifications/http.js';
 import { wireNotifications } from './modules/notifications/index.js';
 import { createMemberPostsRouter, createPostsRouter } from './modules/posts/http.js';
-import { createProfilesRouter } from './modules/profile/http.js';
+import { createProfilesRouter, PROFILE_PHOTO_PATH } from './modules/profile/http.js';
 import { healthRouter } from './routes/health.js';
 
 export { OPENAPI_SPEC_PATH };
@@ -67,9 +67,11 @@ export function createApp(logger: Logger, options: AppOptions): Express {
       // L'authentification est vérifiée par requireSession, qui répond au format commun.
       validateSecurity: false,
       // Le dépôt d'une piste est lu en flux vers le stockage, sans passer par la mémoire : sa
-      // route applique elle-même les règles du contrat (ADR 0012). Le flux d'événements ne se
+      // route applique elle-même les règles du contrat (ADR 0012), comme celle de la photo de
+      // profil (ADR 0020). Le flux d'événements ne se
       // termine jamais : aucune réponse à valider (ADR 0015).
-      ignorePaths: (path: string) => TRACK_UPLOAD_PATH.test(path) || path === '/api/events',
+      ignorePaths: (path: string) =>
+        TRACK_UPLOAD_PATH.test(path) || PROFILE_PHOTO_PATH.test(path) || path === '/api/events',
     }),
   );
 

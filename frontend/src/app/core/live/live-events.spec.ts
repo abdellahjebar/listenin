@@ -33,7 +33,12 @@ class FakeEventSource {
   }
 }
 
-const MEMBER = { id: '0123456789abcdef01234567', name: 'Ada', email: 'ada@example.com' };
+const MEMBER = {
+  id: '0123456789abcdef01234567',
+  name: 'Ada',
+  email: 'ada@example.com',
+  photoVersion: null,
+};
 
 describe('LiveEvents (flux d’événements en direct, ADR 0015)', () => {
   let sources: FakeEventSource[];

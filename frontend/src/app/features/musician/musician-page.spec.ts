@@ -14,7 +14,12 @@ import { notSelfGuard } from './not-self.guard';
 @Component({ template: '' })
 class Blank {}
 
-const ME = { id: 'aaaaaaaaaaaaaaaaaaaaaaaa', name: 'Ada Lovelace', email: 'ada@example.com' };
+const ME = {
+  id: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  photoVersion: null,
+};
 const NINA = {
   memberId: '0123456789abcdef01234567',
   name: 'Nina Simone',

@@ -3,7 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { SessionStore } from './session-store';
 
-const MEMBER = { id: '0123456789abcdef01234567', name: 'Ada Lovelace', email: 'ada@example.com' };
+const MEMBER = {
+  id: '0123456789abcdef01234567',
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  photoVersion: null,
+};
 
 describe('SessionStore', () => {
   let store: SessionStore;

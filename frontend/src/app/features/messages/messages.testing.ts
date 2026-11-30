@@ -7,7 +7,7 @@ export const ADA = '76543210fedcba9876543210';
 
 export const CONVERSATION = (extra: Partial<Conversation> = {}): Conversation => ({
   id: 'c'.repeat(24).replace(/c/g, 'a'),
-  other: { memberId: ADA, name: 'Ada Lovelace' },
+  other: { memberId: ADA, name: 'Ada Lovelace', photoVersion: null },
   status: 'accepted',
   initiatedByMe: false,
   ignoredByMe: false,

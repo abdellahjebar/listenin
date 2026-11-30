@@ -24,7 +24,12 @@ const FAKE_NOTIFICATIONS = {
   markSeen: async () => unseen.set(0),
 };
 
-const MEMBER = { id: '0123456789abcdef01234567', name: 'Ada Lovelace', email: 'ada@example.com' };
+const MEMBER = {
+  id: '0123456789abcdef01234567',
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  photoVersion: null,
+};
 
 describe('AppShell (coquille de l’application connectée)', () => {
   beforeEach(async () => {

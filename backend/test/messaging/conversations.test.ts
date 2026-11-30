@@ -289,7 +289,7 @@ describe('Bloquer un membre (story 16, ADR 0015)', () => {
         .blockedByMe,
     ).toBe(true);
     expect(((await get(ada, '/api/blocks')).body as { items: unknown[] }).items).toEqual([
-      { memberId: max.id, name: 'Max Roach' },
+      { memberId: max.id, name: 'Max Roach', photoVersion: null },
     ]);
 
     expect((await unblock(ada, max)).status).toBe(204);

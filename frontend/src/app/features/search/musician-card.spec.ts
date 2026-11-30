@@ -13,6 +13,7 @@ describe('MusicianCard (un musicien trouvé)', () => {
     fixture.componentRef.setInput('musician', {
       memberId: '0123456789abcdef01234567',
       name: 'Jimi Leclerc',
+      photoVersion: null,
       city: 'Nice',
       instruments: ['electric-guitar'],
       genres: ['blues'],

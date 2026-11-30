@@ -12,6 +12,7 @@ function toView(profile: ProfileDocument): ProfileView {
   return {
     memberId: profile.accountId.toString(),
     name: profile.name,
+    photoVersion: profile.photoVersion ?? null,
     instruments: profile.instruments as ProfileView['instruments'],
     genres: profile.genres as ProfileView['genres'],
     city: profile.city,
@@ -114,6 +115,7 @@ export async function searchMusicians(
     items: profiles.map((profile) => ({
       memberId: profile.accountId.toString(),
       name: profile.name,
+      photoVersion: profile.photoVersion ?? null,
       city: profile.city,
       instruments: profile.instruments as ProfileView['instruments'],
       genres: profile.genres as ProfileView['genres'],

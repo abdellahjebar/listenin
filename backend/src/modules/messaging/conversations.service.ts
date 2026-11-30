@@ -52,7 +52,11 @@ async function toViews(
     const other = others[index]!.toString();
     return {
       id: conversation._id.toString(),
-      other: { memberId: other, name: musicians.get(other)?.name ?? '' },
+      other: {
+        memberId: other,
+        name: musicians.get(other)?.name ?? '',
+        photoVersion: musicians.get(other)?.photoVersion ?? null,
+      },
       status: conversation.status,
       initiatedByMe: conversation.initiatorId.equals(me),
       ignoredByMe: conversation.ignoredBy.some((id) => id.equals(me)),

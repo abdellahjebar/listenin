@@ -11,6 +11,7 @@ import SearchPage from './search-page';
 const MUSICIAN = (n: number) => ({
   memberId: String(n).padStart(24, '0'),
   name: `Musicien ${n}`,
+  photoVersion: null,
   city: 'Nice',
   instruments: ['electric-guitar'],
   genres: ['blues'],

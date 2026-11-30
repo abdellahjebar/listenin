@@ -15,6 +15,8 @@ export interface ProfileDocument {
   bio: string;
   /** Lien https ou adresse e-mail, visible des membres seulement (A7) ; null si aucun. */
   contact: string | null;
+  /** Version de la photo de profil (ADR 0020), ou null sans photo ; l'image est dans profilePhotos. */
+  photoVersion: string | null;
   /** Posée par Mongoose (timestamps) : « Membre depuis … ». */
   createdAt: Date;
 }
@@ -33,6 +35,7 @@ const profileSchema = new mongoose.Schema<ProfileDocument>(
     city: { type: String, default: '', trim: true, maxlength: 100 },
     bio: { type: String, default: '', trim: true, maxlength: 1000 },
     contact: { type: String, default: null, maxlength: 254 },
+    photoVersion: { type: String, default: null },
   },
   { timestamps: true },
 );

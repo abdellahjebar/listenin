@@ -18,7 +18,13 @@ export function createAccountsRouter(): Router {
     const registered = await registerAccount({ name, email, password }, req.log);
 
     setSessionCookie(res, registered.sessionToken);
-    const body: Account = { id: registered.id, name: registered.name, email: registered.email };
+    // Un compte qui vient d'être créé n'a pas encore de photo (ADR 0020).
+    const body: Account = {
+      id: registered.id,
+      name: registered.name,
+      email: registered.email,
+      photoVersion: null,
+    };
     res.status(201).json(body);
   });
 

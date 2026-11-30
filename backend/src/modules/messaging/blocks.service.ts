@@ -63,6 +63,7 @@ export async function listBlocks(blockerId: mongoose.Types.ObjectId): Promise<Bl
     items: blocks.map((block) => ({
       memberId: block.blockedId.toString(),
       name: musicians.get(block.blockedId.toString())?.name ?? '',
+      photoVersion: musicians.get(block.blockedId.toString())?.photoVersion ?? null,
     })),
   };
 }
