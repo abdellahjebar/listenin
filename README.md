@@ -99,6 +99,8 @@ npm run seed:demo
 
 **Photos de la démonstration** : posez des photos dans `demo-photos/`, à la racine du dépôt (dossier jamais versionné ; un autre avec `DEMO_PHOTOS_DIR`), nommées par le début de l'adresse du compte (`ines.moreau.jpg`). `seed:demo` les pose sur les comptes de démonstration, vérifiées et ré-encodées comme une vraie photo ; sur une base déjà remplie, `npm run seed:demo-photos` ne fait que ça. Le compte de test n'est jamais touché. Même règle : seulement des photos que vous avez le droit d'utiliser.
 
+**Activité de la démonstration** : `seed:demo` crée aussi vingt musiciens, des publications, des likes, des commentaires et des conversations (acceptées, en attente, ignorée), par les services de l'application : compteurs et notifications s'appliquent comme en vrai. Sur une base déjà remplie, `npm run seed:demo-activity` ajoute ce qui manque sans rien effacer ; relancée, elle n'ajoute rien. Le compte de test ne fait rien lui-même : il reçoit des likes, des commentaires et des demandes de message.
+
 **Recomptage** : chaque piste garde son nombre de likes et de commentaires ; si une panne les a faussés, `npm run counts:recount` (dans `backend/`, avec `MONGODB_URI`) les remet au nombre réel. En production : `node dist/tools/recount-counts-cli.js`.
 
 Compte de test : `test@listenin.dev` / `listenin-test-2026` ; les autres comptes (`jimi.leclerc@example.com`, `ada.lovelace@example.com`…) ont pour mot de passe `une phrase de passe assez longue`.
