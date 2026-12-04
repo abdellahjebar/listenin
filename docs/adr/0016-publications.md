@@ -21,8 +21,8 @@ Sources consultées le 29 novembre 2026 : aide LinkedIn (contenu partagé, Share
 
 ### Options
 
-* **A. Fil mixte** : les pistes comme aujourd'hui, plus des publications de texte
-* **B. Tout devient publication** : partager une piste crée une publication, la légende devient son texte
+- **A. Fil mixte** : les pistes comme aujourd'hui, plus des publications de texte
+- **B. Tout devient publication** : partager une piste crée une publication, la légende devient son texte
 
 ### Étude comparative (notes sur 5)
 
@@ -45,9 +45,9 @@ B déplacerait les likes et commentaires des pistes vers des publications, et po
 
 ### Options
 
-* **A. Texte seul**, 1 à 1 000 caractères
-* **B. Texte et une piste jointe**
-* **C. Texte et images**
+- **A. Texte seul**, 1 à 1 000 caractères
+- **B. Texte et une piste jointe**
+- **C. Texte et images**
 
 ### Étude comparative (notes sur 5)
 
@@ -95,10 +95,10 @@ C demande un ADR à lui seul : stockage, vérification du contenu (comme SEC-6 p
 
 ## Conséquences
 
-* Bon : la fonction arrive sans toucher aux pistes ni à leurs likes et commentaires.
-* Bon : les interactions valent pour tout contenu ; les prochains (publications avec images, événements) s'y brancheront.
-* Mauvais : un fil qui lit deux collections ; à revoir si un troisième genre arrive.
-* Mauvais : une migration des likes et commentaires existants.
+- Bon : la fonction arrive sans toucher aux pistes ni à leurs likes et commentaires.
+- Bon : les interactions valent pour tout contenu ; les prochains (publications avec images, événements) s'y brancheront.
+- Mauvais : un fil qui lit deux collections ; à revoir si un troisième genre arrive.
+- Mauvais : une migration des likes et commentaires existants.
 
 ## Déclencheurs de révision
 

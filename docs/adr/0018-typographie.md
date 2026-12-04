@@ -21,10 +21,10 @@ Sources consultées le 30 novembre 2026 : typographie Windows et licence de Sego
 
 ## Options
 
-* **A. Inter partout**, titres compris (coupe Display)
-* **B. Geist, titres en Bricolage Grotesque**
-* **C. Inter, titres en Bricolage Grotesque**
-* **D. Atkinson Hyperlegible Next partout**
+- **A. Inter partout**, titres compris (coupe Display)
+- **B. Geist, titres en Bricolage Grotesque**
+- **C. Inter, titres en Bricolage Grotesque**
+- **D. Atkinson Hyperlegible Next partout**
 
 ## Étude comparative (notes sur 5)
 
@@ -51,10 +51,10 @@ A ressemble à tout le monde ; B garde l'image « shadcn par défaut » ; D, con
 
 ## Conséquences
 
-* Bon : une interface très lisible et des titres reconnaissables, sans police propriétaire.
-* Bon : aucun appel à un service tiers.
-* Mauvais : **+96 Ko de polices** par rapport à Geist (29 Ko) : Inter 48 Ko et Bricolage 77 Ko (la taille optique pèse 36 Ko de plus que la seule graisse). Bricolage se charge sur chaque page, puisque la barre de navigation l'utilise.
-* Mauvais : un court changement de police au chargement (`swap`), faute de métriques ajustées pour la police de secours.
+- Bon : une interface très lisible et des titres reconnaissables, sans police propriétaire.
+- Bon : aucun appel à un service tiers.
+- Mauvais : **+96 Ko de polices** par rapport à Geist (29 Ko) : Inter 48 Ko et Bricolage 77 Ko (la taille optique pèse 36 Ko de plus que la seule graisse). Bricolage se charge sur chaque page, puisque la barre de navigation l'utilise.
+- Mauvais : un court changement de police au chargement (`swap`), faute de métriques ajustées pour la police de secours.
 
 ## Déclencheurs de révision
 

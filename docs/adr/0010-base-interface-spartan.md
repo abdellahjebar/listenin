@@ -13,10 +13,10 @@ Aucun écran ne peut être construit sans base d'interface (issue #17). Exigence
 
 Filtre éliminatoire : licence libre, compatibilité avec Angular 22 et le mode sans zone.
 
-* **Spartan** : comportements accessibles (*brain*, construit sur le CDK) et composants Tailwind copiés dans le dépôt (*helm*), dans l'esprit de shadcn/ui
-* **Angular Aria et CDK** : comportements officiels d'Angular, sans style ; composants entièrement à écrire
-* **ng-primitives**, **Zard UI**, **Taiga UI**
-* Écartés par le filtre ou l'apparence : Angular Material (apparence), **Syncfusion** (licence propriétaire : gratuite sous conditions, puis 5 995 dollars par an au minimum, clé à changer à chaque version majeure, bandeau si elle ne correspond plus), PrimeNG 22 (devenu propriétaire), Kendo, DevExtreme, NG-ZORRO, Clarity, Nebular et Flowbite Angular (pas d'Angular 22)
+- **Spartan** : comportements accessibles (*brain*, construit sur le CDK) et composants Tailwind copiés dans le dépôt (*helm*), dans l'esprit de shadcn/ui
+- **Angular Aria et CDK** : comportements officiels d'Angular, sans style ; composants entièrement à écrire
+- **ng-primitives**, **Zard UI**, **Taiga UI**
+- Écartés par le filtre ou l'apparence : Angular Material (apparence), **Syncfusion** (licence propriétaire : gratuite sous conditions, puis 5 995 dollars par an au minimum, clé à changer à chaque version majeure, bandeau si elle ne correspond plus), PrimeNG 22 (devenu propriétaire), Kendo, DevExtreme, NG-ZORRO, Clarity, Nebular et Flowbite Angular (pas d'Angular 22)
 
 ## Étude comparative
 
@@ -39,6 +39,7 @@ Spartan et Angular Aria sont à égalité pour des raisons opposées : Spartan f
 Option retenue : **Spartan**, parce qu'il couvre les besoins des tranches à venir pour un coût bien moindre, sous licence MIT, avec une accessibilité reposant sur le CDK, et qu'il suit le cours.
 
 **Mise en place**
+
 - Tailwind v4 par `@tailwindcss/postcss` (`.postcssrc.json`), preset Spartan importé dans `src/styles.css`.
 - Composants *helm* copiés par l'outil de Spartan dans `libs/ui` (alias `@spartan-ng/helm/*`), ajoutés au besoin : `npx ng g @spartan-ng/cli:ui <composant>`. Ils sont à nous, relus et testés comme le reste du code ; seule leur règle de préfixe (`hlm`, `brn`) diffère.
 - ~~Thème sombre piloté par le réglage du système.~~ **Thème clair par défaut** (voir « Modifications ») ; le thème sombre reste prêt derrière la classe `.dark` (variante du preset Spartan) pour un futur sélecteur de thème.
@@ -47,6 +48,7 @@ Option retenue : **Spartan**, parce qu'il couvre les besoins des tranches à ven
 **Syncfusion comme source d'idées seulement** (licence propriétaire) : ses blocs servent de modèles de mise en page ; on les **reconstruit** avec les composants Spartan et nos jetons, sans jamais copier leur code ni dépendre de ses paquets.
 
 **Règles d'usage**
+
 - Les composants n'utilisent **que les jetons** (`bg-primary`, `text-muted-foreground`…), jamais une couleur en dur.
 - Classes utilitaires dans les templates ; pas de `@apply`, sauf pour surcharger un style tiers ; feuilles de style de composant quasi vides.
 - Composants composés propres à ListenIn dans `src/app/shared/ui` ; composants de base dans `libs/ui`.
@@ -55,12 +57,12 @@ Option retenue : **Spartan**, parce qu'il couvre les besoins des tranches à ven
 
 ### Conséquences
 
-* Bon : une seule apparence et un seul système de thème ; licence MIT, sans clé ni condition.
-* Bon : le code des composants est dans le dépôt : on peut le lire, l'adapter et le corriger.
-* Mauvais : les composants copiés ne se mettent pas à jour seuls ; l'outil de Spartan fournit des migrations à lancer.
-* Mauvais : accessibilité garantie par une équipe de neuf contributeurs réguliers, sans audit public : elle se vérifie écran par écran.
-* Mauvais : l'outil de Spartan (dépendance de développement) embarque une version de `zod` signalée par l'audit. Il n'est jamais livré dans l'application : l'audit de production reste propre, l'audit complet le signalera jusqu'à sa mise à jour.
-* Mauvais : aucun lecteur audio n'existe dans les bibliothèques libres ; celui du portfolio sera un composant de ListenIn.
+- Bon : une seule apparence et un seul système de thème ; licence MIT, sans clé ni condition.
+- Bon : le code des composants est dans le dépôt : on peut le lire, l'adapter et le corriger.
+- Mauvais : les composants copiés ne se mettent pas à jour seuls ; l'outil de Spartan fournit des migrations à lancer.
+- Mauvais : accessibilité garantie par une équipe de neuf contributeurs réguliers, sans audit public : elle se vérifie écran par écran.
+- Mauvais : l'outil de Spartan (dépendance de développement) embarque une version de `zod` signalée par l'audit. Il n'est jamais livré dans l'application : l'audit de production reste propre, l'audit complet le signalera jusqu'à sa mise à jour.
+- Mauvais : aucun lecteur audio n'existe dans les bibliothèques libres ; celui du portfolio sera un composant de ListenIn.
 
 ### Modifications
 

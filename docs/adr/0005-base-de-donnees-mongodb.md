@@ -16,9 +16,9 @@ La première tranche a besoin d'une base. Il faut aussi un endroit pour le conte
 
 ## Options envisagées
 
-* **PostgreSQL seul**, plus un stockage de fichiers à part (disque ou stockage objet)
-* **MongoDB seul**, fichiers audio dans GridFS
-* **Les deux** : PostgreSQL pour les données, MongoDB (GridFS) pour les fichiers
+- **PostgreSQL seul**, plus un stockage de fichiers à part (disque ou stockage objet)
+- **MongoDB seul**, fichiers audio dans GridFS
+- **Les deux** : PostgreSQL pour les données, MongoDB (GridFS) pour les fichiers
 
 ## Étude comparative
 
@@ -57,11 +57,11 @@ Règles d'application :
 
 ### Conséquences
 
-* Bon : un seul système de données, en local, en CI et plus tard en production.
-* Bon : le modèle en documents colle aux profils (listes d'instruments et de genres) et aux pistes (crédits).
-* Mauvais : la justesse des liens entre données repose sur la conception et les tests, pas sur la base.
-* Mauvais : « blu » ne trouve pas « blues » ; seule une recherche par mots est possible sans service d'hébergement spécifique (Atlas Search).
-* Mauvais : GridFS est moins courant qu'un stockage objet (S3, MinIO) pour servir des fichiers ; l'interface de stockage permet d'en changer.
+- Bon : un seul système de données, en local, en CI et plus tard en production.
+- Bon : le modèle en documents colle aux profils (listes d'instruments et de genres) et aux pistes (crédits).
+- Mauvais : la justesse des liens entre données repose sur la conception et les tests, pas sur la base.
+- Mauvais : « blu » ne trouve pas « blues » ; seule une recherche par mots est possible sans service d'hébergement spécifique (Atlas Search).
+- Mauvais : GridFS est moins courant qu'un stockage objet (S3, MinIO) pour servir des fichiers ; l'interface de stockage permet d'en changer.
 
 ### Mise à jour du 29 novembre 2026 : langue de l'index texte
 

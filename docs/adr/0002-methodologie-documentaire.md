@@ -6,17 +6,21 @@
 - Réversibilité : facile (il s'agit de documentation, modifiable à tout moment)
 
 ## Contexte et problème
+
 ListenIn est un vrai produit, construit par une personne avec l'aide d'un assistant IA. Il faut documenter et décider avec la rigueur d'une grande entreprise, sans produire des documents que personne ne lit. Le catalogue [`../METHODOLOGIE.md`](../METHODOLOGIE.md) compare les méthodes étudiées.
 
 ## Options envisagées
-* Aucune méthode formelle : documenter au fil de l'eau.
-* Méthodes complètes de grande entreprise (arc42 complet, mémos de six pages, toutes les règles d'API de Microsoft).
-* Sous-ensemble proportionné, tiré des pratiques de Microsoft, Google et Amazon.
+
+- Aucune méthode formelle : documenter au fil de l'eau.
+- Méthodes complètes de grande entreprise (arc42 complet, mémos de six pages, toutes les règles d'API de Microsoft).
+- Sous-ensemble proportionné, tiré des pratiques de Microsoft, Google et Amazon.
 
 ## Décision
+
 Option retenue : « sous-ensemble proportionné », parce qu'il apporte l'essentiel des bénéfices (décisions retrouvables, architecture lisible, exigences testables) pour un coût qu'une personne peut porter.
 
 **Adopté :**
+
 - **Documentation dans le dépôt** (docs as code), mise à jour dans la même pull request que le code.
 - **Rangement Diátaxis** : référence, explication, guides pratiques ; un seul type par page.
 - **Schémas C4** (niveaux 1 et 2) écrits en **Mermaid** dans les fichiers Markdown.
@@ -33,6 +37,7 @@ Option retenue : « sous-ensemble proportionné », parce qu'il apporte l'essent
 **Écarté :** mémo de six pages, C4 niveau 4, arc42 complet.
 
 **Règles de proportion :**
+
 1. Aucun document sans lecteur ni décision à porter.
 2. Deux pages au plus par document.
 3. Un document de conception n'est écrit que lorsque la solution n'est pas évidente.
@@ -41,8 +46,9 @@ Option retenue : « sous-ensemble proportionné », parce qu'il apporte l'essent
 L'ADR 0001 reste au format initial (Nygard) : les ADR suivants utilisent le MADR.
 
 ### Conséquences
-* Bon : les décisions se retrouvent avec leurs alternatives écartées.
-* Bon : des documents courts, relus comme du code.
-* Bon : des exigences directement testables.
-* Mauvais : un peu plus d'écriture à chaque décision.
-* Mauvais : il faut la discipline de tenir les règles de proportion.
+
+- Bon : les décisions se retrouvent avec leurs alternatives écartées.
+- Bon : des documents courts, relus comme du code.
+- Bon : des exigences directement testables.
+- Mauvais : un peu plus d'écriture à chaque décision.
+- Mauvais : il faut la discipline de tenir les règles de proportion.

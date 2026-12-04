@@ -1,0 +1,31 @@
+// Vérification de la documentation (markdownlint), en local et dans la CI.
+{
+  "config": {
+    "default": true,
+    // Pas de longueur de ligne imposée : un paragraphe tient sur une ligne, les tableaux sont longs.
+    "MD013": false,
+    // Le README : bloc centré (logo clair ou sombre, titre) et sections repliables, en HTML.
+    "MD033": { "allowed_elements": ["div", "img", "sub", "br", "b", "picture", "source", "details", "summary"] },
+    "MD041": false,
+    // Les titres en gras dans les tableaux et les citations d'encadré sont voulus.
+    "MD036": false,
+    // Listes : la numérotation suit l'ordre réel.
+    "MD029": { "style": "ordered" },
+    // Les schémas Mermaid et les arbres de dossiers n'ont pas tous un langage.
+    "MD040": false,
+    // Tableaux en style compact (|---|) partout : la règle récente MD060 voudrait les réécrire.
+    "MD060": false,
+    // Même titre permis dans des sections différentes.
+    "MD024": { "siblings_only": true }
+  },
+  // Généré par release-please, ou hors du projet.
+  "ignores": [
+    "**/node_modules/**",
+    "CHANGELOG.md",
+    "**/dist/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "frontend/libs/**",
+    "frontend/.angular/**"
+  ]
+}

@@ -11,9 +11,9 @@ Le profil d'un musicien indique ses instruments et ses genres (story 3). La rech
 
 ## Options envisagées
 
-* **A. Listes fermées** : le musicien choisit dans une liste d'instruments et une liste de genres, définies par ListenIn
-* **B. Saisie libre** : le musicien tape ce qu'il veut
-* **C. Mixte** : une liste, plus une saisie libre « autre », à normaliser plus tard
+- **A. Listes fermées** : le musicien choisit dans une liste d'instruments et une liste de genres, définies par ListenIn
+- **B. Saisie libre** : le musicien tape ce qu'il veut
+- **C. Mixte** : une liste, plus une saisie libre « autre », à normaliser plus tard
 
 ## Étude comparative
 
@@ -42,10 +42,10 @@ Option retenue : **A, listes fermées**.
 
 ### Conséquences
 
-* Bon : une recherche et des filtres fiables dès la première tranche qui les utilise.
-* Bon : aucune donnée à nettoyer, aucune modération des intitulés.
-* Mauvais : un instrument absent n'est pas sélectionnable tant qu'on ne l'a pas ajouté.
-* Mauvais : la liste est à tenir à jour, par des PR.
+- Bon : une recherche et des filtres fiables dès la première tranche qui les utilise.
+- Bon : aucune donnée à nettoyer, aucune modération des intitulés.
+- Mauvais : un instrument absent n'est pas sélectionnable tant qu'on ne l'a pas ajouté.
+- Mauvais : la liste est à tenir à jour, par des PR.
 
 ### Déclencheurs de révision
 

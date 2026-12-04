@@ -20,7 +20,8 @@
       "package-name": "listenin",
       "extra-files": [
         { "type": "json", "path": "backend/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "frontend/package.json", "jsonpath": "$.version" }
+        { "type": "json", "path": "frontend/package.json", "jsonpath": "$.version" },
+        { "type": "generic", "path": "README.md" }
       ]
     }
   }

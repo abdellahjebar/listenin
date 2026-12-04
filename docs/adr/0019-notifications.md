@@ -82,10 +82,10 @@ Un module **Notifications**, qui possède la collection. Les **Interactions** et
 
 ## Conséquences
 
-* Bon : peu de notifications, regroupées, un badge qui se vide : on évite la fatigue.
-* Bon : aucun module existant ne dépend des notifications ; elles s'abonnent.
-* Mauvais : un document de groupe à maintenir (ajout, retrait) au lieu d'une simple insertion.
-* Mauvais : des destinations provisoires, faute de pages par contenu.
+- Bon : peu de notifications, regroupées, un badge qui se vide : on évite la fatigue.
+- Bon : aucun module existant ne dépend des notifications ; elles s'abonnent.
+- Mauvais : un document de groupe à maintenir (ajout, retrait) au lieu d'une simple insertion.
+- Mauvais : des destinations provisoires, faute de pages par contenu.
 
 ## Déclencheurs de révision
 
