@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.13.1](https://github.com/abdellahjebar/listenin/compare/v0.13.0...v0.13.1) (2026-12-04)
+
+
+### Documentation
+
+* architecture, produit et rapport à jour (version 0.13.0) ([4b7521b](https://github.com/abdellahjebar/listenin/commit/4b7521b187d171af87b806954615a229bcff46ab)), closes [#166](https://github.com/abdellahjebar/listenin/issues/166)
+* mise en forme Markdown uniforme (markdownlint) ([4849554](https://github.com/abdellahjebar/listenin/commit/484955401b736f5379fb040968174bbb6c077ac8)), closes [#166](https://github.com/abdellahjebar/listenin/issues/166)
+* nouveau README, index de la documentation, guides et CONTRIBUTING ([30382ef](https://github.com/abdellahjebar/listenin/commit/30382ef4aa93fa769ce46e7d98a15d9b6887fee3)), closes [#166](https://github.com/abdellahjebar/listenin/issues/166)
+* README selon standard-readme, vignette de la vidéo de démonstration ([56f7d1d](https://github.com/abdellahjebar/listenin/commit/56f7d1d96a45d30e7cfe094997eb84ee6b502215)), closes [#166](https://github.com/abdellahjebar/listenin/issues/166)
+* update README ([2449ea6](https://github.com/abdellahjebar/listenin/commit/2449ea67d442c8c8beb8dc2659456e4b9f02fb96))
+
 ## [0.13.0](https://github.com/abdellahjebar/listenin/compare/v0.12.0...v0.13.0) (2026-11-30)
 
 
