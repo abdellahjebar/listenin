@@ -9,11 +9,13 @@
 
 **Le réseau professionnel des musiciens : écoutez leurs morceaux, puis écrivez-leur.**
 
+<!-- x-release-please-start-version -->
 [![CI](https://github.com/abdellahjebar/listenin/actions/workflows/ci.yml/badge.svg)](https://github.com/abdellahjebar/listenin/actions/workflows/ci.yml)
-![Version 0.13.1](https://img.shields.io/badge/version-0.13.0-007176) <!-- x-release-please-version -->
+![Version 0.13.1](https://img.shields.io/badge/version-0.13.1-007176)
 ![Node.js 24](https://img.shields.io/badge/Node.js-24-007176)
 ![Angular 22](https://img.shields.io/badge/Angular-22-007176)
 ![Contrat OpenAPI 3.1](https://img.shields.io/badge/API-OpenAPI%203.1-007176)
+<!-- x-release-please-end -->
 
 </div>
 
