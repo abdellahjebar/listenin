@@ -22,4 +22,5 @@ Avant la version 1.0, un `feat` fait monter la version mineure (0.12.0 vers 0.13
 ## Pièges connus
 
 - **Corps de fusion** : un corps de merge commit qui ressemble à un commit conventionnel (`feat: …`) est lu par release-please et crée un doublon dans le CHANGELOG. Toujours un corps neutre (« Likes, côté API »).
+- **Version dans le README** : le badge est entouré des marqueurs `x-release-please-start-version` et `x-release-please-end`, qui remplacent tous les numéros du bloc. Le marqueur d'une seule ligne (`x-release-please-version`) ne remplace que le premier numéro de la ligne.
 - **Types `chore`, `ci`, `test`, `refactor`, `build`** : ils ne figurent pas dans le CHANGELOG (sections masquées), mais ils sont bien dans la version.
