@@ -53,6 +53,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # Toutes les étapes CodeQL doivent avoir la même version (init, analyze) : une seule PR.
+      codeql:
+        patterns: ['github/codeql-action*']
 
   # Image MongoDB de compose.yaml : mêmes règles, versions majeures adoptées volontairement.
   - package-ecosystem: docker-compose
