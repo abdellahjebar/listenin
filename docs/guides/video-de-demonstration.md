@@ -28,21 +28,28 @@
 - **MP4 (H.264)**, 1080p, 30 images par seconde. Pour tenir sous **10 Mo** (limite annoncée par GitHub pour une vidéo jointe sur un compte gratuit, à vérifier au moment de l'envoi) : environ 500 kbit/s pour 2 min 30, ou une vidéo plus courte.
 - Sous-titres conseillés : la vidéo doit se comprendre sans le son.
 
+## La vidéo actuelle
+
+La vidéo de 3 min 39 est hébergée sur **Google Drive**. Un README GitHub ne lit pas une vidéo Drive : le README montre une **vignette cliquable** (`docs/images/video-vignette.png`, une image de la vidéo avec un bouton lecture) qui l'ouvre.
+
+- Le partage Drive doit être réglé sur **« Tous les utilisateurs disposant du lien »**, sinon le lecteur tombe sur une page de connexion.
+- Pour changer de vidéo : remplacer l'adresse du lien dans la section « Démonstration » du README, et refaire la vignette à partir d'une image de la nouvelle vidéo.
+
 ## Placer la vidéo dans le README
 
 **Option A : vidéo jointe par GitHub** (lecteur intégré)
 
 1. Sur github.com, ouvrez `README.md`, crayon « Modifier ».
 2. Dans la section « Démonstration », glissez le MP4 : GitHub l'envoie et insère son adresse (`https://github.com/user-attachments/assets/…`).
-3. Supprimez la ligne de l'image « vidéo à venir », gardez le commentaire.
+3. Supprimez la ligne de la vignette, et adaptez le commentaire.
 4. Proposez la modification sur une branche, puis une pull request `docs: vidéo de démonstration`.
 
-**Option B : vidéo hébergée ailleurs** (YouTube non répertoriée, par exemple)
+**Option B : vidéo hébergée ailleurs** (Google Drive, comme aujourd'hui, ou YouTube non répertoriée)
 
 Remplacez l'image par une vignette qui renvoie vers la vidéo :
 
 ```markdown
-[![Démonstration de ListenIn](docs/images/video-vignette.png)](https://www.youtube.com/watch?v=…)
+[![Démonstration de ListenIn, cliquer pour la regarder](docs/images/video-vignette.png)](https://drive.google.com/file/d/…/view)
 ```
 
 Une balise `<video>` qui pointe vers un fichier du dépôt ne s'affiche pas dans un README GitHub.

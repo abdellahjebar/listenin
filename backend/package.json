@@ -23,6 +23,7 @@
     "seed:demo": "tsx --env-file-if-exists=.env src/dev/seed-demo-cli.ts",
     "seed:demo-audio": "tsx --env-file-if-exists=.env src/dev/seed-demo-audio-cli.ts",
     "seed:demo-photos": "tsx --env-file-if-exists=.env src/dev/seed-demo-photos-cli.ts",
+    "seed:demo-activity": "tsx --env-file-if-exists=.env src/dev/seed-demo-activity-cli.ts",
     "counts:recount": "tsx --env-file-if-exists=.env src/tools/recount-counts-cli.ts"
   },
   "dependencies": {

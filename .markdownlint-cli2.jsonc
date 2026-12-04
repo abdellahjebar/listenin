@@ -4,8 +4,8 @@
     "default": true,
     // Pas de longueur de ligne imposée : un paragraphe tient sur une ligne, les tableaux sont longs.
     "MD013": false,
-    // Le README commence par un bloc centré (logo, titre) en HTML.
-    "MD033": { "allowed_elements": ["div", "img", "sub", "br", "b"] },
+    // Le README : bloc centré (logo clair ou sombre, titre) et sections repliables, en HTML.
+    "MD033": { "allowed_elements": ["div", "img", "sub", "br", "b", "picture", "source", "details", "summary"] },
     "MD041": false,
     // Les titres en gras dans les tableaux et les citations d'encadré sont voulus.
     "MD036": false,

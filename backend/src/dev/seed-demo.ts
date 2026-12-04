@@ -30,7 +30,7 @@ interface DemoTrack {
   hoursAgo: number;
 }
 
-interface DemoMusician {
+export interface DemoMusician {
   email: string;
   password?: string;
   profile: ProfileUpdate;
@@ -238,6 +238,133 @@ export const DEMO_MUSICIANS: DemoMusician[] = [
       { title: 'Prod en cours', role: 'beatmaking', members: false, hoursAgo: 2 },
     ],
   },
+  // Neuf musiciens de plus (jeu de démonstration étoffé) : initiales, sans photo.
+  {
+    email: 'yasmine.haddad@example.com',
+    profile: profile(
+      'Yasmine Haddad',
+      ['lead-vocals', 'backing-vocals'],
+      ['soul', 'rnb'],
+      'Nice',
+      'Chanteuse soul, chœurs en studio et sur scène.',
+    ),
+    tracks: [
+      {
+        title: 'Chœurs pour un refrain',
+        role: 'backing-vocals',
+        members: true,
+        caption: 'Trois voix superposées, enregistrées chez moi.',
+        hoursAgo: 9,
+      },
+    ],
+  },
+  {
+    email: 'lucas.bernard@example.com',
+    profile: profile(
+      'Lucas Bernard',
+      ['trumpet'],
+      ['jazz', 'latin'],
+      'Antibes',
+      'Trompettiste, section cuivres et salsa.',
+    ),
+    tracks: [{ title: 'Solo de trompette', role: 'trumpet', members: true, hoursAgo: 40 }],
+  },
+  {
+    email: 'chloe.lambert@example.com',
+    profile: profile(
+      'Chloé Lambert',
+      ['double-bass'],
+      ['jazz', 'blues'],
+      'Menton',
+      'Contrebassiste, swing et blues.',
+    ),
+    tracks: [{ title: 'Walking en ré', role: 'double-bass', members: true, hoursAgo: 55 }],
+  },
+  {
+    email: 'mehdi.kaci@example.com',
+    profile: profile(
+      'Mehdi Kaci',
+      ['mc'],
+      ['hip-hop', 'rai'],
+      'Nice',
+      'MC, textes en français et en arabe.',
+    ),
+    tracks: [
+      {
+        title: 'Couplet sur la Prom',
+        role: 'mc',
+        members: true,
+        caption: 'Écrit face à la mer, il manque une prod.',
+        hoursAgo: 4,
+      },
+    ],
+  },
+  {
+    email: 'julie.fontaine@example.com',
+    profile: profile(
+      'Julie Fontaine',
+      ['cello'],
+      ['classical', 'film-score'],
+      'Grasse',
+      'Violoncelliste, musique de chambre et musique de film.',
+    ),
+    tracks: [{ title: 'Suite pour violoncelle', role: 'cello', members: true, hoursAgo: 90 }],
+  },
+  {
+    email: 'antoine.girard@example.com',
+    profile: profile(
+      'Antoine Girard',
+      ['drums'],
+      ['rock', 'metal'],
+      'Cannes',
+      'Batteur rock, double pédale.',
+    ),
+    tracks: [{ title: 'Groove double pédale', role: 'drums', members: true, hoursAgo: 18 }],
+  },
+  {
+    email: 'sarah.cohen@example.com',
+    profile: profile(
+      'Sarah Cohen',
+      ['piano', 'composition'],
+      ['film-score', 'classical'],
+      'Monaco',
+      'Pianiste et compositrice pour l’image.',
+    ),
+    tracks: [
+      {
+        title: 'Thème pour un court-métrage',
+        role: 'composition',
+        members: true,
+        caption: 'Composé pour un court-métrage tourné à Monaco.',
+        hoursAgo: 28,
+      },
+    ],
+  },
+  {
+    email: 'nicolas.blanc@example.com',
+    profile: profile(
+      'Nicolas Blanc',
+      ['sound-engineering', 'production'],
+      ['electronic', 'pop'],
+      'Nice',
+      'Ingénieur du son, mixage et mastering.',
+    ),
+    tracks: [
+      { title: 'Avant, après mixage', role: 'sound-engineering', members: true, hoursAgo: 12 },
+      { title: 'Mix en cours', role: 'sound-engineering', members: false, hoursAgo: 1 },
+    ],
+  },
+  {
+    email: 'amina.diallo@example.com',
+    profile: profile(
+      'Amina Diallo',
+      ['djembe', 'percussion'],
+      ['afrobeats', 'world'],
+      'Antibes',
+      'Percussionniste, djembé et rythmes d’Afrique de l’Ouest.',
+    ),
+    tracks: [{ title: 'Rythmes de Casamance', role: 'djembe', members: true, hoursAgo: 33 }],
+  },
 ];
 
 const SHORT_MP3 = new URL('../../test/fixtures/audio/short.mp3', import.meta.url);
@@ -309,6 +436,67 @@ function demoAudio(
 }
 
 /**
+ * Crée un musicien de démonstration : compte, profil, pistes avec leur son et leur attestation.
+ * `firstTrackNumber` place ses pistes dans la rotation des sons. Rend le nombre de pistes créées.
+ */
+export async function createDemoMusician(
+  musician: DemoMusician,
+  logger: Logger,
+  sounds: readonly DemoSound[],
+  firstTrackNumber: number,
+): Promise<number> {
+  const frames = readFileSync(SHORT_MP3);
+  const now = Date.now();
+  let count = 0;
+  const account = await registerAccount(
+    {
+      name: musician.profile.name,
+      email: musician.email,
+      password: musician.password ?? DEMO_PASSWORD,
+    },
+    logger,
+  );
+  const accountId = new mongoose.Types.ObjectId(account.id);
+  await saveOwnProfile(accountId, musician.profile);
+
+  for (const track of musician.tracks) {
+    const audio = demoAudio(sounds, frames, firstTrackNumber + count);
+    const stored = await audioStorage.current.save(Readable.from([audio.content]), 'audio/mpeg');
+    const createdAt = new Date(now - track.hoursAgo * 3600 * 1000);
+    const [created] = await TrackModel.create(
+      [
+        {
+          ownerId: accountId,
+          title: track.title,
+          role: track.role,
+          credits: track.credits ?? '',
+          caption: track.caption ?? '',
+          visibility: track.members ? 'members' : 'private',
+          audio: {
+            fileId: stored.id,
+            contentType: 'audio/mpeg',
+            size: stored.size,
+            durationSeconds: audio.durationSeconds,
+          },
+          peaks: audio.peaks ?? peaksFor(track.title),
+          createdAt,
+          updatedAt: createdAt,
+        },
+      ],
+      { timestamps: false },
+    );
+    await AttestationModel.create({
+      memberId: accountId,
+      trackId: created!._id,
+      trackTitle: track.title,
+      attestedAt: createdAt,
+    });
+    count++;
+  }
+  return count;
+}
+
+/**
  * Vide la base locale et la remplit avec le jeu de démonstration. `sounds` : de vrais MP3 (dossier
  * `sounds/`, voir `loadDemoSounds`), répartis en rotation sur les pistes ; sans eux, le petit
  * fichier de test répété et une onde inventée.
@@ -325,56 +513,9 @@ export async function seedDemo(
   const collections = await db.collections();
   await Promise.all(collections.map((collection) => collection.deleteMany({})));
 
-  const frames = readFileSync(SHORT_MP3);
-  const now = Date.now();
   let tracks = 0;
-
   for (const musician of DEMO_MUSICIANS) {
-    const account = await registerAccount(
-      {
-        name: musician.profile.name,
-        email: musician.email,
-        password: musician.password ?? DEMO_PASSWORD,
-      },
-      logger,
-    );
-    const accountId = new mongoose.Types.ObjectId(account.id);
-    await saveOwnProfile(accountId, musician.profile);
-
-    for (const track of musician.tracks) {
-      const audio = demoAudio(sounds, frames, tracks);
-      const stored = await audioStorage.current.save(Readable.from([audio.content]), 'audio/mpeg');
-      const createdAt = new Date(now - track.hoursAgo * 3600 * 1000);
-      const [created] = await TrackModel.create(
-        [
-          {
-            ownerId: accountId,
-            title: track.title,
-            role: track.role,
-            credits: track.credits ?? '',
-            caption: track.caption ?? '',
-            visibility: track.members ? 'members' : 'private',
-            audio: {
-              fileId: stored.id,
-              contentType: 'audio/mpeg',
-              size: stored.size,
-              durationSeconds: audio.durationSeconds,
-            },
-            peaks: audio.peaks ?? peaksFor(track.title),
-            createdAt,
-            updatedAt: createdAt,
-          },
-        ],
-        { timestamps: false },
-      );
-      await AttestationModel.create({
-        memberId: accountId,
-        trackId: created!._id,
-        trackTitle: track.title,
-        attestedAt: createdAt,
-      });
-      tracks++;
-    }
+    tracks += await createDemoMusician(musician, logger, sounds, tracks);
   }
   return { musicians: DEMO_MUSICIANS.length, tracks };
 }
