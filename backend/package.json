@@ -34,8 +34,8 @@
     "express-rate-limit": "^8.7.5",
     "file-type": "^22.3.0",
     "helmet": "^8.3.0",
-    "mongoose": "^9.13.0",
-    "music-metadata": "^13.0.2",
+    "mongoose": "^9.13.1",
+    "music-metadata": "^13.0.3",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "sharp": "^0.35.6",
@@ -44,13 +44,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@redocly/cli": "^2.83.0",
+    "@redocly/cli": "^2.85.0",
     "@types/busboy": "^1.5.5",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "@types/supertest": "^7.2.1",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "mongodb-memory-server": "^11.4.0",
     "mpg123-decoder": "^1.0.3",
@@ -60,7 +60,7 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "config": {
     "mongodbMemoryServer": {
